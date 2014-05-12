@@ -881,11 +881,13 @@ WARNING: when visualizing color scale, the absolute value of the constant will b
 		  
 		  // Handles gracefully failure in case of browsers not supporting XMLHttpRequest:
 		  
-		  test_req = new XMLHttpRequest();
-		  test_req.open('get', 'mview_config.js', true);
 		  try
 		  {
-		    test_req.send();
+		    if (window.location.search != "?_USE=SIGNED") {
+		      test_req = new XMLHttpRequest();
+		      test_req.open('get', 'mview_config.js', true);
+		      test_req.send();
+		    }
 		    $("#jmol_div").html(Jmol.getAppletHtml("mainJmol",main_info));
 		  }
 		  catch(e)
