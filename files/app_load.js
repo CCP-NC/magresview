@@ -432,7 +432,7 @@ function afterload_callback(id, url, fname, ftitle, error, state)
 		{
 			$("#main_tabs").tabs("option", "active", 0);
 		}
-
+		
 		switch (is_mol_crystal())
 		{
 			case 1:

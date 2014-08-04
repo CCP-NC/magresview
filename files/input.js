@@ -236,7 +236,7 @@ function load_string(id, file_as_string)
 
 	load_script += "center displayed; zoom {displayed} 0;"
 
-	Jmol.script(id, load_script);	
+	Jmol.script(id, load_script);
 	
 }
 
@@ -469,7 +469,7 @@ function generate_molecular_dd()
 	gen_dd_script += "temp_ddgroup = []; for (u in unique_mols) { temp_ddgroup = temp_ddgroup or within(molecule, u);};";
 	gen_dd_script += "display temp_ddgroup;";
 	gen_dd_script += "center {displayed}; zoom 0;";
-		
+	
 	Jmol.scriptWait(mainJmol, gen_dd_script);
 	
 }

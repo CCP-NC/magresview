@@ -143,6 +143,7 @@ function efg_label_handler()
 
 function efg_color_handler()
 {
+
 	var efg_plot_on = document.getElementById("efg_check_3").checked;
 	var tag = document.getElementById("efg_drop").value;
 	
@@ -151,6 +152,12 @@ function efg_color_handler()
 	
 	var conv = document.getElementById("t_conv_choice").value;
 		
+	var tab_active = $("#main_tabs").tabs("option", "active");
+	var acc_active = $("#visual_accordion").accordion("option", "active");
+	var translucency_on = (document.getElementById("vvleck_sphere_check").checked == true) && 
+	((document.getElementById("dipolar_check").checked == true) || ((tab_active == tab_index("#visual_accordion") &&				
+	acc_active == 3)));
+
 	for (var i = 0, length = l_type_radios.length; i < length; i++) {
 		 if (l_type_radios[i].checked) {
 		     l_type = parseInt(l_type_radios[i].value);
@@ -223,6 +230,11 @@ function efg_color_handler()
 	else
 	{
 		efg_plot_jmol_script += "color {displayed} none;"
+	}
+
+	if (translucency_on)
+	{
+		efg_plot_jmol_script += " color {displayed and not default_displaygroup} translucent;";
 	}
 	
 	Jmol.script(mainJmol, efg_plot_jmol_script);
