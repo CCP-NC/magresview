@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.modelsetbio");
-Clazz.load (["J.modelsetbio.PhosphorusMonomer"], "J.modelsetbio.NucleicMonomer", ["JU.P3", "$.V3", "J.constant.EnumStructure", "J.shapebio.BioShape", "J.util.Quaternion"], function () {
+Clazz.load (["J.modelsetbio.PhosphorusMonomer", "J.viewer.JC"], "J.modelsetbio.NucleicMonomer", ["JU.P3", "$.V3", "J.constant.EnumStructure", "J.util.Quaternion"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.hasRnaO2Prime = false;
 this.baseCenter = null;
@@ -69,7 +69,7 @@ return this.getAtomFromOffsetIndex (5);
 });
 $_M(c$, "getC4P", 
 function () {
-return this.getAtomFromOffsetIndex (27);
+return this.getAtomFromOffsetIndex (26);
 });
 $_M(c$, "getN1", 
 function () {
@@ -108,22 +108,15 @@ function () {
 return this.getAtomFromOffsetIndex (J.modelsetbio.Monomer.have (this.offsets, 20) ? 20 : 21);
 });
 $_M(c$, "getBaseRing6Points", 
-function (pts) {
-this.getPoints (J.modelsetbio.NucleicMonomer.ring6OffsetIndexes, pts);
-}, "~A");
-$_M(c$, "getPoints", 
-($fz = function (a, pts) {
-for (var i = a.length; --i >= 0; ) pts[i] = this.getAtomFromOffsetIndex (a[i]);
+function (ring6Points) {
+for (var i = 6; --i >= 0; ) ring6Points[i] = this.getAtomFromOffsetIndex (J.modelsetbio.NucleicMonomer.ring6OffsetIndexes[i]);
 
-}, $fz.isPrivate = true, $fz), "~A,~A");
-$_M(c$, "maybeGetBaseRing5Points", 
-function (pts) {
-if (this.$isPurine) this.getPoints (J.modelsetbio.NucleicMonomer.ring5OffsetIndexes, pts);
-return this.$isPurine;
 }, "~A");
-$_M(c$, "getRiboseRing5Points", 
-function (pts) {
-this.getPoints (J.modelsetbio.NucleicMonomer.riboseOffsetIndexes, pts);
+$_M(c$, "maybeGetBaseRing5Points", 
+function (ring5Points) {
+if (this.$isPurine) for (var i = 5; --i >= 0; ) ring5Points[i] = this.getAtomFromOffsetIndex (J.modelsetbio.NucleicMonomer.ring5OffsetIndexes[i]);
+
+return this.$isPurine;
 }, "~A");
 $_V(c$, "isConnectedAfter", 
 function (possiblyPreviousMonomer) {
@@ -150,11 +143,11 @@ var atom;
 if (this.isAtomHidden (this.leadAtomIndex)) return;
 for (var i = 6; --i >= 0; ) {
 atom = this.getAtomFromOffsetIndex (J.modelsetbio.NucleicMonomer.ring6OffsetIndexes[i]);
-atom.setClickable (J.shapebio.BioShape.CARTOON_VISIBILITY_FLAG);
+atom.setClickable (J.modelsetbio.NucleicMonomer.CARTOON_VISIBILITY_FLAG);
 }
 if (this.$isPurine) for (var i = 4; --i >= 1; ) {
 atom = this.getAtomFromOffsetIndex (J.modelsetbio.NucleicMonomer.ring5OffsetIndexes[i]);
-atom.setClickable (J.shapebio.BioShape.CARTOON_VISIBILITY_FLAG);
+atom.setClickable (J.modelsetbio.NucleicMonomer.CARTOON_VISIBILITY_FLAG);
 }
 });
 $_M(c$, "getN0", 
@@ -332,20 +325,17 @@ Clazz.defineStatics (c$,
 "N6", 16,
 "N2", 17,
 "H5T", 18,
-"O5P", 19,
+"O5Pr", 19,
 "H3T", 20,
-"O3P", 21,
-"C3P", 22,
+"O3Pr", 21,
+"C3Pr", 22,
 "O1P", 23,
 "O2P", 24,
 "C1P", 25,
-"C2P", 26,
-"C4P", 27,
-"O4P", 28,
-"C5P", 29,
-"interestingNucleicAtomIDs", [-14, 37, -80, 36, 32, 33, 34, 35, -39, -40, -41, -42, -48, -47, -43, -14, -45, -44, -73, -7, -89, 10, 9, -75, -77, -13, -12, -9, -79, -8],
+"C4P", 26,
+"interestingNucleicAtomIDs", [-14, 37, -80, 36, 32, 33, 34, 35, -39, -40, -41, -42, -48, -47, -43, -14, -45, -44, -73, -7, -89, 10, 9, -75, -77, -13, -9],
 "ring6OffsetIndexes", [3, 1, 4, 5, 6, 7],
 "ring5OffsetIndexes", [3, 9, 10, 11, 7],
-"riboseOffsetIndexes", [25, 26, 22, 27, 28, 21, 29, 19, 0],
 "heavyAtomIndexes", [3, 1, 4, 5, 6, 7, 11, 10, 9, 16, 14, 8, 12, 17, 13]);
+c$.CARTOON_VISIBILITY_FLAG = c$.prototype.CARTOON_VISIBILITY_FLAG = J.viewer.JC.getShapeVisibilityFlag (11);
 });

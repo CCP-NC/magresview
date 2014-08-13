@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.shape");
-Clazz.load (["J.shape.TextShape"], "J.shape.Hover", ["JU.AU", "JM.Text", "JU.C"], function () {
+Clazz.load (["J.shape.TextShape"], "J.shape.Hover", ["JU.AU", "J.modelset.Text", "J.util.C"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.hoverText = null;
 this.atomIndex = -1;
@@ -10,17 +10,17 @@ this.atomFormats = null;
 this.specialLabel = null;
 Clazz.instantialize (this, arguments);
 }, J.shape, "Hover", J.shape.TextShape);
-Clazz.defineMethod (c$, "initShape", 
+$_M(c$, "initShape", 
 function () {
 Clazz.superCall (this, J.shape.Hover, "initShape", []);
 this.isHover = true;
 var font3d = this.gdata.getFont3DFSS ("SansSerif", "Plain", 12);
-var bgcolix = JU.C.getColixS ("#FFFFC3");
+var bgcolix = J.util.C.getColixS ("#FFFFC3");
 var colix = 4;
-this.currentObject = this.hoverText = JM.Text.newLabel (this.gdata, font3d, null, colix, bgcolix, 1, 0, null);
+this.currentObject = this.hoverText = J.modelset.Text.newLabel (this.gdata, font3d, null, colix, bgcolix, 1, 0, null);
 this.hoverText.setAdjustForWindow (true);
 });
-Clazz.overrideMethod (c$, "setProperty", 
+$_V(c$, "setProperty", 
 function (propertyName, value, bsSelected) {
 if ("target" === propertyName) {
 if (value == null) this.atomIndex = -1;
@@ -37,7 +37,7 @@ return;
 }if ("atomLabel" === propertyName) {
 var text = value;
 if (text != null && text.length == 0) text = null;
-var count = this.vwr.getAtomCount ();
+var count = this.viewer.getAtomCount ();
 if (this.atomFormats == null || this.atomFormats.length < count) this.atomFormats =  new Array (count);
 for (var i = bsSelected.nextSetBit (0); i >= 0; i = bsSelected.nextSetBit (i + 1)) this.atomFormats[i] = text;
 
@@ -58,9 +58,9 @@ this.atomFormats = JU.AU.deleteElements (this.atomFormats, firstAtomDeleted, nAt
 return;
 }this.setPropTS (propertyName, value, null);
 }, "~S,~O,JU.BS");
-Clazz.overrideMethod (c$, "getShapeState", 
+$_V(c$, "getShapeState", 
 function () {
-return this.vwr.getShapeState (this);
+return this.viewer.getShapeState (this);
 });
 Clazz.defineStatics (c$,
 "FONTFACE", "SansSerif",

@@ -1,9 +1,9 @@
 Clazz.declarePackage ("J.script");
-Clazz.load (null, "J.script.ScriptMathProcessor", ["java.lang.Float", "java.util.Arrays", "$.Hashtable", "JU.A4", "$.AU", "$.BS", "$.CU", "$.DF", "$.List", "$.M3", "$.M4", "$.P3", "$.P4", "$.PT", "$.V3", "J.modelset.BondSet", "J.script.SV", "$.T", "J.util.BSUtil", "$.Escape", "$.Logger", "$.Quaternion"], function () {
+Clazz.load (null, "J.script.ScriptMathProcessor", ["java.lang.Float", "java.util.Arrays", "$.Hashtable", "JU.A4", "$.AU", "$.CU", "$.DF", "$.List", "$.M3", "$.M4", "$.P3", "$.P4", "$.PT", "$.V3", "J.modelset.BondSet", "J.script.SV", "$.T", "J.util.BSUtil", "$.Escape", "$.Logger", "$.Quaternion"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.chk = false;
 this.wasSyntaxCheck = false;
-this.debugHigh = false;
+this.logMessages = false;
 this.eval = null;
 this.viewer = null;
 this.oStack = null;
@@ -36,13 +36,13 @@ Clazz.makeConstructor (c$,
 function (eval, isArrayItem, asVector, asBitSet) {
 this.eval = eval;
 this.viewer = eval.viewer;
-this.debugHigh = eval.debugHigh;
+this.logMessages = eval.logMessages;
 this.chk = this.wasSyntaxCheck = eval.chk;
 this.isArrayItem = isArrayItem;
 this.asVector = asVector || isArrayItem;
 this.asBitSet = asBitSet;
 this.wasX = isArrayItem;
-if (this.debugHigh) J.util.Logger.debug ("initialize RPN");
+if (this.logMessages) J.util.Logger.debug ("initialize RPN");
 }, "J.script.ScriptEvaluator,~B,~B,~B");
 $_M(c$, "getResult", 
 function (allowUnderflow) {
@@ -57,10 +57,7 @@ for (var i = 0; i <= this.xPt; i++) result.addLast (J.script.SV.selectItemVar (t
 return J.script.SV.newV (135198, result);
 }if (this.xPt == 0) {
 var x = this.xStack[0];
-if (this.chk) {
-if (this.asBitSet) return J.script.SV.newV (10,  new JU.BS ());
-return x;
-}if (x.tok == 10 || x.tok == 7 || x.tok == 4 || x.tok == 11 || x.tok == 12) x = J.script.SV.selectItemVar (x);
+if (x.tok == 10 || x.tok == 7 || x.tok == 4 || x.tok == 11 || x.tok == 12) x = J.script.SV.selectItemVar (x);
 if (this.asBitSet && x.tok == 7) x = J.script.SV.newV (10, J.script.SV.unEscapeBitSetArray (x.value, false));
 return x;
 }}if (!allowUnderflow && (this.xPt >= 0 || this.oPt >= 0)) {
@@ -70,18 +67,8 @@ this.eval.error (22);
 $_M(c$, "putX", 
 ($fz = function (x) {
 if (this.skipping) return;
-if (this.wasX) {
-try {
-this.addOp (J.script.T.tokenComma);
-} catch (e) {
-if (Clazz.exceptionOf (e, J.script.ScriptException)) {
-System.out.println ("Error adding comma");
-} else {
-throw e;
-}
-}
-}if (++this.xPt == this.xStack.length) this.xStack = JU.AU.doubleLength (this.xStack);
-if (this.debugHigh) {
+if (++this.xPt == this.xStack.length) this.xStack = JU.AU.doubleLength (this.xStack);
+if (this.logMessages) {
 J.util.Logger.debug ("\nputX: " + x);
 }this.xStack[this.xPt] = x;
 this.ptx = ++this.ptid;
@@ -167,31 +154,22 @@ return this.wasX = true;
 }, "JU.P4");
 $_M(c$, "addXNum", 
 function (x) {
-var v;
-if (Clazz.instanceOf (x, J.script.SV)) {
-v = x;
-} else {
-switch (x.tok) {
+if (this.wasX) switch (x.tok) {
+case 2:
+if (x.intValue < 0) {
+this.addOp (J.script.T.tokenMinus);
+x = J.script.SV.newI (-x.intValue);
+}break;
 case 3:
-if (this.wasX) {
 var f = (x.value).floatValue ();
 if (f < 0 || f == 0 && 1 / f == -Infinity) {
 this.addOp (J.script.T.tokenMinus);
-v = J.script.SV.newV (3, Float.$valueOf (-f));
-break;
-}}v = J.script.SV.newV (3, x.value);
-break;
-default:
-var iv = x.intValue;
-if (this.wasX && iv < 0) {
-this.addOp (J.script.T.tokenMinus);
-iv = -iv;
-}v = J.script.SV.newI (iv);
-break;
+x = J.script.SV.newV (3, Float.$valueOf (-f));
+}break;
 }
-}this.putX (v);
+this.putX (x);
 return this.wasX = true;
-}, "J.script.T");
+}, "J.script.SV");
 $_M(c$, "addXAV", 
 function (x) {
 this.putX (J.script.SV.getVariableAV (x));
@@ -237,7 +215,7 @@ return this.addOpAllowMath (op, true);
 }, "J.script.T");
 $_M(c$, "addOpAllowMath", 
 function (op, allowMathFunc) {
-if (this.debugHigh) {
+if (this.logMessages) {
 J.util.Logger.debug ("addOp entry\naddOp: " + op);
 }var tok0 = (this.oPt >= 0 ? this.oStack[this.oPt].tok : 0);
 this.skipping = (this.ifPt >= 0 && (this.ifStack[this.ifPt] == 'F' || this.ifStack[this.ifPt] == 'X'));
@@ -264,8 +242,9 @@ this.ifPt--;
 this.oPt -= 2;
 this.skipping = false;
 return true;
-}
+default:
 return true;
+}
 }var newOp = null;
 var tok;
 var isLeftOp = false;
@@ -278,33 +257,9 @@ switch (op.tok) {
 case 1073742195:
 this.haveSpaceBeforeSquare = true;
 return true;
-case 269484096:
-isLeftOp = true;
-if (!this.wasX || this.haveSpaceBeforeSquare) {
-this.squareCount++;
-op = newOp = J.script.T.tokenArraySquare;
-this.haveSpaceBeforeSquare = false;
-}break;
 case 269484080:
 if (!this.wasX) return false;
 break;
-case 269484097:
-break;
-case 269484049:
-if (!this.wasX && this.oPt >= 1 && tok0 == 269484048 && !J.script.ScriptMathProcessor.isOpFunc (this.oStack[this.oPt - 1])) return false;
-break;
-case 269484192:
-if (!this.wasX) op = J.script.SV.newV (269484224, "-");
-break;
-case 269484225:
-case 269484226:
-this.incrementX = (op.tok == 269484226 ? 1 : -1);
-if (this.ptid == this.ptx) {
-if (this.chk) return true;
-var x = this.xStack[this.xPt];
-this.xStack[this.xPt] = J.script.SV.newS ("").setv (x);
-return x.increment (this.incrementX);
-}break;
 case 32:
 case 64:
 case 96:
@@ -316,6 +271,32 @@ tok = (this.oPt < 0 ? 0 : tok0);
 if (!this.wasX || !(tok == 269484241 || tok == 1678770178 || tok == 1141899265)) return false;
 this.oStack[this.oPt].intValue |= op.tok;
 return true;
+case 269484096:
+isLeftOp = true;
+if (!this.wasX || this.haveSpaceBeforeSquare) {
+this.squareCount++;
+op = newOp = J.script.T.tokenArraySquare;
+this.haveSpaceBeforeSquare = false;
+}break;
+case 269484097:
+break;
+case 269484225:
+case 269484226:
+this.incrementX = (op.tok == 269484226 ? 1 : -1);
+if (this.ptid == this.ptx) {
+if (this.chk) return true;
+var x = this.xStack[this.xPt];
+this.xStack[this.xPt] = J.script.SV.newS ("").setv (x, false);
+return x.increment (this.incrementX);
+}break;
+case 269484192:
+if (this.wasX) break;
+this.addXInt (0);
+op = J.script.SV.newV (269484224, "-");
+break;
+case 269484049:
+if (!this.wasX && this.oPt >= 1 && tok0 == 269484048 && !J.script.ScriptMathProcessor.isOpFunc (this.oStack[this.oPt - 1])) return false;
+break;
 case 269484144:
 case 269484048:
 isLeftOp = true;
@@ -325,13 +306,11 @@ if (!isDotSelector && this.wasX && !isArgument) return false;
 newOp = op;
 isLeftOp = true;
 break;
-}if (this.wasX == isLeftOp && tok0 != 269484241) {
-if (!this.wasX || !allowMathFunc) return false;
-if (this.addOp (J.script.T.tokenComma)) return this.addOp (op);
-}break;
+}if (this.wasX == isLeftOp && tok0 != 269484241) return false;
+break;
 }
-while (this.oPt >= 0 && tok0 != 269484066 && (!isLeftOp || tok0 == 269484241 && (op.tok == 269484241 || op.tok == 269484096)) && J.script.T.getPrecedence (tok0) >= J.script.T.getPrecedence (op.tok) && (tok0 != 269484224 || op.tok != 269484224)) {
-if (this.debugHigh) {
+while (this.oPt >= 0 && tok0 != 269484066 && (!isLeftOp || tok0 == 269484241 && (op.tok == 269484241 || op.tok == 269484096)) && J.script.T.getPrecedence (tok0) >= J.script.T.getPrecedence (op.tok)) {
+if (this.logMessages) {
 J.util.Logger.debug ("\noperating, oPt=" + this.oPt + " isLeftOp=" + isLeftOp + " oStack[oPt]=" + J.script.T.nameOf (tok0) + "        prec=" + J.script.T.getPrecedence (tok0) + " pending op=\"" + J.script.T.nameOf (op.tok) + "\" prec=" + J.script.T.getPrecedence (op.tok));
 this.dumpStacks ("operating");
 }if (op.tok == 269484049 && tok0 == 269484048) {
@@ -341,18 +320,15 @@ break;
 break;
 }if (op.tok == 269484097 && tok0 == 269484096) {
 if (this.isArrayItem && this.squareCount == 1 && this.equalCount == 0) {
-this.wasX = false;
 this.addXVar (J.script.SV.newT (J.script.T.tokenArraySelector));
 break;
-}if (!this.doSelection ()) return false;
+}if (!this.doBitsetSelect ()) return false;
 break;
 }if (!this.operate ()) return false;
 tok0 = (this.oPt >= 0 ? this.oStack[this.oPt].tok : 0);
 }
-if (newOp != null) {
-this.wasX = false;
-this.addXVar (J.script.SV.newV (269484436, newOp));
-}switch (op.tok) {
+if (newOp != null) this.addXVar (J.script.SV.newV (269484436, newOp));
+switch (op.tok) {
 case 269484048:
 this.parenCount++;
 this.wasX = false;
@@ -430,7 +406,7 @@ if (op.tok == 269484241 && (op.intValue & -481) == 135368713 && op.intValue != 1
 return this.evaluateFunction (0);
 }return true;
 }, "J.script.T,~B");
-$_M(c$, "doSelection", 
+$_M(c$, "doBitsetSelect", 
 ($fz = function () {
 if (this.xPt < 0 || this.xPt == 0 && !this.isArrayItem) {
 return false;
@@ -471,7 +447,6 @@ function () {
 if (this.xPt < 0) this.eval.error (13);
 var v = J.script.SV.selectItemVar (this.xStack[this.xPt]);
 this.xStack[this.xPt--] = null;
-this.wasX = false;
 return v;
 });
 $_M(c$, "evaluateFunction", 
@@ -495,56 +470,29 @@ $_M(c$, "operate",
 var op = this.oStack[this.oPt--];
 var pt;
 var m;
-var m4;
 var s;
-if (this.debugHigh) {
+if (this.logMessages) {
 this.dumpStacks ("operate: " + op);
 }if (this.isArrayItem && this.squareCount == 0 && this.equalCount == 1 && this.oPt < 0 && (op.tok == 269484436)) {
 return true;
 }var x2 = this.getX ();
 if (x2 === J.script.T.tokenArraySelector) return false;
-switch (op.tok) {
-case 269484225:
-case 269484226:
+if (op.tok == 269484225 || op.tok == 269484226) {
 if (!this.chk && !x2.increment (this.incrementX)) return false;
 this.wasX = true;
 this.putX (x2);
 return true;
-case 269484224:
-switch (x2.tok) {
-case 2:
-return this.addXInt (-x2.asInt ());
-case 8:
-pt = JU.P3.newP (x2.value);
-pt.scale (-1.0);
-return this.addXPt (pt);
-case 9:
-var pt4 = JU.P4.newPt (x2.value);
-pt4.scale (-1.0);
-return this.addXPt4 (pt4);
-case 11:
-m = JU.M3.newM3 (x2.value);
-m.transpose ();
-return this.addXM3 (m);
-case 12:
-m4 = JU.M4.newM4 (x2.value);
-m4.transpose ();
-return this.addXM4 (m4);
-case 10:
-return this.addXBs (J.util.BSUtil.copyInvert (J.script.SV.bsSelectVar (x2), (Clazz.instanceOf (x2.value, J.modelset.BondSet) ? this.viewer.getBondCount () : this.viewer.getAtomCount ())));
-}
-return this.addXFloat (-x2.asFloat ());
-case 269484144:
+}if (op.tok == 269484144) {
 if (this.chk) return this.addXBool (true);
 switch (x2.tok) {
 case 9:
 return this.addXPt4 ((J.util.Quaternion.newP4 (x2.value)).inv ().toPoint4f ());
 case 11:
-m = JU.M3.newM3 (x2.value);
+m = JU.M3.newM (x2.value);
 m.invert ();
 return this.addXM3 (m);
 case 12:
-m4 = JU.M4.newM4 (x2.value);
+var m4 = JU.M4.newM (x2.value);
 m4.invert ();
 return this.addXM4 (m4);
 case 10:
@@ -552,8 +500,8 @@ return this.addXBs (J.util.BSUtil.copyInvert (J.script.SV.bsSelectVar (x2), (Cla
 default:
 return this.addXBool (!x2.asBoolean ());
 }
-case 269484241:
-var iv = op.intValue & -481;
+}var iv = op.intValue & -481;
+if (op.tok == 269484241) {
 switch (iv) {
 case 1073741824:
 return this.getAllProperties (x2, op.value);
@@ -575,7 +523,7 @@ switch (x2.tok) {
 case 11:
 case 12:
 s = J.script.SV.sValue (x2);
-s = JU.PT.rep (s.substring (1, s.length - 1), "],[", "]\n[");
+s = JU.PT.simpleReplace (s.substring (1, s.length - 1), "],[", "]\n[");
 break;
 case 4:
 s = x2.value;
@@ -583,7 +531,7 @@ break;
 default:
 s = J.script.SV.sValue (x2);
 }
-s = JU.PT.rep (s, "\n\r", "\n").$replace ('\r', '\n');
+s = JU.PT.simpleReplace (s, "\n\r", "\n").$replace ('\r', '\n');
 return this.addXAS (JU.PT.split (s, "\n"));
 case 1766856708:
 switch (x2.tok) {
@@ -610,8 +558,7 @@ if (!(Clazz.instanceOf (v, J.script.SV))) return false;
 x2 = v;
 }if (op.tok == x2.tok) x2 = this.getX ();
 return this.getPointOrBitsetOperation (op, x2);
-}
-var x1 = this.getX ();
+}var x1 = this.getX ();
 if (this.chk) {
 if (op === J.script.T.tokenAndFALSE || op === J.script.T.tokenOrTRUE) this.chk = false;
 return this.addXVar (J.script.SV.newT (x1));
@@ -631,13 +578,13 @@ switch (x1.tok) {
 case 10:
 var bs = J.script.SV.bsSelectVar (x1);
 switch (x2.tok) {
-case 2:
-var x = x2.asInt ();
-return (this.addXBool (x < 0 ? false : bs.get (x)));
 case 10:
 bs = J.util.BSUtil.copy (bs);
 bs.and (J.script.SV.bsSelectVar (x2));
 return this.addXBs (bs);
+case 2:
+var x = x2.asInt ();
+return (this.addXBool (x < 0 ? false : bs.get (x)));
 }
 break;
 }
@@ -693,9 +640,19 @@ case 269484438:
 return this.addXBool (!J.script.SV.areEqual (x1, x2));
 case 269484193:
 switch (x1.tok) {
+default:
+return this.addXFloat (x1.asFloat () + x2.asFloat ());
+case 7:
+return this.addXVar (J.script.SV.concatList (x1, x2, true));
 case 2:
-if (!this.isDecimal (x2)) return this.addXInt (x1.intValue + x2.asInt ());
+switch (x2.tok) {
+case 4:
+if ((s = J.script.SV.sValue (x2).trim ()).indexOf (".") < 0 && s.indexOf ("+") <= 0 && s.lastIndexOf ("-") <= 0) return this.addXInt (x1.intValue + x2.asInt ());
 break;
+case 3:
+return this.addXFloat (x1.intValue + x2.asFloat ());
+}
+return this.addXInt (x1.intValue + x2.asInt ());
 case 4:
 return this.addXVar (J.script.SV.newS (J.script.SV.sValue (x1) + J.script.SV.sValue (x2)));
 case 9:
@@ -725,41 +682,51 @@ switch (x2.tok) {
 default:
 return this.addXFloat (x1.asFloat () + x2.asFloat ());
 case 11:
-m = JU.M3.newM3 (x1.value);
+m = JU.M3.newM (x1.value);
 m.add (x2.value);
 return this.addXM3 (m);
 case 8:
 return this.addXM4 (J.script.ScriptMathProcessor.getMatrix4f (x1.value, x2.value));
 }
-case 7:
-return this.addXVar (J.script.SV.concatList (x1, x2, true));
 }
-return this.addXFloat (x1.asFloat () + x2.asFloat ());
 case 269484192:
-switch (x1.tok) {
-case 2:
-if (!this.isDecimal (x2)) return this.addXInt (x1.intValue - x2.asInt ());
-break;
-case 4:
-if (!this.isDecimal (x2) && !this.isDecimal (x1)) return this.addXInt (x1.asInt () - x2.asInt ());
-break;
+if (x1.tok == 2) {
+if (x2.tok == 4) {
+if ((s = (J.script.SV.sValue (x2)).trim ()).indexOf (".") < 0 && s.indexOf ("+") <= 0 && s.lastIndexOf ("-") <= 0) return this.addXInt (x1.intValue - x2.asInt ());
+} else if (x2.tok != 3) return this.addXInt (x1.intValue - x2.asInt ());
+}if (x1.tok == 4 && x2.tok == 2) {
+if ((s = (J.script.SV.sValue (x1)).trim ()).indexOf (".") < 0 && s.indexOf ("+") <= 0 && s.lastIndexOf ("-") <= 0) return this.addXInt (x1.asInt () - x2.intValue);
+}switch (x1.tok) {
+default:
+return this.addXFloat (x1.asFloat () - x2.asFloat ());
 case 6:
 var ht =  new java.util.Hashtable (x1.value);
 ht.remove (J.script.SV.sValue (x2));
 return this.addXVar (J.script.SV.getVariableMap (ht));
 case 11:
-if (x2.tok != 11) break;
-m = JU.M3.newM3 (x1.value);
+switch (x2.tok) {
+default:
+return this.addXFloat (x1.asFloat () - x2.asFloat ());
+case 11:
+m = JU.M3.newM (x1.value);
 m.sub (x2.value);
 return this.addXM3 (m);
+}
 case 12:
-if (x2.tok != 12) break;
-var m4 = JU.M4.newM4 (x1.value);
+switch (x2.tok) {
+default:
+return this.addXFloat (x1.asFloat () - x2.asFloat ());
+case 12:
+var m4 = JU.M4.newM (x1.value);
 m4.sub (x2.value);
 return this.addXM4 (m4);
+}
 case 8:
 pt = JU.P3.newP (x1.value);
 switch (x2.tok) {
+default:
+f = x2.asFloat ();
+return this.addXPt (JU.P3.new3 (pt.x - f, pt.y - f, pt.z - f));
 case 8:
 pt.sub (x2.value);
 return this.addXPt (pt);
@@ -768,64 +735,87 @@ pt4 = x2.value;
 pt.sub (JU.P3.new3 (pt4.x, pt4.y, pt4.z));
 return this.addXPt (pt);
 }
-f = x2.asFloat ();
-return this.addXPt (JU.P3.new3 (pt.x - f, pt.y - f, pt.z - f));
 case 9:
 var q1 = J.util.Quaternion.newP4 (x1.value);
-if (x2.tok == 9) {
+switch (x2.tok) {
+default:
+return this.addXPt4 (q1.add (-x2.asFloat ()).toPoint4f ());
+case 9:
 var q2 = J.util.Quaternion.newP4 (x2.value);
 return this.addXPt4 (q2.mulQ (q1.inv ()).toPoint4f ());
-}return this.addXPt4 (q1.add (-x2.asFloat ()).toPoint4f ());
 }
-return this.addXFloat (x1.asFloat () - x2.asFloat ());
+}
+case 269484224:
+switch (x2.tok) {
+default:
+return this.addXFloat (-x2.asFloat ());
+case 2:
+return this.addXInt (-x2.asInt ());
+case 8:
+pt = JU.P3.newP (x2.value);
+pt.scale (-1.0);
+return this.addXPt (pt);
+case 9:
+pt4 = JU.P4.newPt (x2.value);
+pt4.scale (-1.0);
+return this.addXPt4 (pt4);
+case 11:
+m = JU.M3.newM (x2.value);
+m.transpose ();
+return this.addXM3 (m);
+case 12:
+var m4 = JU.M4.newM (x2.value);
+m4.transpose ();
+return this.addXM4 (m4);
+case 10:
+return this.addXBs (J.util.BSUtil.copyInvert (J.script.SV.bsSelectVar (x2), (Clazz.instanceOf (x2.value, J.modelset.BondSet) ? this.viewer.getBondCount () : this.viewer.getAtomCount ())));
+}
 case 1276117508:
 if (x1.tok == 8 && x2.tok == 8) {
 pt = x1.value;
 var pt2 = x2.value;
 return this.addXPt (JU.P3.new3 (pt.x * pt2.x, pt.y * pt2.y, pt.z * pt2.z));
 }case 269484209:
-switch (x1.tok) {
-case 2:
-return (this.isDecimal (x2) ? this.addXFloat (x1.intValue * x2.asFloat ()) : this.addXInt (x1.intValue * x2.asInt ()));
-case 4:
-return (this.isDecimal (x2) || this.isDecimal (x1) ? this.addXFloat (x1.asFloat () * x2.asFloat ()) : this.addXInt (x1.asInt () * x2.asInt ()));
-}
+if (x1.tok == 2 && x2.tok != 3) return this.addXInt (x1.intValue * x2.asInt ());
 pt = (x1.tok == 11 ? this.ptValue (x2, false) : x2.tok == 11 ? this.ptValue (x1, false) : null);
 pt4 = (x1.tok == 12 ? this.planeValue (x2) : x2.tok == 12 ? this.planeValue (x1) : null);
 switch (x2.tok) {
 case 11:
 if (pt != null) {
-var m3b = JU.M3.newM3 (x2.value);
+var m3b = JU.M3.newM (x2.value);
 m3b.transpose ();
-m3b.rotate (pt);
+m3b.transform (pt);
 if (x1.tok == 7) return this.addXVar (J.script.SV.getVariableAF ([pt.x, pt.y, pt.z]));
 return this.addXPt (pt);
-}if (pt4 != null) return this.addXPt4 ((J.util.Quaternion.newP4 (pt4).mulQ (J.util.Quaternion.newM (x2.value))).toPoint4f ());
-break;
+}if (pt4 != null) {
+return this.addXPt4 ((J.util.Quaternion.newP4 (pt4).mulQ (J.util.Quaternion.newM (x2.value))).toPoint4f ());
+}break;
 case 12:
 if (pt4 != null) {
-var m4b = JU.M4.newM4 (x2.value);
+var m4b = JU.M4.newM (x2.value);
 m4b.transpose ();
-m4b.transform (pt4);
+m4b.transform4 (pt4);
 if (x1.tok == 7) return this.addXVar (J.script.SV.getVariableAF ([pt4.x, pt4.y, pt4.z, pt4.w]));
 return this.addXPt4 (pt4);
 }break;
 }
 switch (x1.tok) {
+default:
+return this.addXFloat (x1.asFloat () * x2.asFloat ());
 case 11:
 var m3 = x1.value;
 if (pt != null) {
-m3.rotate (pt);
+m3.transform (pt);
 if (x2.tok == 7) return this.addXVar (J.script.SV.getVariableAF ([pt.x, pt.y, pt.z]));
 return this.addXPt (pt);
 }switch (x2.tok) {
 case 11:
-m = JU.M3.newM3 (x2.value);
+m = JU.M3.newM (x2.value);
 m.mul2 (m3, m);
 return this.addXM3 (m);
 case 9:
 return this.addXM3 (J.util.Quaternion.newM (m3).mulQ (J.util.Quaternion.newP4 (x2.value)).getMatrix ());
-}
+default:
 f = x2.asFloat ();
 var aa =  new JU.A4 ();
 aa.setM (m3);
@@ -833,64 +823,42 @@ aa.angle *= f;
 var m2 =  new JU.M3 ();
 m2.setAA (aa);
 return this.addXM3 (m2);
+}
 case 12:
 var m4 = x1.value;
 if (pt != null) {
-m4.rotTrans (pt);
+m4.transform (pt);
 if (x2.tok == 7) return this.addXVar (J.script.SV.getVariableAF ([pt.x, pt.y, pt.z]));
 return this.addXPt (pt);
 }if (pt4 != null) {
-m4.transform (pt4);
+m4.transform4 (pt4);
 if (x2.tok == 7) return this.addXVar (J.script.SV.getVariableAF ([pt4.x, pt4.y, pt4.z, pt4.w]));
 return this.addXPt4 (pt4);
-}if (x2.tok == 12) {
-var m4b = JU.M4.newM4 (x2.value);
+}switch (x2.tok) {
+case 12:
+var m4b = JU.M4.newM (x2.value);
 m4b.mul2 (m4, m4b);
 return this.addXM4 (m4b);
-}return this.addXStr ("NaN");
+default:
+return this.addXStr ("NaN");
+}
 case 8:
 pt = JU.P3.newP (x1.value);
 switch (x2.tok) {
 case 8:
 var pt2 = (x2.value);
 return this.addXFloat (pt.x * pt2.x + pt.y * pt2.y + pt.z * pt2.z);
-}
+default:
 f = x2.asFloat ();
 return this.addXPt (JU.P3.new3 (pt.x * f, pt.y * f, pt.z * f));
+}
 case 9:
-if (x2.tok == 9) return this.addXPt4 (J.util.Quaternion.newP4 (x1.value).mulQ (J.util.Quaternion.newP4 (x2.value)).toPoint4f ());
+switch (x2.tok) {
+case 9:
+return this.addXPt4 (J.util.Quaternion.newP4 (x1.value).mulQ (J.util.Quaternion.newP4 (x2.value)).toPoint4f ());
+}
 return this.addXPt4 (J.util.Quaternion.newP4 (x1.value).mul (x2.asFloat ()).toPoint4f ());
 }
-return this.addXFloat (x1.asFloat () * x2.asFloat ());
-case 269484208:
-var f2;
-switch (x1.tok) {
-case 2:
-if (x2.tok == 2 && x2.intValue != 0) return this.addXInt (Clazz.doubleToInt (x1.intValue / x2.intValue));
-var n = (this.isDecimal (x2) ? 0 : x2.asInt ());
-if (n != 0) return this.addXInt (Clazz.doubleToInt (x1.intValue / n));
-break;
-case 4:
-var i2;
-if (!this.isDecimal (x1) && !this.isDecimal (x2) && (i2 = x2.asInt ()) != 0) return this.addXInt (Clazz.doubleToInt (x1.asInt () / i2));
-break;
-case 8:
-pt = JU.P3.newP (x1.value);
-return this.addXPt ((f2 = x2.asFloat ()) == 0 ? JU.P3.new3 (NaN, NaN, NaN) : JU.P3.new3 (pt.x / f2, pt.y / f2, pt.z / f2));
-case 9:
-return this.addXPt4 (x2.tok == 9 ? J.util.Quaternion.newP4 (x1.value).div (J.util.Quaternion.newP4 (x2.value)).toPoint4f () : (f2 = x2.asFloat ()) == 0 ? JU.P4.new4 (NaN, NaN, NaN, NaN) : J.util.Quaternion.newP4 (x1.value).mul (1 / f2).toPoint4f ());
-}
-return this.addXFloat (x1.asFloat () / x2.asFloat ());
-case 269484211:
-f = x2.asFloat ();
-if (x1.tok == 9) {
-if (f == 0) return this.addXPt4 (JU.P4.new4 (NaN, NaN, NaN, NaN));
-if (x2.tok == 9) return this.addXPt4 (J.util.Quaternion.newP4 (x1.value).divLeft (J.util.Quaternion.newP4 (x2.value)).toPoint4f ());
-return this.addXPt4 (J.util.Quaternion.newP4 (x1.value).mul (1 / f).toPoint4f ());
-}return this.addXInt (f == 0 ? 0 : Clazz.doubleToInt (Math.floor (x1.asFloat () / x2.asFloat ())));
-case 269484227:
-f = Math.pow (x1.asFloat (), x2.asFloat ());
-return (x1.tok == 2 && x2.tok == 2 ? this.addXInt (Clazz.floatToInt (f)) : this.addXFloat (f));
 case 269484210:
 s = null;
 var n = x2.asInt ();
@@ -899,7 +867,8 @@ case 1048589:
 case 1048588:
 case 2:
 default:
-break;
+if (n == 0) return this.addXInt (0);
+return this.addXInt (x1.asInt () % n);
 case 3:
 f = x1.asFloat ();
 if (n == 0) return this.addXInt (Math.round (f));
@@ -980,7 +949,7 @@ m4.getRotationScale (m3);
 return this.addXM3 (m3);
 case 2:
 var v3 =  new JU.V3 ();
-m4.getTranslation (v3);
+m4.get (v3);
 return this.addXPt (JU.P3.newP (v3));
 default:
 return false;
@@ -988,15 +957,38 @@ return false;
 case 10:
 return this.addXBs (J.script.SV.bsSelectRange (x1, n));
 }
-return this.addXInt (n == 0 ? 0 : x1.asInt () % n);
+case 269484208:
+if (x1.tok == 2 && x2.tok == 2 && x2.intValue != 0) return this.addXInt (Clazz.doubleToInt (x1.intValue / x2.intValue));
+var f2 = x2.asFloat ();
+switch (x1.tok) {
+default:
+var f1 = x1.asFloat ();
+return this.addXFloat (f1 / f2);
+case 8:
+pt = JU.P3.newP (x1.value);
+if (f2 == 0) return this.addXPt (JU.P3.new3 (NaN, NaN, NaN));
+return this.addXPt (JU.P3.new3 (pt.x / f2, pt.y / f2, pt.z / f2));
+case 9:
+if (x2.tok == 9) return this.addXPt4 (J.util.Quaternion.newP4 (x1.value).div (J.util.Quaternion.newP4 (x2.value)).toPoint4f ());
+if (f2 == 0) return this.addXPt4 (JU.P4.new4 (NaN, NaN, NaN, NaN));
+return this.addXPt4 (J.util.Quaternion.newP4 (x1.value).mul (1 / f2).toPoint4f ());
+}
+case 269484211:
+f = x2.asFloat ();
+switch (x1.tok) {
+default:
+return this.addXInt (f == 0 ? 0 : Clazz.doubleToInt (Math.floor (x1.asFloat () / x2.asFloat ())));
+case 9:
+if (f == 0) return this.addXPt4 (JU.P4.new4 (NaN, NaN, NaN, NaN));
+if (x2.tok == 9) return this.addXPt4 (J.util.Quaternion.newP4 (x1.value).divLeft (J.util.Quaternion.newP4 (x2.value)).toPoint4f ());
+return this.addXPt4 (J.util.Quaternion.newP4 (x1.value).mul (1 / f).toPoint4f ());
+}
+case 269484227:
+f = Math.pow (x1.asFloat (), x2.asFloat ());
+return (x1.tok == 2 && x2.tok == 2 ? this.addXInt (Clazz.floatToInt (f)) : this.addXFloat (f));
 }
 return true;
 }, "J.script.T,J.script.SV,J.script.SV");
-$_M(c$, "isDecimal", 
-($fz = function (x) {
-var s;
-return (x.tok == 3 || x.tok == 4 && ((s = J.script.SV.sValue (x).trim ()).indexOf (".") >= 0 || s.indexOf ("+") > 0 || s.lastIndexOf ("-") > 0));
-}, $fz.isPrivate = true, $fz), "J.script.SV");
 $_M(c$, "ptValue", 
 function (x, allowFloat) {
 var pt;
@@ -1107,8 +1099,6 @@ case 192:
 case 128:
 case 160:
 return this.addXObj (this.eval.getExtension ().getMinMax (x2.getList (), op.intValue));
-case 1276383249:
-return this.addXVar (x2.pushPop (null));
 case 1276117011:
 case 1141899269:
 return this.addXVar (x2.sortOrReverse (op.intValue == 1141899269 ? -2147483648 : 1));

@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.viewer");
-Clazz.load (["java.lang.Enum", "javajs.api.PlatformViewer", "J.api.JmolViewer", "J.atomdata.AtomDataServer", "java.util.Hashtable", "javajs.awt.Dimension", "JU.List", "J.atomdata.RadiusData", "J.constant.EnumVdw", "J.i18n.GT", "J.util.CommandHistory"], "J.viewer.Viewer", ["java.io.Reader", "java.lang.Boolean", "$.Character", "$.Float", "JU.BS", "$.CU", "$.DF", "$.P3", "$.P3i", "$.PT", "$.SB", "$.V3", "J.adapter.smarter.SmarterJmolAdapter", "J.api.Interface", "$.JmolAppConsoleInterface", "J.constant.EnumAnimationMode", "$.EnumAxesMode", "$.EnumFileStatus", "$.EnumStereoMode", "J.io.CifDataReader", "$.JmolBinary", "J.modelset.Group", "J.script.SV", "$.T", "J.thread.TimeoutThread", "J.util.BSUtil", "$.C", "$.Elements", "$.Escape", "$.GData", "$.JmolMolecule", "$.Logger", "$.Measure", "$.Parser", "$.TempArray", "$.Txt", "J.viewer.ActionManager", "$.AnimationManager", "$.ColorManager", "$.FileManager", "$.JC", "$.ModelManager", "$.SelectionManager", "$.ShapeManager", "$.StateManager", "$.StatusManager", "$.TransformManager", "J.viewer.binding.Binding"], function () {
+Clazz.load (["java.lang.Enum", "javajs.api.PlatformViewer", "J.api.JmolViewer", "J.atomdata.AtomDataServer", "java.util.Hashtable", "javajs.awt.Dimension", "JU.List", "J.atomdata.RadiusData", "J.constant.EnumVdw", "J.i18n.GT", "J.util.CommandHistory"], "J.viewer.Viewer", ["java.io.Reader", "java.lang.Boolean", "$.Character", "$.Float", "JU.AU", "$.BS", "$.CU", "$.DF", "$.P3", "$.P3i", "$.PT", "$.SB", "$.V3", "J.adapter.smarter.SmarterJmolAdapter", "J.api.Interface", "$.JmolAppConsoleInterface", "J.constant.EnumAnimationMode", "$.EnumAxesMode", "$.EnumFileStatus", "$.EnumStereoMode", "J.io.CifDataReader", "$.JmolBinary", "J.modelset.Group", "J.script.SV", "$.T", "J.thread.TimeoutThread", "J.util.BSUtil", "$.C", "$.Elements", "$.Escape", "$.GData", "$.JmolMolecule", "$.Logger", "$.Measure", "$.Parser", "$.TempArray", "$.Txt", "J.viewer.ActionManager", "$.AnimationManager", "$.ColorManager", "$.FileManager", "$.JC", "$.ModelManager", "$.SelectionManager", "$.ShapeManager", "$.StateManager", "$.StatusManager", "$.TransformManager", "J.viewer.binding.Binding"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.autoExit = false;
 this.haveDisplay = false;
@@ -8,6 +8,9 @@ this.isWebGL = false;
 this.isSingleThreaded = false;
 this.queueOnHold = false;
 this.fullName = "";
+this.appletDocumentBase = "";
+this.appletCodeBase = "";
+this.appletIdiomaBase = null;
 this.compiler = null;
 this.definedAtomSets = null;
 this.modelSet = null;
@@ -19,7 +22,6 @@ this.isSyntaxCheck = false;
 this.listCommands = false;
 this.mustRender = false;
 this.htmlName = "";
-this.appletName = "";
 this.insertedCommand = "";
 this.gdata = null;
 this.applet = null;
@@ -32,7 +34,7 @@ this.selectionManager = null;
 this.repaintManager = null;
 this.global = null;
 this.statusManager = null;
-this.tm = null;
+this.transformManager = null;
 this.syncId = "";
 this.logFilePath = "";
 this.allowScripting = false;
@@ -49,6 +51,8 @@ this.display = null;
 this.modelAdapter = null;
 this.access = null;
 this.commandHistory = null;
+this.symmetry = null;
+this.smilesMatcher = null;
 this.modelManager = null;
 this.stateManager = null;
 this.scriptManager = null;
@@ -60,8 +64,6 @@ this.mouseEnabled = true;
 this.noneSelected = false;
 this.ligandModels = null;
 this.ligandModelSet = null;
-this.minimizer = null;
-this.smilesMatcher = null;
 this.sc = null;
 this.bsFrameOffsets = null;
 this.frameOffsets = null;
@@ -112,6 +114,7 @@ this.currentShapeState = null;
 this.localFunctions = null;
 this.privateKey = 0;
 this.$isKiosk = false;
+this.minimizer = null;
 this.executor = null;
 this.displayLoadErrors = true;
 this.$isParallel = false;
@@ -204,13 +207,24 @@ function () {
 if (this.modelAdapter == null) this.modelAdapter =  new J.adapter.smarter.SmarterJmolAdapter ();
 return this.modelAdapter;
 });
+$_M(c$, "getSymmetry", 
+function () {
+if (this.symmetry == null) this.symmetry = J.api.Interface.getOptionInterface ("symmetry.Symmetry");
+return this.symmetry;
+});
 $_M(c$, "getSymmetryInfo", 
 function (bsAtoms, xyz, op, pt, pt2, id, type) {
 return this.getPropertyManager ().getSymmetryInfo (bsAtoms, xyz, op, pt, pt2, id, type);
 }, "JU.BS,~S,~N,JU.P3,JU.P3,~S,~N");
+$_M(c$, "getSmilesMatcher", 
+function () {
+if (this.smilesMatcher == null) {
+this.smilesMatcher = J.api.Interface.getOptionInterface ("smiles.SmilesMatcher");
+}return this.smilesMatcher;
+});
 $_V(c$, "getSmartsMatch", 
 function (smarts, bsSelected) {
-if (bsSelected == null) bsSelected = this.getSelectedAtoms ();
+if (bsSelected == null) bsSelected = this.getSelectionSet (false);
 return this.getSmilesMatcher ().getSubstructureSet (smarts, this.modelSet.atoms, this.getAtomCount (), bsSelected, true, false);
 }, "~S,JU.BS");
 $_M(c$, "getViewerOptions", 
@@ -228,14 +242,13 @@ this.fullName = info.get ("fullName");
 if (this.fullName == null) this.fullName = "";
 var o = info.get ("codePath");
 if (o == null) o = "../java/";
-J.viewer.Viewer.appletCodeBase = o.toString ();
-J.viewer.Viewer.appletIdiomaBase = J.viewer.Viewer.appletCodeBase.substring (0, J.viewer.Viewer.appletCodeBase.lastIndexOf ("/", J.viewer.Viewer.appletCodeBase.length - 2) + 1) + "idioma";
+this.appletCodeBase = o.toString ();
+this.appletIdiomaBase = this.appletCodeBase.substring (0, this.appletCodeBase.lastIndexOf ("/", this.appletCodeBase.length - 2) + 1) + "idioma";
 o = info.get ("documentBase");
-J.viewer.Viewer.appletDocumentBase = (o == null ? "" : o.toString ());
+this.appletDocumentBase = (o == null ? "" : o.toString ());
 o = info.get ("options");
 this.commandOptions = (o == null ? "" : o.toString ());
 if (info.containsKey ("debug") || this.commandOptions.indexOf ("-debug") >= 0) J.util.Logger.setLogLevel (5);
-if (this.$isApplet && info.containsKey ("maximumSize")) this.setMaximumSize ((info.get ("maximumSize")).intValue ());
 this.isJNLP = this.checkOption2 ("isJNLP", "-jnlp");
 if (this.isJNLP) J.util.Logger.info ("setting JNLP mode TRUE");
 this.$isSignedApplet = this.isJNLP || this.checkOption2 ("signedApplet", "-signed");
@@ -243,9 +256,15 @@ this.$isApplet = this.$isSignedApplet || this.checkOption2 ("applet", "-applet")
 this.allowScripting = !this.checkOption2 ("noscripting", "-noscripting");
 var i = this.fullName.indexOf ("__");
 this.htmlName = (i < 0 ? this.fullName : this.fullName.substring (0, i));
-this.appletName = JU.PT.split (this.htmlName + "_", "_")[0];
 this.syncId = (i < 0 ? "" : this.fullName.substring (i + 2, this.fullName.length - 2));
-this.access = (this.checkOption2 ("access:READSPT", "-r") ? J.viewer.Viewer.ACCESS.READSPT : this.checkOption2 ("access:NONE", "-R") ? J.viewer.Viewer.ACCESS.NONE : J.viewer.Viewer.ACCESS.ALL);
+if (this.$isApplet) {
+{
+if(self.Jmol) {
+this.applet = Jmol._applets[this.htmlName.split("_object")[0]];
+this.strJavaVersion = J.viewer.Viewer.strJavaVersion = Jmol._version;
+}
+}if (info.containsKey ("maximumSize")) this.setMaximumSize ((info.get ("maximumSize")).intValue ());
+}this.access = (this.checkOption2 ("access:READSPT", "-r") ? J.viewer.Viewer.ACCESS.READSPT : this.checkOption2 ("access:NONE", "-R") ? J.viewer.Viewer.ACCESS.NONE : J.viewer.Viewer.ACCESS.ALL);
 this.$isPreviewOnly = info.containsKey ("previewOnly");
 if (this.$isPreviewOnly) info.remove ("previewOnly");
 this.isPrintOnly = this.checkOption2 ("printOnly", "-p");
@@ -257,13 +276,7 @@ o = (this.commandOptions.contains ("platform=") ? this.commandOptions.substring 
 platform = o;
 this.isWebGL = (platform.indexOf (".awtjs.") >= 0);
 this.isJS = this.isWebGL || (platform.indexOf (".awtjs2d.") >= 0);
-{
-if(self.Jmol) {
-this.applet = Jmol._applets[this.htmlName.split("_object")[0]];
-this.strJavaVersion = J.viewer.Viewer.strJavaVersion = Jmol._version;
-this.strJavaVendor = J.viewer.Viewer.strJavaVendor = "Java2Script " + (this.isWebGL ? "(WebGL)" : "(HTML5)");
-}
-}o = J.api.Interface.getInterface (platform);
+o = J.api.Interface.getInterface (platform);
 }this.apiPlatform = o;
 this.display = info.get ("display");
 this.isSingleThreaded = this.apiPlatform.isSingleThreaded ();
@@ -280,13 +293,13 @@ document.getElementById(this.display);
 this.display = null;
 }this.apiPlatform.setViewer (this, this.display);
 o = info.get ("graphicsAdapter");
-if (o == null && !this.isWebGL) o = J.api.Interface.getOptionInterface ("g3d.Graphics3D");
+if (o == null && !this.isWebGL) o = J.api.Interface.getInterface ("J.g3d.Graphics3D");
 this.gdata = (o == null ?  new J.util.GData () : o);
 this.gdata.initialize (this.apiPlatform);
 this.stateManager =  new J.viewer.StateManager (this);
 this.colorManager =  new J.viewer.ColorManager (this, this.gdata);
 this.statusManager =  new J.viewer.StatusManager (this);
-this.tm =  new J.viewer.TransformManager (this, 2147483647, 0);
+this.transformManager =  new J.viewer.TransformManager (this, 2147483647, 0);
 this.selectionManager =  new J.viewer.SelectionManager (this);
 if (this.haveDisplay) {
 this.actionManager = (this.multiTouch ? J.api.Interface.getOptionInterface ("multitouch.ActionManagerMT") :  new J.viewer.ActionManager ());
@@ -311,7 +324,7 @@ if (!this.isJS && path != null && path.startsWith ("file:/")) {
 path = path.substring (0, path.substring (0, (path + "?").indexOf ("?")).lastIndexOf ("/"));
 J.util.Logger.info ("setting current directory to " + path);
 this.cd (path);
-}path = J.viewer.Viewer.appletDocumentBase;
+}path = this.appletDocumentBase;
 i = path.indexOf ("#");
 if (i >= 0) path = path.substring (0, i);
 i = path.lastIndexOf ("?");
@@ -319,12 +332,12 @@ if (i >= 0) path = path.substring (0, i);
 i = path.lastIndexOf ("/");
 if (i >= 0) path = path.substring (0, i);
 J.viewer.Viewer.jsDocumentBase = path;
-this.fileManager.setAppletContext (J.viewer.Viewer.appletDocumentBase);
+this.fileManager.setAppletContext (this.appletDocumentBase);
 var appletProxy = info.get ("appletProxy");
 if (appletProxy != null) this.setStringProperty ("appletProxy", appletProxy);
 if (this.$isSignedApplet) {
-this.logFilePath = JU.PT.rep (J.viewer.Viewer.appletCodeBase, "file://", "");
-this.logFilePath = JU.PT.rep (this.logFilePath, "file:/", "");
+this.logFilePath = JU.PT.simpleReplace (this.appletCodeBase, "file://", "");
+this.logFilePath = JU.PT.simpleReplace (this.logFilePath, "file:/", "");
 if (this.logFilePath.indexOf ("//") >= 0) this.logFilePath = null;
  else this.isSignedAppletLocal = true;
 } else if (!this.isJS) {
@@ -346,6 +359,8 @@ this.setTimeout ("" + Math.random (), (o).intValue (), "exitJmol");
 }}this.useCommandThread = !this.isHeadless () && this.checkOption2 ("useCommandThread", "-threaded");
 this.setStartupBooleans ();
 this.setIntProperty ("_nProcessors", J.viewer.Viewer.nProcessors);
+o = info.get ("menuFile");
+if (o != null) this.getProperty ("DATA_API", "setMenu", this.getFileAsString (o));
 if (!this.isSilent) {
 J.util.Logger.info ("(C) 2012 Jmol Development" + "\nJmol Version: " + J.viewer.Viewer.getJmolVersion () + "\njava.vendor: " + J.viewer.Viewer.strJavaVendor + "\njava.version: " + J.viewer.Viewer.strJavaVersion + "\nos.name: " + J.viewer.Viewer.strOSName + "\nAccess: " + this.access + "\nmemory: " + this.getParameter ("_memory") + "\nprocessors available: " + J.viewer.Viewer.nProcessors + "\nuseCommandThread: " + this.useCommandThread + (!this.$isApplet ? "" : "\nappletId:" + this.htmlName + (this.$isSignedApplet ? " (signed)" : "")));
 }this.zap (false, true, false);
@@ -429,7 +444,7 @@ $_M(c$, "reset",
 function (includingSpin) {
 this.modelSet.calcBoundBoxDimensions (null, 1);
 this.axesAreTainted = true;
-this.tm.homePosition (includingSpin);
+this.transformManager.homePosition (includingSpin);
 if (this.modelSet.setCrystallographicDefaults ()) this.stateManager.setCrystallographicDefaults ();
  else this.setAxesModeMolecular (false);
 this.prevFrame = -2147483648;
@@ -438,6 +453,23 @@ if (!this.getSpinOn ()) this.refresh (-1, "Viewer:homePosition()");
 $_V(c$, "homePosition", 
 function () {
 this.evalString ("reset spin");
+});
+$_M(c$, "getAppletInfo", 
+function () {
+var info =  new java.util.Hashtable ();
+info.put ("htmlName", this.htmlName);
+info.put ("syncId", this.syncId);
+info.put ("fullName", this.fullName);
+if (this.$isApplet) {
+info.put ("documentBase", this.appletDocumentBase);
+info.put ("codeBase", this.appletCodeBase);
+info.put ("registry", this.statusManager.getRegistryInfo ());
+}info.put ("version", J.viewer.JC.version);
+info.put ("date", J.viewer.JC.date);
+info.put ("javaVendor", J.viewer.Viewer.strJavaVendor);
+info.put ("javaVersion", J.viewer.Viewer.strJavaVersion + (!this.isJS ? "" : this.isWebGL ? "(WebGL)" : "(HTML5)"));
+info.put ("operatingSystem", J.viewer.Viewer.strOSName);
+return info;
 });
 $_M(c$, "initialize", 
 function (clearUserVariables) {
@@ -495,7 +527,7 @@ this.stateManager.restoreOrientation (saveName, timeSeconds, false);
 }, "~S,~N");
 $_M(c$, "saveModelOrientation", 
 function () {
-this.modelSet.saveModelOrientation (this.getCurrentModelIndex (), this.stateManager.getOrientation ());
+this.modelSet.saveModelOrientation (this.animationManager.currentModelIndex, this.stateManager.getOrientation ());
 });
 $_M(c$, "getOrientation", 
 function () {
@@ -550,7 +582,7 @@ return this.stateManager.getSavedCoordinates (saveName);
 }, "~S");
 $_M(c$, "saveSelection", 
 function (saveName) {
-this.stateManager.saveSelection (saveName, this.getSelectedAtoms ());
+this.stateManager.saveSelection (saveName, this.getSelectionSet (false));
 this.stateManager.restoreSelection (saveName);
 }, "~S");
 $_M(c$, "restoreSelection", 
@@ -559,103 +591,85 @@ return this.stateManager.restoreSelection (saveName);
 }, "~S");
 $_M(c$, "getMatrixtransform", 
 function () {
-return this.tm.getMatrixtransform ();
+return this.transformManager.getMatrixtransform ();
 });
 $_M(c$, "getRotationQuaternion", 
 function () {
-return this.tm.getRotationQuaternion ();
+return this.transformManager.getRotationQuaternion ();
 });
-$_M(c$, "getGLmolView", 
-function () {
-var tm = this.tm;
-{
-return {
-center:tm.fixedRotationCenter,
-quaternion:tm.getRotationQuaternion(),
-xtrans:tm.xTranslationFraction,
-ytrans:tm.yTranslationFraction,
-scale:tm.scalePixelsPerAngstrom,
-zoom:tm.zoomPercent,
-cameraDistance:tm.cameraDistance,
-pixelCount:tm.screenPixelCount,
-perspective:tm.perspectiveDepth,
-width:tm.width,
-height:tm.height
-};
-}});
 $_M(c$, "setRotationRadius", 
 function (angstroms, doAll) {
-if (doAll) angstroms = this.tm.setRotationRadius (angstroms, false);
-if (this.modelSet.setRotationRadius (this.getCurrentModelIndex (), angstroms)) this.global.setF ("rotationRadius", angstroms);
+if (doAll) angstroms = this.transformManager.setRotationRadius (angstroms, false);
+if (this.modelSet.setRotationRadius (this.animationManager.currentModelIndex, angstroms)) this.global.setF ("rotationRadius", angstroms);
 }, "~N,~B");
 $_M(c$, "getRotationCenter", 
 function () {
-return this.tm.getRotationCenter ();
+return this.transformManager.getRotationCenter ();
 });
 $_M(c$, "setCenterAt", 
 function (relativeTo, pt) {
 if (this.isJmolDataFrame ()) return;
-this.tm.setCenterAt (relativeTo, pt);
-}, "~N,JU.P3");
+this.transformManager.setCenterAt (relativeTo, pt);
+}, "~S,JU.P3");
 $_M(c$, "setCenterBitSet", 
 function (bsCenter, doScale) {
 var center = (J.util.BSUtil.cardinalityOf (bsCenter) > 0 ? this.getAtomSetCenter (bsCenter) : null);
 if (this.isJmolDataFrame ()) return;
-this.tm.setNewRotationCenter (center, doScale);
+this.transformManager.setNewRotationCenter (center, doScale);
 }, "JU.BS,~B");
 $_M(c$, "setNewRotationCenter", 
 function (center) {
 if (this.isJmolDataFrame ()) return;
-this.tm.setNewRotationCenter (center, true);
+this.transformManager.setNewRotationCenter (center, true);
 }, "JU.P3");
 $_M(c$, "getNavigationCenter", 
 function () {
-return this.tm.getNavigationCenter ();
+return this.transformManager.getNavigationCenter ();
 });
 $_M(c$, "getNavigationDepthPercent", 
 function () {
-return this.tm.getNavigationDepthPercent ();
+return this.transformManager.getNavigationDepthPercent ();
 });
 $_M(c$, "navigate", 
 function (keyWhere, modifiers) {
 if (this.isJmolDataFrame ()) return;
-this.tm.navigateKey (keyWhere, modifiers);
-if (!this.tm.vibrationOn && keyWhere != 0) this.refresh (1, "Viewer:navigate()");
+this.transformManager.navigateKey (keyWhere, modifiers);
+if (!this.transformManager.vibrationOn && keyWhere != 0) this.refresh (1, "Viewer:navigate()");
 }, "~N,~N");
 $_M(c$, "getNavigationOffset", 
 function () {
-return this.tm.getNavigationOffset ();
+return this.transformManager.getNavigationOffset ();
 });
 $_M(c$, "getNavigationOffsetPercent", 
 function (XorY) {
-return this.tm.getNavigationOffsetPercent (XorY);
+return this.transformManager.getNavigationOffsetPercent (XorY);
 }, "~S");
 $_M(c$, "isNavigating", 
 function () {
-return this.tm.isNavigating ();
+return this.transformManager.isNavigating ();
 });
 $_M(c$, "isInPosition", 
 function (axis, degrees) {
-return this.tm.isInPosition (axis, degrees);
+return this.transformManager.isInPosition (axis, degrees);
 }, "JU.V3,~N");
 $_M(c$, "move", 
 function (eval, dRot, dZoom, dTrans, dSlab, floatSecondsTotal, fps) {
-this.tm.move (eval, dRot, dZoom, dTrans, dSlab, floatSecondsTotal, fps);
+this.transformManager.move (eval, dRot, dZoom, dTrans, dSlab, floatSecondsTotal, fps);
 this.moveUpdate (floatSecondsTotal);
 }, "J.api.JmolScriptEvaluator,JU.V3,~N,JU.V3,~N,~N,~N");
 $_M(c$, "stopMotion", 
 function () {
-this.tm.stopMotion ();
+this.transformManager.stopMotion ();
 });
 $_M(c$, "setRotationMatrix", 
 function (rotationMatrix) {
-this.tm.setRotation (rotationMatrix);
+this.transformManager.setRotation (rotationMatrix);
 }, "JU.M3");
 $_M(c$, "moveTo", 
 function (eval, floatSecondsTotal, center, rotAxis, degrees, rotationMatrix, zoom, xTrans, yTrans, rotationRadius, navCenter, xNav, yNav, navDepth, cameraDepth, cameraX, cameraY) {
 if (!this.haveDisplay) floatSecondsTotal = 0;
 this.setTainted (true);
-this.tm.moveTo (eval, floatSecondsTotal, center, rotAxis, degrees, rotationMatrix, zoom, xTrans, yTrans, rotationRadius, navCenter, xNav, yNav, navDepth, cameraDepth, cameraX, cameraY);
+this.transformManager.moveTo (eval, floatSecondsTotal, center, rotAxis, degrees, rotationMatrix, zoom, xTrans, yTrans, rotationRadius, navCenter, xNav, yNav, navDepth, cameraDepth, cameraX, cameraY);
 }, "J.api.JmolScriptEvaluator,~N,JU.P3,JU.V3,~N,JU.M3,~N,~N,~N,~N,JU.P3,~N,~N,~N,~N,~N,~N");
 $_M(c$, "moveUpdate", 
 function (floatSecondsTotal) {
@@ -664,27 +678,27 @@ if (floatSecondsTotal > 0) this.requestRepaintAndWait ("moveUpdate");
 }, "~N");
 $_M(c$, "getMoveToText", 
 function (timespan) {
-return this.tm.getMoveToText (timespan, false);
+return this.transformManager.getMoveToText (timespan, false);
 }, "~N");
 $_M(c$, "navigateList", 
 function (eval, list) {
 if (this.isJmolDataFrame ()) return;
-this.tm.navigateList (eval, list);
+this.transformManager.navigateList (eval, list);
 }, "J.api.JmolScriptEvaluator,JU.List");
 $_M(c$, "navigatePt", 
 function (center) {
-this.tm.setNavigatePt (center);
+this.transformManager.setNavigatePt (center);
 this.setSync ();
 }, "JU.P3");
 $_M(c$, "navigateAxis", 
 function (rotAxis, degrees) {
-this.tm.navigateAxis (rotAxis, degrees);
+this.transformManager.navigateAxis (rotAxis, degrees);
 this.setSync ();
 }, "JU.V3,~N");
 $_M(c$, "navTranslatePercent", 
 function (x, y) {
 if (this.isJmolDataFrame ()) return;
-this.tm.navTranslatePercentOrTo (0, x, y);
+this.transformManager.navTranslatePercentOrTo (0, x, y);
 this.setSync ();
 }, "~N,~N");
 $_M(c$, "setMouseEnabled", 
@@ -697,41 +711,41 @@ this.actionManager.processMultitouchEvent (groupID, eventType, touchID, iData, p
 }, "~N,~N,~N,~N,JU.P3,~N");
 $_M(c$, "zoomBy", 
 function (pixels) {
-if (this.mouseEnabled) this.tm.zoomBy (pixels);
+if (this.mouseEnabled) this.transformManager.zoomBy (pixels);
 this.refresh (2, this.statusManager.syncingMouse ? "Mouse: zoomBy " + pixels : "");
 }, "~N");
 $_M(c$, "zoomByFactor", 
 function (factor, x, y) {
-if (this.mouseEnabled) this.tm.zoomByFactor (factor, x, y);
+if (this.mouseEnabled) this.transformManager.zoomByFactor (factor, x, y);
 this.refresh (2, !this.statusManager.syncingMouse ? "" : "Mouse: zoomByFactor " + factor + (x == 2147483647 ? "" : " " + x + " " + y));
 }, "~N,~N,~N");
 $_M(c$, "rotateXYBy", 
 function (xDelta, yDelta) {
-if (this.mouseEnabled) this.tm.rotateXYBy (xDelta, yDelta, null);
+if (this.mouseEnabled) this.transformManager.rotateXYBy (xDelta, yDelta, null);
 this.refresh (2, this.statusManager.syncingMouse ? "Mouse: rotateXYBy " + xDelta + " " + yDelta : "");
 }, "~N,~N");
 $_M(c$, "spinXYBy", 
 function (xDelta, yDelta, speed) {
-if (this.mouseEnabled) this.tm.spinXYBy (xDelta, yDelta, speed);
+if (this.mouseEnabled) this.transformManager.spinXYBy (xDelta, yDelta, speed);
 if (xDelta == 0 && yDelta == 0) return;
 this.refresh (2, this.statusManager.syncingMouse ? "Mouse: spinXYBy " + xDelta + " " + yDelta + " " + speed : "");
 }, "~N,~N,~N");
 $_M(c$, "rotateZBy", 
 function (zDelta, x, y) {
-if (this.mouseEnabled) this.tm.rotateZBy (zDelta, x, y);
+if (this.mouseEnabled) this.transformManager.rotateZBy (zDelta, x, y);
 this.refresh (2, this.statusManager.syncingMouse ? "Mouse: rotateZBy " + zDelta + (x == 2147483647 ? "" : " " + x + " " + y) : "");
 }, "~N,~N,~N");
 $_M(c$, "rotateSelected", 
 function (deltaX, deltaY, bsSelected) {
 if (this.isJmolDataFrame ()) return;
 if (this.mouseEnabled) {
-this.tm.rotateXYBy (deltaX, deltaY, this.setMovableBitSet (bsSelected, false));
+this.transformManager.rotateXYBy (deltaX, deltaY, this.setMovableBitSet (bsSelected, false));
 this.refreshMeasures (true);
 }this.refresh (2, this.statusManager.syncingMouse ? "Mouse: rotateMolecule " + deltaX + " " + deltaY : "");
 }, "~N,~N,JU.BS");
 $_M(c$, "setMovableBitSet", 
 ($fz = function (bsSelected, checkMolecule) {
-if (bsSelected == null) bsSelected = this.getSelectedAtoms ();
+if (bsSelected == null) bsSelected = this.getSelectionSet (false);
 bsSelected = J.util.BSUtil.copy (bsSelected);
 J.util.BSUtil.andNot (bsSelected, this.getMotionFixedAtoms ());
 if (checkMolecule && !this.global.allowMoveAtoms) bsSelected = this.modelSet.getMoleculeBitSet (bsSelected);
@@ -739,27 +753,27 @@ return bsSelected;
 }, $fz.isPrivate = true, $fz), "JU.BS,~B");
 $_M(c$, "translateXYBy", 
 function (xDelta, yDelta) {
-if (this.mouseEnabled) this.tm.translateXYBy (xDelta, yDelta);
+if (this.mouseEnabled) this.transformManager.translateXYBy (xDelta, yDelta);
 this.refresh (2, this.statusManager.syncingMouse ? "Mouse: translateXYBy " + xDelta + " " + yDelta : "");
 }, "~N,~N");
 $_V(c$, "rotateFront", 
 function () {
-this.tm.rotateFront ();
+this.transformManager.rotateFront ();
 this.refresh (1, "Viewer:rotateFront()");
 });
 $_V(c$, "rotateX", 
 function (angleRadians) {
-this.tm.rotateX (angleRadians);
+this.transformManager.rotateX (angleRadians);
 this.refresh (1, "Viewer:rotateX()");
 }, "~N");
 $_V(c$, "rotateY", 
 function (angleRadians) {
-this.tm.rotateY (angleRadians);
+this.transformManager.rotateY (angleRadians);
 this.refresh (1, "Viewer:rotateY()");
 }, "~N");
 $_V(c$, "rotateZ", 
 function (angleRadians) {
-this.tm.rotateZ (angleRadians);
+this.transformManager.rotateZ (angleRadians);
 this.refresh (1, "Viewer:rotateZ()");
 }, "~N");
 $_V(c$, "rotateXDeg", 
@@ -772,53 +786,53 @@ this.rotateY (angleDegrees * 0.017453292);
 }, "~N");
 $_M(c$, "translate", 
 function (xyz, x, type, bsAtoms) {
-var xy = (type == '\0' ? Clazz.floatToInt (x) : type == '%' ? this.tm.percentToPixels (xyz, x) : this.tm.angstromsToPixels (x * (type == 'n' ? 10 : 1)));
+var xy = (type == '\0' ? Clazz.floatToInt (x) : type == '%' ? this.transformManager.percentToPixels (xyz, x) : this.transformManager.angstromsToPixels (x * (type == 'n' ? 10 : 1)));
 if (bsAtoms != null) {
 if (xy == 0) return;
-this.tm.setSelectedTranslation (bsAtoms, xyz, xy);
+this.transformManager.setSelectedTranslation (bsAtoms, xyz, xy);
 } else {
 switch (xyz) {
 case 'X':
 case 'x':
-if (type == '\0') this.tm.translateToPercent ('x', x);
- else this.tm.translateXYBy (xy, 0);
+if (type == '\0') this.transformManager.translateToPercent ('x', x);
+ else this.transformManager.translateXYBy (xy, 0);
 break;
 case 'Y':
 case 'y':
-if (type == '\0') this.tm.translateToPercent ('y', x);
- else this.tm.translateXYBy (0, xy);
+if (type == '\0') this.transformManager.translateToPercent ('y', x);
+ else this.transformManager.translateXYBy (0, xy);
 break;
 case 'Z':
 case 'z':
-if (type == '\0') this.tm.translateToPercent ('z', x);
- else this.tm.translateZBy (xy);
+if (type == '\0') this.transformManager.translateToPercent ('z', x);
+ else this.transformManager.translateZBy (xy);
 break;
 }
 }this.refresh (1, "Viewer:translate()");
 }, "~S,~N,~S,JU.BS");
 $_M(c$, "getTranslationXPercent", 
 function () {
-return this.tm.getTranslationXPercent ();
+return this.transformManager.getTranslationXPercent ();
 });
 $_M(c$, "getTranslationYPercent", 
 function () {
-return this.tm.getTranslationYPercent ();
+return this.transformManager.getTranslationYPercent ();
 });
 $_M(c$, "getTranslationZPercent", 
 function () {
-return this.tm.getTranslationZPercent ();
+return this.transformManager.getTranslationZPercent ();
 });
 $_M(c$, "getTranslationScript", 
 function () {
-return this.tm.getTranslationScript ();
+return this.transformManager.getTranslationScript ();
 });
 $_M(c$, "getZShadeStart", 
 function () {
-return this.tm.getZShadeStart ();
+return this.transformManager.getZShadeStart ();
 });
 $_M(c$, "isWindowCentered", 
 function () {
-return this.tm.isWindowCentered ();
+return this.transformManager.isWindowCentered ();
 });
 $_V(c$, "getZoomPercent", 
 function () {
@@ -826,11 +840,11 @@ return Clazz.floatToInt (this.getZoomSetting ());
 });
 $_M(c$, "getZoomSetting", 
 function () {
-return this.tm.getZoomSetting ();
+return this.transformManager.getZoomSetting ();
 });
 $_V(c$, "getZoomPercentFloat", 
 function () {
-return this.tm.getZoomPercentFloat ();
+return this.transformManager.getZoomPercentFloat ();
 });
 $_M(c$, "getMaxZoomPercent", 
 function () {
@@ -838,113 +852,113 @@ return 200000;
 });
 $_M(c$, "slabReset", 
 function () {
-this.tm.slabReset ();
+this.transformManager.slabReset ();
 });
 $_M(c$, "getZoomEnabled", 
 function () {
-return this.tm.zoomEnabled;
+return this.transformManager.zoomEnabled;
 });
 $_M(c$, "getSlabEnabled", 
 function () {
-return this.tm.slabEnabled;
+return this.transformManager.slabEnabled;
 });
 $_M(c$, "slabByPixels", 
 function (pixels) {
-this.tm.slabByPercentagePoints (pixels);
+this.transformManager.slabByPercentagePoints (pixels);
 this.refresh (3, "slabByPixels");
 }, "~N");
 $_M(c$, "depthByPixels", 
 function (pixels) {
-this.tm.depthByPercentagePoints (pixels);
+this.transformManager.depthByPercentagePoints (pixels);
 this.refresh (3, "depthByPixels");
 }, "~N");
 $_M(c$, "slabDepthByPixels", 
 function (pixels) {
-this.tm.slabDepthByPercentagePoints (pixels);
+this.transformManager.slabDepthByPercentagePoints (pixels);
 this.refresh (3, "slabDepthByPixels");
 }, "~N");
 $_M(c$, "slabInternal", 
 function (plane, isDepth) {
-this.tm.slabInternal (plane, isDepth);
+this.transformManager.slabInternal (plane, isDepth);
 }, "JU.P4,~B");
 $_M(c$, "slabToPercent", 
 function (percentSlab) {
-this.tm.slabToPercent (percentSlab);
+this.transformManager.slabToPercent (percentSlab);
 }, "~N");
 $_M(c$, "depthToPercent", 
 function (percentDepth) {
-this.tm.depthToPercent (percentDepth);
+this.transformManager.depthToPercent (percentDepth);
 }, "~N");
 $_M(c$, "setSlabDepthInternal", 
 function (isDepth) {
-this.tm.setSlabDepthInternal (isDepth);
+this.transformManager.setSlabDepthInternal (isDepth);
 }, "~B");
 $_M(c$, "zValueFromPercent", 
 function (zPercent) {
-return this.tm.zValueFromPercent (zPercent);
+return this.transformManager.zValueFromPercent (zPercent);
 }, "~N");
 $_V(c$, "getUnscaledTransformMatrix", 
 function () {
-return this.tm.getUnscaledTransformMatrix ();
+return this.transformManager.getUnscaledTransformMatrix ();
 });
 $_M(c$, "finalizeTransformParameters", 
 function () {
-this.tm.finalizeTransformParameters ();
-this.gdata.setSlab (this.tm.slabValue);
-this.gdata.setDepth (this.tm.depthValue);
-this.gdata.setZShade (this.tm.zShadeEnabled, this.tm.zSlabValue, this.tm.zDepthValue, this.global.zShadePower);
+this.transformManager.finalizeTransformParameters ();
+this.gdata.setSlab (this.transformManager.slabValue);
+this.gdata.setDepth (this.transformManager.depthValue);
+this.gdata.setZShade (this.transformManager.zShadeEnabled, this.transformManager.zSlabValue, this.transformManager.zDepthValue, this.global.zShadePower);
 });
 $_M(c$, "rotatePoint", 
 function (pt, ptRot) {
-this.tm.rotatePoint (pt, ptRot);
+this.transformManager.rotatePoint (pt, ptRot);
 }, "JU.P3,JU.P3");
 $_M(c$, "transformPt", 
 function (pointAngstroms) {
-return this.tm.transformPoint (pointAngstroms);
+return this.transformManager.transformPoint (pointAngstroms);
 }, "JU.P3");
 $_M(c$, "transformPtVib", 
 function (pointAngstroms, vibrationVector) {
-return this.tm.transformPointVib (pointAngstroms, vibrationVector);
+return this.transformManager.transformPointVib (pointAngstroms, vibrationVector);
 }, "JU.P3,J.util.Vibration");
 $_M(c$, "transformPtScr", 
 function (pointAngstroms, pointScreen) {
-this.tm.transformPointScr (pointAngstroms, pointScreen);
+this.transformManager.transformPointScr (pointAngstroms, pointScreen);
 }, "JU.P3,JU.P3i");
 $_M(c$, "transformPtNoClip", 
 function (pointAngstroms, pt) {
-this.tm.transformPointNoClip (pointAngstroms, pt);
+this.transformManager.transformPointNoClip (pointAngstroms, pt);
 }, "JU.P3,JU.P3");
 $_M(c$, "transformPt3f", 
 function (pointAngstroms, pointScreen) {
-this.tm.transformPoint2 (pointAngstroms, pointScreen);
+this.transformManager.transformPoint2 (pointAngstroms, pointScreen);
 }, "JU.P3,JU.P3");
 $_M(c$, "transformPoints", 
-function (count, pointsAngstroms, pointsScreens) {
-this.tm.transformPoints (count, pointsAngstroms, pointsScreens);
-}, "~N,~A,~A");
+function (pointsAngstroms, pointsScreens) {
+this.transformManager.transformPoints (pointsAngstroms.length, pointsAngstroms, pointsScreens);
+}, "~A,~A");
 $_M(c$, "transformVector", 
 function (vectorAngstroms, vectorTransformed) {
-this.tm.transformVector (vectorAngstroms, vectorTransformed);
+this.transformManager.transformVector (vectorAngstroms, vectorTransformed);
 }, "JU.V3,JU.V3");
 $_M(c$, "unTransformPoint", 
 function (pointScreen, pointAngstroms) {
-this.tm.unTransformPoint (pointScreen, pointAngstroms);
+this.transformManager.unTransformPoint (pointScreen, pointAngstroms);
 }, "JU.P3,JU.P3");
 $_M(c$, "getScalePixelsPerAngstrom", 
 function (asAntialiased) {
-return this.tm.scalePixelsPerAngstrom * (asAntialiased || !this.antialiasDisplay ? 1 : 0.5);
+return this.transformManager.scalePixelsPerAngstrom * (asAntialiased || !this.antialiasDisplay ? 1 : 0.5);
 }, "~B");
 $_M(c$, "scaleToScreen", 
 function (z, milliAngstroms) {
-return this.tm.scaleToScreen (z, milliAngstroms);
+return this.transformManager.scaleToScreen (z, milliAngstroms);
 }, "~N,~N");
 $_M(c$, "unscaleToScreen", 
 function (z, screenDistance) {
-return this.tm.unscaleToScreen (z, screenDistance);
+return this.transformManager.unscaleToScreen (z, screenDistance);
 }, "~N,~N");
 $_M(c$, "scaleToPerspective", 
 function (z, sizeAngstroms) {
-return this.tm.scaleToPerspective (z, sizeAngstroms);
+return this.transformManager.scaleToPerspective (z, sizeAngstroms);
 }, "~N,~N");
 $_M(c$, "setSpin", 
 function (key, value) {
@@ -952,29 +966,29 @@ if (!JU.PT.isOneOf (key, "x;y;z;fps;X;Y;Z;FPS")) return;
 var i = "x;y;z;fps;X;Y;Z;FPS".indexOf (key);
 switch (i) {
 case 0:
-this.tm.setSpinXYZ (value, NaN, NaN);
+this.transformManager.setSpinXYZ (value, NaN, NaN);
 break;
 case 2:
-this.tm.setSpinXYZ (NaN, value, NaN);
+this.transformManager.setSpinXYZ (NaN, value, NaN);
 break;
 case 4:
-this.tm.setSpinXYZ (NaN, NaN, value);
+this.transformManager.setSpinXYZ (NaN, NaN, value);
 break;
 case 6:
 default:
-this.tm.setSpinFps (value);
+this.transformManager.setSpinFps (value);
 break;
 case 10:
-this.tm.setNavXYZ (value, NaN, NaN);
+this.transformManager.setNavXYZ (value, NaN, NaN);
 break;
 case 12:
-this.tm.setNavXYZ (NaN, value, NaN);
+this.transformManager.setNavXYZ (NaN, value, NaN);
 break;
 case 14:
-this.tm.setNavXYZ (NaN, NaN, value);
+this.transformManager.setNavXYZ (NaN, NaN, value);
 break;
 case 16:
-this.tm.setNavFps (value);
+this.transformManager.setNavFps (value);
 break;
 }
 this.global.setI ((i < 10 ? "spin" : "nav") + key, value);
@@ -985,24 +999,24 @@ return this.getStateCreator ().getSpinState (false);
 });
 $_M(c$, "setSpinOn", 
 function (spinOn) {
-if (spinOn) this.tm.setSpinOn ();
- else this.tm.setSpinOff ();
+if (spinOn) this.transformManager.setSpinOn ();
+ else this.transformManager.setSpinOff ();
 }, "~B");
 $_M(c$, "getSpinOn", 
 function () {
-return this.tm.getSpinOn ();
+return this.transformManager.getSpinOn ();
 });
 $_M(c$, "setNavOn", 
 function (navOn) {
-this.tm.setNavOn (navOn);
+this.transformManager.setNavOn (navOn);
 }, "~B");
 $_M(c$, "getNavOn", 
 function () {
-return this.tm.getNavOn ();
+return this.transformManager.getNavOn ();
 });
 $_M(c$, "setNavXYZ", 
 function (x, y, z) {
-this.tm.setNavXYZ (Clazz.floatToInt (x), Clazz.floatToInt (y), Clazz.floatToInt (z));
+this.transformManager.setNavXYZ (Clazz.floatToInt (x), Clazz.floatToInt (y), Clazz.floatToInt (z));
 }, "~N,~N,~N");
 $_M(c$, "getOrientationText", 
 function (type, name) {
@@ -1013,32 +1027,32 @@ case 1112541205:
 case 1112541206:
 case 1112541207:
 case 135270418:
-return this.modelSet.getBoundBoxOrientation (type, this.getSelectedAtoms ());
+return this.modelSet.getBoundBoxOrientation (type, this.getSelectionSet (false));
 case 1073742035:
 return this.stateManager.getSavedOrientationText (name);
 default:
-return this.tm.getOrientationText (type);
+return this.transformManager.getOrientationText (type);
 }
 }, "~N,~S");
 $_M(c$, "getOrientationInfo", 
 function () {
-return this.tm.getOrientationInfo ();
+return this.transformManager.getOrientationInfo ();
 });
 $_M(c$, "getMatrixRotate", 
 function () {
-return this.tm.getMatrixRotate ();
+return this.transformManager.getMatrixRotate ();
 });
 $_M(c$, "getAxisAngle", 
 function (axisAngle) {
-this.tm.getAxisAngle (axisAngle);
+this.transformManager.getAxisAngle (axisAngle);
 }, "JU.A4");
 $_M(c$, "getTransformText", 
 function () {
-return this.tm.getTransformText ();
+return this.transformManager.getTransformText ();
 });
 $_M(c$, "getRotation", 
 function (matrixRotation) {
-this.tm.getRotation (matrixRotation);
+this.transformManager.getRotation (matrixRotation);
 }, "JU.M3");
 $_M(c$, "getCurrentColorRange", 
 function () {
@@ -1074,21 +1088,21 @@ this.global.vectorScale = scale;
 }, "~N");
 $_M(c$, "isVibrationOn", 
 function () {
-return this.tm.vibrationOn;
+return this.transformManager.vibrationOn;
 });
 $_V(c$, "setVibrationScale", 
 function (scale) {
-this.tm.setVibrationScale (scale);
+this.transformManager.setVibrationScale (scale);
 this.global.vibrationScale = scale;
 this.global.setF ("vibrationScale", scale);
 }, "~N");
 $_M(c$, "setVibrationOff", 
 function () {
-this.tm.setVibrationPeriod (0);
+this.transformManager.setVibrationPeriod (0);
 });
 $_V(c$, "setVibrationPeriod", 
 function (period) {
-this.tm.setVibrationPeriod (period);
+this.transformManager.setVibrationPeriod (period);
 period = Math.abs (period);
 this.global.vibrationPeriod = period;
 this.global.setF ("vibrationPeriod", period);
@@ -1297,14 +1311,10 @@ $_M(c$, "invertSelection",
 function () {
 this.selectionManager.invertSelection ();
 });
-$_V(c$, "getSelectedAtoms", 
-function () {
-return this.selectionManager.getSelectedAtoms ();
-});
-$_M(c$, "getSelectedAtomsNoSubset", 
-function () {
-return this.selectionManager.getSelectedAtomsNoSubset ();
-});
+$_M(c$, "getSelectionSet", 
+function (includeDeleted) {
+return this.selectionManager.getSelectionSet (includeDeleted);
+}, "~B");
 $_M(c$, "setSelectedAtom", 
 function (atomIndex, TF) {
 this.selectionManager.setSelectedAtom (atomIndex, TF);
@@ -1319,7 +1329,7 @@ return this.selectionManager.getSelectionCount ();
 });
 $_M(c$, "setFormalCharges", 
 function (formalCharge) {
-this.modelSet.setFormalCharges (this.getSelectedAtoms (), formalCharge);
+this.modelSet.setFormalCharges (this.getSelectionSet (false), formalCharge);
 }, "~N");
 $_V(c$, "addSelectionListener", 
 function (listener) {
@@ -1462,7 +1472,7 @@ var s = loadScript.toString ();
 for (var i = 0; i < fileNames.length; i++) {
 var fname = fileNames[i];
 if (fileTypes != null && fileTypes[i] != null) fname = fileTypes[i] + "::" + fname;
-s = JU.PT.rep (s, "$FILENAME" + (i + 1) + "$", JU.PT.esc (fname.$replace ('\\', '/')));
+s = JU.PT.simpleReplace (s, "$FILENAME" + (i + 1) + "$", J.util.Escape.eS (fname.$replace ('\\', '/')));
 }
 loadScript =  new JU.SB ().append (s);
 } else if (reader == null) {
@@ -1480,7 +1490,7 @@ if (loadScript != null) {
 var fname = htParams.get ("fullPathName");
 if (fname == null) fname = "";
 if (htParams.containsKey ("loadScript")) loadScript = htParams.get ("loadScript");
-htParams.put ("loadScript", loadScript =  new JU.SB ().append (JU.PT.rep (loadScript.toString (), "$FILENAME$", JU.PT.esc (fname.$replace ('\\', '/')))));
+htParams.put ("loadScript", loadScript =  new JU.SB ().append (JU.PT.simpleReplace (loadScript.toString (), "$FILENAME$", J.util.Escape.eS (fname.$replace ('\\', '/')))));
 }return this.createModelSetAndReturnError (atomSetCollection, isAppend, loadScript, htParams);
 }, "~S,~S,~A,~O,~B,java.util.Map,JU.SB,~N");
 $_M(c$, "setLigandModel", 
@@ -1515,9 +1525,9 @@ if (isLigand) {
 fname = this.setLoadFormat ("#" + id, '#', false);
 if (fname.length == 0) return null;
 this.scriptEcho ("fetching " + fname);
-s = this.getFileAsString (fname, false);
+s = this.getFileAsString (fname);
 } else {
-s = this.getFileAsString (prefix, false);
+s = this.getFileAsString (prefix);
 var pt = (terminator == null ? -1 : s.indexOf (terminator));
 if (pt >= 0) s = s.substring (0, pt);
 }isError = (s.indexOf ("java.") == 0);
@@ -1563,7 +1573,7 @@ return this.loadInlineScript (strModel, '\0', isAppend, htParams);
 strModel = this.modelSet.getInlineData (-1);
 if (strModel == null) if (this.global.modelKitMode) strModel = "5\n\nC 0 0 0\nH .63 .63 .63\nH -.63 -.63 .63\nH -.63 .63 -.63\nH .63 -.63 -.63";
  else return "cannot find string data";
-if (loadScript != null) htParams.put ("loadScript", loadScript =  new JU.SB ().append (JU.PT.rep (loadScript.toString (), "$FILENAME$", "data \"model inline\"\n" + strModel + "end \"model inline\"")));
+if (loadScript != null) htParams.put ("loadScript", loadScript =  new JU.SB ().append (JU.PT.simpleReplace (loadScript.toString (), "$FILENAME$", "data \"model inline\"\n" + strModel + "end \"model inline\"")));
 }if (strModel != null) {
 if (!isAppend) this.zap (true, false, false);
 if (!isLoadVariable && (!haveFileData || isString)) this.getStateCreator ().getInlineData (loadScript, strModel, isAppend, this.getDefaultLoadFilter ());
@@ -1648,8 +1658,8 @@ c$.fixInlineString = $_M(c$, "fixInlineString",
 function (strModel, newLine) {
 var i;
 if (strModel.indexOf ("\\/n") >= 0) {
-strModel = JU.PT.rep (strModel, "\n", "");
-strModel = JU.PT.rep (strModel, "\\/n", "\n");
+strModel = JU.PT.simpleReplace (strModel, "\n", "");
+strModel = JU.PT.simpleReplace (strModel, "\\/n", "\n");
 newLine = String.fromCharCode ( 0);
 }if (newLine.charCodeAt (0) != 0 && newLine != '\n') {
 var repEmpty = (strModel.indexOf ('\n') >= 0);
@@ -1657,7 +1667,7 @@ var len = strModel.length;
 for (i = 0; i < len && strModel.charAt (i) == ' '; ++i) {
 }
 if (i < len && strModel.charAt (i) == newLine) strModel = strModel.substring (i + 1);
-if (repEmpty) strModel = JU.PT.rep (strModel, "" + newLine, "");
+if (repEmpty) strModel = JU.PT.simpleReplace (strModel, "" + newLine, "");
  else strModel = strModel.$replace (newLine, '\n');
 }return strModel;
 }, "~S,~S");
@@ -1694,7 +1704,7 @@ return this.global.getParameter ("dataseparator");
 });
 $_M(c$, "createModelSetAndReturnError", 
 ($fz = function (atomSetCollection, isAppend, loadScript, htParams) {
-var fullPathName = this.fileManager.getFullPathName (false);
+var fullPathName = this.fileManager.getFullPathName ();
 var fileName = this.fileManager.getFileName ();
 var errMsg;
 if (loadScript == null) {
@@ -1779,7 +1789,7 @@ return this.fileManager.getFileAsBytes (pathName, out, true);
 }, "~S,JU.OC");
 $_M(c$, "getCurrentFileAsString", 
 function () {
-var filename = this.getFullPathName (false);
+var filename = this.getFullPathName ();
 if (filename.equals ("string") || filename.equals ("Jmol Model Kit")) return this.modelSet.getInlineData (this.getCurrentModelIndex ());
 if (filename.indexOf ("[]") >= 0) return filename;
 if (filename === "JSNode") return "<DOM NODE>";
@@ -1788,9 +1798,9 @@ if (pathName == null) return null;
 return this.getFileAsString4 (pathName, -1, true, false, false);
 });
 $_M(c$, "getFullPathName", 
-function (orPrevious) {
-return this.fileManager.getFullPathName (orPrevious);
-}, "~B");
+function () {
+return this.fileManager.getFullPathName ();
+});
 $_M(c$, "getFileName", 
 function () {
 return this.fileManager.getFileName ();
@@ -1800,9 +1810,9 @@ function (filename) {
 return this.fileManager.getFullPathNameOrError (filename);
 }, "~S");
 $_V(c$, "getFileAsString", 
-function (name, checkProtected) {
-return this.getFileAsString4 (name, -1, false, false, checkProtected);
-}, "~S,~B");
+function (name) {
+return this.getFileAsString4 (name, -1, false, false, false);
+}, "~S");
 $_M(c$, "getFileAsString4", 
 function (name, nBytesMax, doSpecialLoad, allowBinary, checkProtected) {
 if (name == null) return this.getCurrentFileAsString ();
@@ -1812,9 +1822,9 @@ this.fileManager.getFileDataOrErrorAsString (data, nBytesMax, doSpecialLoad, all
 return data[1];
 }, "~S,~N,~B,~B,~B");
 $_M(c$, "getFileAsStringBin", 
-function (data, allowBinary) {
-return this.fileManager.getFileDataOrErrorAsString (data, -1, false, allowBinary, !allowBinary);
-}, "~A,~B");
+function (data) {
+return this.fileManager.getFileDataOrErrorAsString (data, -1, false, true, false);
+}, "~A");
 $_M(c$, "getFilePath", 
 function (name, asShortName) {
 return this.fileManager.getFilePath (name, false, asShortName);
@@ -1849,7 +1859,7 @@ this.modelSet.calculateStraightness ();
 });
 $_M(c$, "calculateSurface", 
 function (bsSelected, envelopeRadius) {
-if (bsSelected == null) bsSelected = this.getSelectedAtoms ();
+if (bsSelected == null) bsSelected = this.getSelectionSet (false);
 if (envelopeRadius == 3.4028235E38 || envelopeRadius == -1) this.addStateScriptRet ("calculate surfaceDistance " + (envelopeRadius == 3.4028235E38 ? "FROM" : "WITHIN"), null, bsSelected, null, "", false, true);
 return this.modelSet.calculateSurface (bsSelected, envelopeRadius);
 }, "JU.BS,~N");
@@ -1864,12 +1874,12 @@ this.modelSet.setStructureList (this.getStructureList ());
 }, "~A,J.constant.EnumStructure");
 $_M(c$, "getDefaultStructure", 
 function (bsAtoms, bsAllAtoms) {
-if (bsAtoms == null) bsAtoms = this.getSelectedAtoms ();
+if (bsAtoms == null) bsAtoms = this.getSelectionSet (false);
 return this.modelSet.getDefaultStructure (bsAtoms, bsAllAtoms);
 }, "JU.BS,JU.BS");
 $_M(c$, "calculateStructures", 
 function (bsAtoms, asDSSP, setStructure) {
-if (bsAtoms == null) bsAtoms = this.getSelectedAtoms ();
+if (bsAtoms == null) bsAtoms = this.getSelectionSet (false);
 return this.modelSet.calculateStructures (bsAtoms, asDSSP, this.global.dsspCalcHydrogen, setStructure);
 }, "JU.BS,~B,~B");
 $_V(c$, "getSelectedAtomIterator", 
@@ -1906,21 +1916,16 @@ $_M(c$, "setEchoStateActive",
 function (TF) {
 this.modelSet.setEchoStateActive (TF);
 }, "~B");
-$_M(c$, "getMinimizer", 
-function (createNew) {
-return (this.minimizer == null && createNew ? (this.minimizer = J.api.Interface.getOptionInterface ("minimize.Minimizer")).setProperty ("viewer", this) : this.minimizer);
-}, "~B");
-$_M(c$, "getSmilesMatcher", 
-function () {
-return (this.smilesMatcher == null ? (this.smilesMatcher = J.api.Interface.getOptionInterface ("smiles.SmilesMatcher")) : this.smilesMatcher);
-});
 $_M(c$, "clearModelDependentObjects", 
-function () {
+($fz = function () {
 this.setFrameOffsets (null);
 this.stopMinimization ();
 this.minimizer = null;
+if (this.smilesMatcher != null) {
 this.smilesMatcher = null;
-});
+}if (this.symmetry != null) {
+this.symmetry = null;
+}}, $fz.isPrivate = true, $fz));
 $_M(c$, "zap", 
 function (notify, resetUndo, zapModelKit) {
 this.clearThreads ();
@@ -1930,7 +1935,7 @@ this.clearModelDependentObjects ();
 this.fileManager.clear ();
 this.clearRepaintManager (-1);
 this.animationManager.clear ();
-this.tm.clear ();
+this.transformManager.clear ();
 this.selectionManager.clear ();
 this.clearAllMeasurements ();
 this.clearMinimization ();
@@ -1989,7 +1994,7 @@ this.rotatePrev1 = this.rotateBondIndex = -1;
 this.movingSelected = false;
 this.noneSelected = false;
 this.hoverEnabled = true;
-this.tm.setCenter ();
+this.transformManager.setCenter ();
 this.animationManager.initializePointers (1);
 if (!this.modelSet.getModelSetAuxiliaryInfoBoolean ("isPyMOL")) {
 this.clearAtomSets ();
@@ -2016,13 +2021,13 @@ return this.modelManager.getModelSetFileName ();
 });
 $_M(c$, "getUnitCellInfoText", 
 function () {
-var c = this.getCurrentUnitCell ();
-return (c == null ? "not applicable" : c.getUnitCellInfo ());
+return this.modelSet.getUnitCellInfoText ();
 });
 $_M(c$, "getUnitCellInfo", 
 function (infoType) {
 var symmetry = this.getCurrentUnitCell ();
-return (symmetry == null ? NaN : symmetry.getUnitCellInfoType (infoType));
+if (symmetry == null) return NaN;
+return symmetry.getUnitCellInfoType (infoType);
 }, "~N");
 $_M(c$, "getSpaceGroupInfo", 
 function (spaceGroup) {
@@ -2074,7 +2079,9 @@ return this.getModelUndeletedAtomsBitSet (-1);
 });
 $_M(c$, "getModelUndeletedAtomsBitSet", 
 function (modelIndex) {
-return this.excludeAtoms (this.modelSet.getModelAtomBitSetIncludingDeleted (modelIndex, true), false);
+var bs = this.modelSet.getModelAtomBitSetIncludingDeleted (modelIndex, true);
+this.excludeAtoms (bs, false);
+return bs;
 }, "~N");
 $_M(c$, "getModelBitSet", 
 function (atomList, allTrajectories) {
@@ -2082,12 +2089,13 @@ return this.modelSet.getModelBitSet (atomList, allTrajectories);
 }, "JU.BS,~B");
 $_M(c$, "getModelUndeletedAtomsBitSetBs", 
 function (bsModels) {
-return this.excludeAtoms (this.modelSet.getModelAtomBitSetIncludingDeletedBs (bsModels), false);
+var bs = this.modelSet.getModelAtomBitSetIncludingDeletedBs (bsModels);
+this.excludeAtoms (bs, false);
+return bs;
 }, "JU.BS");
 $_M(c$, "excludeAtoms", 
 function (bs, ignoreSubset) {
 this.selectionManager.excludeAtoms (bs, ignoreSubset);
-return bs;
 }, "JU.BS,~B");
 $_M(c$, "getModelSet", 
 function () {
@@ -2103,7 +2111,7 @@ this.modelSet.setBoundBox (pt1, pt2, byCorner, scale);
 }, "JU.P3,JU.P3,~B,~N");
 $_V(c$, "getBoundBoxCenter", 
 function () {
-return this.modelSet.getBoundBoxCenter (this.getCurrentModelIndex ());
+return this.modelSet.getBoundBoxCenter (this.animationManager.currentModelIndex);
 });
 $_M(c$, "getAverageAtomPoint", 
 function () {
@@ -2120,7 +2128,7 @@ return this.modelSet.getBoxInfo (bs, scale);
 }, "JU.BS,~N");
 $_M(c$, "calcRotationRadius", 
 function (center) {
-return this.modelSet.calcRotationRadius (this.getCurrentModelIndex (), center);
+return this.modelSet.calcRotationRadius (this.animationManager.currentModelIndex, center);
 }, "JU.P3");
 $_M(c$, "calcRotationRadiusBs", 
 function (bs) {
@@ -2133,6 +2141,10 @@ return this.modelSet.getBoundBoxCornerVector ();
 $_M(c$, "getBoundBoxVertices", 
 function () {
 return this.modelSet.getBboxVertices ();
+});
+$_M(c$, "getBoundBoxInfo", 
+function () {
+return this.modelSet.getBoundBoxInfo ();
 });
 $_M(c$, "getBoundBoxModels", 
 function () {
@@ -2160,7 +2172,7 @@ return this.modelSet.getSymmetryInfoAsString ();
 });
 $_M(c$, "getSymmetryOperation", 
 function (spaceGroup, symop, pt1, pt2, labelOnly) {
-return this.modelSet.getSymmetryInfoString (this.getCurrentModelIndex (), spaceGroup, symop, pt1, pt2, null, labelOnly);
+return this.modelSet.getSymmetryInfoString (this.animationManager.currentModelIndex, spaceGroup, symop, pt1, pt2, null, labelOnly);
 }, "~S,~N,JU.P3,JU.P3,~B");
 $_V(c$, "getModelSetProperties", 
 function () {
@@ -2317,12 +2329,16 @@ this.modelSet.setModelCage (this.getCurrentModelIndex (), data[1]);
 }, "~S");
 $_M(c$, "setCurrentCagePts", 
 function (points) {
-this.modelSet.setModelCage (this.getCurrentModelIndex (), J.api.Interface.getSymmetry ().getUnitCell (points, true));
+this.modelSet.setModelCage (this.getCurrentModelIndex (), this.getSymmetry ().getUnitCell (points));
 }, "~A");
 $_M(c$, "setCurrentUnitCellOffset", 
-function (pt, ijk) {
-this.modelSet.setUnitCellOffset (this.getCurrentUnitCell (), pt, ijk);
-}, "JU.P3,~N");
+function (ijk) {
+this.modelSet.setUnitCellOffset (this.animationManager.currentModelIndex, null, ijk);
+}, "~N");
+$_M(c$, "setCurrentUnitCellOffsetPt", 
+function (pt) {
+this.modelSet.setUnitCellOffset (this.animationManager.currentModelIndex, pt, 0);
+}, "JU.P3");
 $_M(c$, "addUnitCellOffset", 
 function (pt) {
 var unitCell = this.getCurrentUnitCell ();
@@ -2337,7 +2353,7 @@ this.refreshMeasures (true);
 }, "~N,~S,~S,~B");
 $_V(c$, "setCenterSelected", 
 function () {
-this.setCenterBitSet (this.getSelectedAtoms (), true);
+this.setCenterBitSet (this.getSelectionSet (false), true);
 });
 $_M(c$, "setApplySymmetryToBonds", 
 function (TF) {
@@ -2414,38 +2430,42 @@ return this.modelSet.getClickableSet ();
 });
 $_M(c$, "calcSelectedGroupsCount", 
 function () {
-this.modelSet.calcSelectedGroupsCount (this.getSelectedAtoms ());
+this.modelSet.calcSelectedGroupsCount (this.getSelectionSet (false));
 });
 $_M(c$, "calcSelectedMonomersCount", 
 function () {
-this.modelSet.calcSelectedMonomersCount (this.getSelectedAtoms ());
+this.modelSet.calcSelectedMonomersCount (this.getSelectionSet (false));
 });
 $_M(c$, "calcSelectedMoleculesCount", 
 function () {
-this.modelSet.calcSelectedMoleculesCount (this.getSelectedAtoms ());
+this.modelSet.calcSelectedMoleculesCount (this.getSelectionSet (false));
 });
 $_M(c$, "getFileHeader", 
 function () {
-return this.modelSet.getFileHeader (this.getCurrentModelIndex ());
+return this.modelSet.getFileHeader (this.animationManager.currentModelIndex);
 });
 $_M(c$, "getFileData", 
 function () {
-return this.modelSet.getFileData (this.getCurrentModelIndex ());
+return this.modelSet.getFileData (this.animationManager.currentModelIndex);
 });
 $_M(c$, "getCifData", 
 function (modelIndex) {
 var name = this.getModelFileName (modelIndex);
-var data = this.getFileAsString (name, false);
+var data = this.getFileAsString (name);
 if (data == null) return null;
 return J.io.CifDataReader.readCifData (J.io.JmolBinary.getBR (data));
 }, "~N");
 $_M(c$, "getPDBHeader", 
 function () {
-return this.modelSet.getPDBHeader (this.getCurrentModelIndex ());
+return this.modelSet.getPDBHeader (this.animationManager.currentModelIndex);
 });
+$_M(c$, "getAuxiliaryInfo", 
+function (atomExpression) {
+return this.modelSet.getAuxiliaryInfo (this.getModelBitSet (this.getAtomBitSet (atomExpression), false));
+}, "~O");
 $_M(c$, "getChimeInfo", 
 function (tok) {
-return this.getPropertyManager ().getChimeInfo (tok, this.getSelectedAtoms ());
+return this.getPropertyManager ().getChimeInfo (tok, this.getSelectionSet (false));
 }, "~N");
 $_M(c$, "getStateCreator", 
 function () {
@@ -2470,7 +2490,7 @@ return this.getStateCreator ().getModelState (null, false, true);
 });
 $_M(c$, "getProteinStructureState", 
 function () {
-return this.modelSet.getProteinStructureState (this.getSelectedAtoms (), false, false, 3);
+return this.modelSet.getProteinStructureState (this.getSelectionSet (false), false, false, 3);
 });
 $_M(c$, "getCoordinateState", 
 function (bsSelected) {
@@ -2480,7 +2500,7 @@ $_M(c$, "setCurrentColorRange",
 function (label) {
 var data = this.getDataFloat (label);
 var bs = (data == null ? null : (this.getDataManager ().getData (label))[2]);
-if (bs != null && this.global.rangeSelected) bs.and (this.getSelectedAtoms ());
+if (bs != null && this.global.rangeSelected) bs.and (this.getSelectionSet (false));
 this.setCurrentColorRangeData (data, bs);
 }, "~S");
 $_M(c$, "setCurrentColorRangeData", 
@@ -2525,7 +2545,7 @@ return this.modelSet.getAltLocListInModel (modelIndex);
 }, "~N");
 $_M(c$, "setConformation", 
 function () {
-return this.modelSet.setConformation (this.getSelectedAtoms ());
+return this.modelSet.setConformation (this.getSelectionSet (false));
 });
 $_M(c$, "getConformation", 
 function (iModel, conformationIndex, doSet) {
@@ -2533,7 +2553,7 @@ return this.modelSet.getConformation (iModel, conformationIndex, doSet);
 }, "~N,~N,~B");
 $_M(c$, "autoHbond", 
 function (bsFrom, bsTo, onlyIfHaveCalculated) {
-if (bsFrom == null) bsFrom = bsTo = this.getSelectedAtoms ();
+if (bsFrom == null) bsFrom = bsTo = this.getSelectionSet (false);
 return this.modelSet.autoHbond (bsFrom, bsTo, onlyIfHaveCalculated);
 }, "JU.BS,JU.BS,~B");
 $_V(c$, "havePartialCharges", 
@@ -2542,9 +2562,7 @@ return this.modelSet.getPartialCharges () != null;
 });
 $_M(c$, "getCurrentUnitCell", 
 function () {
-if (this.animationManager.currentAtomIndex >= 0) return this.modelSet.getUnitCellForAtom (this.animationManager.currentAtomIndex);
-var m = this.getCurrentModelIndex ();
-if (m >= 0) return this.modelSet.getUnitCell (m);
+if (this.animationManager.currentModelIndex >= 0) return this.modelSet.getUnitCell (this.animationManager.currentModelIndex);
 var models = this.getVisibleFramesBitSet ();
 var ucLast = null;
 for (var i = models.nextSetBit (0); i >= 0; i = models.nextSetBit (i + 1)) {
@@ -2582,6 +2600,10 @@ function (i) {
 var str = "" + this.getShapePropertyIndex (6, "stringValue", i);
 return str;
 }, "~N");
+$_M(c$, "getMeasurementInfo", 
+function () {
+return this.getShapeProperty (6, "info");
+});
 $_M(c$, "getMeasurementInfoAsString", 
 function () {
 return this.getShapeProperty (6, "infostring");
@@ -2642,6 +2664,10 @@ this.animationManager.setAnimationDirection (direction);
 $_M(c$, "getAnimationDirection", 
 function () {
 return this.animationManager.animationDirection;
+});
+$_M(c$, "getAnimationInfo", 
+function () {
+return this.getStateCreator ().getInfo (this.animationManager);
 });
 $_V(c$, "setAnimationFps", 
 function (fps) {
@@ -2717,7 +2743,7 @@ $_M(c$, "setCurrentModelIndex",
 function (modelIndex) {
 if (modelIndex == -2147483648) {
 this.prevFrame = -2147483648;
-this.setCurrentModelIndexClear (this.getCurrentModelIndex (), true);
+this.setCurrentModelIndexClear (this.animationManager.currentModelIndex, true);
 return;
 }this.animationManager.setModel (modelIndex, true);
 }, "~N");
@@ -2743,12 +2769,12 @@ return this.getStateCreator ().getTrajectoryState ();
 });
 $_M(c$, "setFrameOffset", 
 function (modelIndex) {
-this.tm.setFrameOffset (modelIndex);
+this.transformManager.setFrameOffset (modelIndex);
 }, "~N");
 $_M(c$, "setFrameOffsets", 
 function (bsAtoms) {
 this.bsFrameOffsets = bsAtoms;
-this.tm.setFrameOffsets (this.frameOffsets = this.modelSet.getFrameOffsets (this.bsFrameOffsets));
+this.transformManager.setFrameOffsets (this.frameOffsets = this.modelSet.getFrameOffsets (this.bsFrameOffsets));
 }, "JU.BS");
 $_M(c$, "getFrameOffsets", 
 function () {
@@ -2764,7 +2790,7 @@ return this.animationManager.currentModelIndex;
 });
 $_V(c$, "getDisplayModelIndex", 
 function () {
-return this.getCurrentModelIndex ();
+return this.animationManager.currentModelIndex;
 });
 $_M(c$, "haveFileSet", 
 function () {
@@ -2831,10 +2857,16 @@ if (this.repaintManager == null || !this.refreshing) return;
 if (mode == 6 && this.getInMotion (true)) return;
 if (this.isWebGL) {
 if (mode == 2 || mode == 7) {
-this.tm.finalizeTransformParameters ();
+this.transformManager.finalizeTransformParameters ();
 {
-if (!this.applet) return;
-this.applet._refresh();
+if (!self.Jmol) return;
+if(Jmol._refresh) Jmol._refresh(this.applet, mode, strWhy,
+[this.transformManager.fixedRotationCenter,
+this.transformManager.getRotationQuaternion(),
+this.transformManager.xTranslationFraction,
+this.transformManager.yTranslationFraction,
+this.transformManager.scalePixelsPerAngstrom,
+this.transformManager.zoomPercent ]);
 }}} else {
 if (mode > 0 && mode != 7) this.repaintManager.repaintIfReady ("refresh " + mode + " " + strWhy);
 }if (mode == 7) return;
@@ -2897,7 +2929,7 @@ this.setStatusResized (width, height);
 }} else {
 width = (this.dimScreen.width == 0 ? this.dimScreen.width = 500 : this.dimScreen.width);
 height = (this.dimScreen.height == 0 ? this.dimScreen.height = 500 : this.dimScreen.height);
-}this.tm.setScreenParameters (width, height, isImageWrite || isReset ? this.global.zoomLarge : false, this.antialiasDisplay, false, false);
+}this.transformManager.setScreenParameters (width, height, isImageWrite || isReset ? this.global.zoomLarge : false, this.antialiasDisplay, false, false);
 this.gdata.setWindowParameters (width, height, this.antialiasDisplay);
 }, "~N,~N,~B,~B,~B");
 $_V(c$, "getScreenWidth", 
@@ -2929,7 +2961,7 @@ this.getScreenImageBuffer (gLeft, false);
 this.render1 (gRight, this.getImage (true, false), 0, 0);
 this.render1 (gLeft, this.getImage (false, false), 0, 0);
 }}if (this.captureParams != null && Boolean.FALSE !== this.captureParams.get ("captureEnabled")) {
-if (System.currentTimeMillis () + 50 > (this.captureParams.get ("endTime")).longValue ()) this.captureParams.put ("captureMode", Integer.$valueOf (1150985));
+if (System.currentTimeMillis () >= (this.captureParams.get ("endTime")).longValue ()) this.captureParams.put ("captureMode", Integer.$valueOf (1150985));
 this.processWriteOrCapture (this.captureParams);
 }this.notifyViewerRepaintDone ();
 }, "~O,~O,~N,~N");
@@ -2950,11 +2982,6 @@ g = this.apiPlatform.context;
 gright = this.statusManager.jmolStatusListener.gright;
 }this.renderScreenImageStereo (g, gright, width, height);
 }}, "~N,~N");
-$_M(c$, "updateJSView", 
-($fz = function (imodel, iatom) {
-{
-this.applet && this.applet._viewSet != null && this.applet._atomPickedCallback(imodel, iatom);
-}}, $fz.isPrivate = true, $fz), "~N,~N");
 $_M(c$, "updateWindow", 
 ($fz = function (width, height) {
 if (!this.refreshing || this.creatingImage) return false;
@@ -2990,7 +3017,7 @@ return image;
 }, $fz.isPrivate = true, $fz), "~B,~B");
 $_M(c$, "beginRendering", 
 ($fz = function (isDouble, isImageWrite) {
-this.gdata.beginRendering (this.tm.getStereoRotationMatrix (isDouble), this.global.translucent, isImageWrite, !this.checkMotionRendering (603979967));
+this.gdata.beginRendering (this.transformManager.getStereoRotationMatrix (isDouble), this.global.translucent, isImageWrite, !this.checkMotionRendering (603979967));
 }, $fz.isPrivate = true, $fz), "~B,~B");
 $_M(c$, "isAntialiased", 
 function () {
@@ -3001,17 +3028,18 @@ $_M(c$, "render",
 if (this.modelSet == null || !this.mustRender || !this.refreshing && !this.creatingImage || this.repaintManager == null) return;
 var antialias2 = this.antialiasDisplay && this.global.antialiasTranslucent;
 this.finalizeTransformParameters ();
-var minMax = this.shapeManager.finalizeAtoms (this.tm.bsSelectedAtoms, this.tm.ptOffset);
-this.tm.bsSelectedAtoms = null;
+this.shapeManager.finalizeAtoms (this.transformManager.bsSelectedAtoms, this.transformManager.ptOffset);
+var minMax = this.shapeManager.transformAtoms ();
+this.transformManager.bsSelectedAtoms = null;
 if (this.isWebGL) {
 this.repaintManager.renderExport (this.gdata, this.modelSet, this.jsParams);
 this.notifyViewerRepaintDone ();
 return;
 }this.repaintManager.render (this.gdata, this.modelSet, true, minMax);
 if (this.gdata.setPass2 (antialias2)) {
-this.tm.setAntialias (antialias2);
+this.transformManager.setAntialias (antialias2);
 this.repaintManager.render (this.gdata, this.modelSet, false, null);
-this.tm.setAntialias (this.antialiasDisplay);
+this.transformManager.setAntialias (this.antialiasDisplay);
 }}, $fz.isPrivate = true, $fz));
 $_M(c$, "render1", 
 ($fz = function (graphic, img, x, y) {
@@ -3024,7 +3052,7 @@ function (graphic, isImageWrite) {
 if (this.isWebGL) return null;
 var mergeImages = (graphic == null && this.isStereoDouble ());
 var imageBuffer;
-if (this.tm.stereoMode.isBiColor ()) {
+if (this.transformManager.stereoMode.isBiColor ()) {
 this.beginRendering (true, isImageWrite);
 this.render ();
 this.gdata.endRendering ();
@@ -3032,7 +3060,7 @@ this.gdata.snapshotAnaglyphChannelBytes ();
 this.beginRendering (false, isImageWrite);
 this.render ();
 this.gdata.endRendering ();
-this.gdata.applyAnaglygh (this.tm.stereoMode, this.tm.stereoColors);
+this.gdata.applyAnaglygh (this.transformManager.stereoMode, this.transformManager.stereoColors);
 imageBuffer = this.gdata.getScreenImage (isImageWrite);
 } else {
 imageBuffer = this.getImage (this.isStereoDouble (), isImageWrite);
@@ -3057,7 +3085,11 @@ this.gdata.releaseScreenImage ();
 });
 $_V(c$, "evalFile", 
 function (strFilename) {
-return (this.allowScripting && this.getScriptManager () != null ? this.scriptManager.evalFile (strFilename) : null);
+if (!this.allowScripting) return null;
+var ptWait = strFilename.indexOf (" -noqueue");
+if (ptWait >= 0) {
+return this.evalStringWaitStatusQueued ("String", strFilename.substring (0, ptWait), "", true, false, false);
+}return this.getScriptManager ().addScript (strFilename, true, false);
 }, "~S");
 $_M(c$, "getInsertedCommand", 
 function () {
@@ -3238,7 +3270,7 @@ f = "name/" + JU.PT.escapeUrl (f);
 case '$':
 if (name.startsWith ("$$")) {
 f = f.substring (1);
-format = JU.PT.rep (this.global.smilesUrlFormat, "&get3d=True", "");
+format = JU.PT.simpleReplace (this.global.smilesUrlFormat, "&get3d=True", "");
 return J.util.Txt.formatStringS (format, "FILE", JU.PT.escapeUrl (f));
 }case 'N':
 case '2':
@@ -3292,7 +3324,7 @@ return this.global.defaultLabelPDB;
 }, "~N");
 $_M(c$, "getAdditionalHydrogens", 
 function (bsAtoms, doAll, justCarbon, vConnections) {
-if (bsAtoms == null) bsAtoms = this.getSelectedAtoms ();
+if (bsAtoms == null) bsAtoms = this.getSelectionSet (false);
 var nTotal =  Clazz.newIntArray (1, 0);
 var pts = this.modelSet.calculateHydrogens (bsAtoms, nTotal, doAll, justCarbon, vConnections);
 var points =  new Array (nTotal[0]);
@@ -3325,7 +3357,7 @@ return;
 }if (this.eval != null && this.isScriptExecuting () || atomIndex == this.hoverAtomIndex || this.global.hoverDelayMs == 0) return;
 if (!this.isInSelectionSubset (atomIndex)) return;
 this.loadShape (34);
-if (isLabel && this.modelSet.atoms[atomIndex].isVisible (512)) {
+if (isLabel && this.modelSet.atoms[atomIndex].isShapeVisible (J.viewer.JC.getShapeVisibilityFlag (5))) {
 this.setShapeProperty (34, "specialLabel", J.i18n.GT._ ("Drag to move label"));
 }this.setShapeProperty (34, "text", null);
 this.setShapeProperty (34, "target", Integer.$valueOf (atomIndex));
@@ -3479,15 +3511,14 @@ try {
 this.getPopupMenu ();
 this.jmolpopup.jpiShow (x, y);
 } catch (e) {
-J.util.Logger.info (e.toString ());
 this.global.disablePopupMenu = true;
 }
 break;
 case 'a':
 case 'b':
 case 'm':
-if (this.modelkitPopup == null && (this.modelkitPopup = this.apiPlatform.getMenuPopup (null, type)) == null) return;
-this.modelkitPopup.jpiShow (x, y);
+this.modelkitPopup = this.apiPlatform.getMenuPopup (null, type);
+if (this.modelkitPopup != null) this.modelkitPopup.jpiShow (x, y);
 break;
 }
 }, "~N,~N,~S");
@@ -3508,11 +3539,11 @@ this.global.disablePopupMenu = true;
 return null;
 }}return this.jmolpopup.jpiGetMenuAsObject ();
 }, $fz.isPrivate = true, $fz));
-$_V(c$, "setMenu", 
+$_M(c$, "setMenu", 
 function (fileOrText, isFile) {
 if (isFile) J.util.Logger.info ("Setting menu " + (fileOrText.length == 0 ? "to Jmol defaults" : "from file " + fileOrText));
 if (fileOrText.length == 0) fileOrText = null;
- else if (isFile) fileOrText = this.getFileAsString (fileOrText, false);
+ else if (isFile) fileOrText = this.getFileAsString (fileOrText);
 this.getProperty ("DATA_API", "setMenu", fileOrText);
 this.statusManager.setCallbackFunction ("menu", fileOrText);
 }, "~S,~B");
@@ -3520,21 +3551,22 @@ $_M(c$, "setStatusFrameChanged",
 function (isVib, doNotify) {
 if (isVib) {
 this.prevFrame = -2147483648;
-}this.tm.setVibrationPeriod (NaN);
+}var frameNo = this.animationManager.getCurrentModelIndex ();
+this.transformManager.setVibrationPeriod (NaN);
 var firstIndex = this.animationManager.firstFrameIndex;
 var lastIndex = this.animationManager.lastFrameIndex;
 var isMovie = this.isMovie ();
-var modelIndex = this.getCurrentModelIndex ();
+var modelIndex = this.animationManager.currentModelIndex;
 if (firstIndex == lastIndex && !isMovie) modelIndex = firstIndex;
 var frameID = this.getModelFileNumber (modelIndex);
-var currentFrame = this.animationManager.currentModelIndex;
+var currentFrame = this.animationManager.getCurrentModelIndex ();
 var fileNo = frameID;
 var modelNo = frameID % 1000000;
 var firstNo = (isMovie ? firstIndex : this.getModelFileNumber (firstIndex));
 var lastNo = (isMovie ? lastIndex : this.getModelFileNumber (lastIndex));
 var strModelNo;
 if (isMovie) {
-strModelNo = "" + (currentFrame + 1);
+strModelNo = "" + (frameNo + 1);
 } else if (fileNo == 0) {
 strModelNo = this.getModelNumberDotted (firstIndex);
 if (firstIndex != lastIndex) strModelNo += " - " + this.getModelNumberDotted (lastIndex);
@@ -3559,15 +3591,14 @@ if (currentFrame == this.prevFrame) return;
 this.prevFrame = currentFrame;
 var entryName;
 if (isMovie) {
-entryName = "" + (currentFrame + 1);
+entryName = "" + (this.animationManager.getCurrentModelIndex () + 1);
 } else {
-entryName = this.getModelName (currentFrame);
-var script = "" + this.getModelNumberDotted (currentFrame);
+entryName = this.getModelName (frameNo);
+var script = "" + this.getModelNumberDotted (frameNo);
 if (!entryName.equals (script)) entryName = script + ": " + entryName;
 if (entryName.length > 50) entryName = entryName.substring (0, 45) + "...";
-}this.statusManager.setStatusFrameChanged (fileNo, modelNo, (this.animationManager.animationDirection < 0 ? -firstNo : firstNo), (this.animationManager.currentDirection < 0 ? -lastNo : lastNo), currentFrame, entryName);
+}this.statusManager.setStatusFrameChanged (frameNo, fileNo, modelNo, (this.animationManager.animationDirection < 0 ? -firstNo : firstNo), (this.animationManager.currentDirection < 0 ? -lastNo : lastNo), currentFrame, entryName);
 if (this.doHaveJDX ()) this.getJSV ().setModel (modelIndex);
-if (this.isJS) this.updateJSView (modelIndex, -1);
 }, "~B,~B");
 $_M(c$, "doHaveJDX", 
 ($fz = function () {
@@ -3576,7 +3607,7 @@ return (this.haveJDX || (this.haveJDX = this.getBooleanProperty ("_JSpecView".to
 $_M(c$, "getJSV", 
 ($fz = function () {
 if (this.jsv == null) {
-this.jsv = J.api.Interface.getOptionInterface ("jsv.JSpecView");
+this.jsv = J.api.Interface.getOptionInterface ("viewer.JSpecView");
 this.jsv.setViewer (this);
 }return this.jsv;
 }, $fz.isPrivate = true, $fz));
@@ -3629,10 +3660,8 @@ this.global.setI ("_loadPoint", ptLoad.getCode ());
 var doCallback = (ptLoad !== J.constant.EnumFileStatus.CREATING_MODELSET);
 if (doCallback) this.setStatusFrameChanged (false, false);
 this.statusManager.setFileLoadStatus (fullPathName, fileName, modelName, strError, ptLoad.getCode (), doCallback, isAsync);
-if (doCallback) {
-if (this.doHaveJDX ()) this.getJSV ().setModel (this.getCurrentModelIndex ());
-if (this.isJS) this.updateJSView (this.getCurrentModelIndex (), -2);
-}}, $fz.isPrivate = true, $fz), "J.constant.EnumFileStatus,~S,~S,~S,~S,Boolean");
+if (doCallback && this.doHaveJDX ()) this.getJSV ().setModel (this.getCurrentModelIndex ());
+}, $fz.isPrivate = true, $fz), "J.constant.EnumFileStatus,~S,~S,~S,~S,Boolean");
 $_M(c$, "getZapName", 
 function () {
 return (this.global.modelKitMode ? "Jmol Model Kit" : "zapped");
@@ -3648,18 +3677,18 @@ var ff = this.getParameter ("_minimizationForceField");
 this.statusManager.notifyMinimizationStatus (this.getParameter ("_minimizationStatus"), Clazz.instanceOf (step, String) ? Integer.$valueOf (0) : step, this.getParameter ("_minimizationEnergy"), (step.toString ().equals ("0") ? Float.$valueOf (0) : this.getParameter ("_minimizationEnergyDiff")), ff);
 });
 $_M(c$, "setStatusAtomPicked", 
-function (atomIndex, info, map) {
+function (atomIndex, info) {
 if (info == null) {
 info = this.global.pickLabel;
-info = (info.length == 0 ? this.getAtomInfoXYZ (atomIndex, this.global.messageStyleChime) : this.modelSet.getAtomInfo (atomIndex, info));
+if (info.length == 0) info = this.getAtomInfoXYZ (atomIndex, this.global.messageStyleChime);
+ else info = this.modelSet.getAtomInfo (atomIndex, info);
 }this.global.setPicked (atomIndex);
 this.global.setS ("_pickinfo", info);
-this.statusManager.setStatusAtomPicked (atomIndex, info, map);
-if (atomIndex < 0) return;
+this.statusManager.setStatusAtomPicked (atomIndex, info);
 var syncMode = this.statusManager.getSyncMode ();
-if (syncMode == 1 && this.doHaveJDX ()) this.getJSV ().atomPicked (atomIndex);
-if (this.isJS) this.updateJSView (this.getAtomModelIndex (atomIndex), atomIndex);
-}, "~N,~S,java.util.Map");
+if (syncMode != 1 || !this.doHaveJDX ()) return;
+this.getJSV ().atomPicked (atomIndex);
+}, "~N,~S");
 $_M(c$, "setStatusResized", 
 function (width, height) {
 this.statusManager.setStatusResized (width, height);
@@ -3694,7 +3723,7 @@ function (urlString) {
 if (urlString == null) return;
 if (urlString.indexOf (":") < 0) {
 var base = this.fileManager.getAppletDocumentBase ();
-if (base === "") base = this.fileManager.getFullPathName (false);
+if (base === "") base = this.fileManager.getFullPathName ();
 if (base.indexOf ("/") >= 0) {
 base = base.substring (0, base.lastIndexOf ("/") + 1);
 } else if (base.indexOf ("\\") >= 0) {
@@ -3796,6 +3825,8 @@ case 553648154:
 return this.global.percentVdwAtom;
 case 553648157:
 return this.global.pickingSpinRate;
+case 553648158:
+return this.global.platformSpeed;
 case 553648166:
 return this.global.ribbonAspectRatio;
 case 536870922:
@@ -3851,17 +3882,15 @@ case 603979819:
 return this.global.cartoonFancy;
 case 603979820:
 return this.global.cartoonLadders;
-case 603979821:
-return this.global.cartoonRibose;
 case 603979818:
 return this.global.cartoonRockets;
-case 603979823:
+case 603979822:
 return this.global.chainCaseSensitive || this.chainList.size () > 0;
-case 603979825:
+case 603979824:
 return this.global.debugScript;
-case 603979826:
+case 603979825:
 return this.global.defaultStructureDSSP;
-case 603979827:
+case 603979826:
 return this.global.disablePopupMenu;
 case 603979828:
 return this.global.displayCellParameters;
@@ -4023,7 +4052,7 @@ return this.global.pointGroupDistanceTolerance;
 case 570425384:
 return this.global.pointGroupLinearTolerance;
 case 570425388:
-return this.tm.getRotationRadius ();
+return this.transformManager.getRotationRadius ();
 case 570425392:
 return this.global.sheetSmoothing;
 case 570425394:
@@ -4261,7 +4290,7 @@ case 570425370:
 this.global.multipleBondSpacing = value;
 break;
 case 570425393:
-this.tm.setSlabRange (value);
+this.transformManager.setSlabRange (value);
 break;
 case 570425365:
 this.global.minimizationCriterion = value;
@@ -4334,7 +4363,7 @@ case 570425346:
 this.setAxesScale (value);
 break;
 case 570425416:
-this.tm.setVisualRange (value);
+this.transformManager.setVisualRange (value);
 this.refresh (1, "set visualRange");
 break;
 case 570425372:
@@ -4344,10 +4373,10 @@ case 570425374:
 this.global.navigationSpeed = value;
 break;
 case 570425373:
-this.tm.setNavigationSlabOffsetPercent (value);
+this.transformManager.setNavigationSlabOffsetPercent (value);
 break;
 case 570425350:
-this.tm.setCameraDepthPercent (value, false);
+this.transformManager.setCameraDepthPercent (value, false);
 this.refresh (1, "set cameraDepth");
 return;
 case 570425388:
@@ -4364,7 +4393,7 @@ value = J.viewer.Viewer.checkFloatRange (value, -10, 10);
 this.global.dipoleScale = value;
 break;
 case 570425404:
-this.tm.setStereoDegrees (value);
+this.transformManager.setStereoDegrees (value);
 break;
 case 1649410049:
 this.setVectorScale (value);
@@ -4382,7 +4411,7 @@ case 570425364:
 this.setMinBondDistance (value);
 return;
 case 570425390:
-this.tm.setScaleAngstromsPerInch (value);
+this.transformManager.setScaleAngstromsPerInch (value);
 break;
 case 570425394:
 value = J.viewer.Viewer.checkFloatRange (value, 0, 10);
@@ -4528,16 +4557,16 @@ value = J.viewer.Viewer.checkIntRange (value, 0, 100);
 this.gdata.setAmbientPercent (value);
 break;
 case 553648186:
-this.tm.zDepthToPercent (value);
+this.transformManager.zDepthToPercent (value);
 break;
 case 553648188:
-this.tm.zSlabToPercent (value);
+this.transformManager.zSlabToPercent (value);
 break;
 case 554176526:
-this.tm.depthToPercent (value);
+this.transformManager.depthToPercent (value);
 break;
 case 554176565:
-this.tm.slabToPercent (value);
+this.transformManager.slabToPercent (value);
 break;
 case 553648190:
 this.global.zShadePower = Math.max (value, 1);
@@ -4603,10 +4632,6 @@ $_M(c$, "setBooleanPropertyTok",
 ($fz = function (key, tok, value) {
 var doRepaint = true;
 switch (tok) {
-case 603979821:
-this.global.cartoonRibose = value;
-if (value && this.getBoolean (603979817)) this.setBooleanPropertyTok ("cartoonBaseEdges", 603979817, false);
-break;
 case 603979837:
 this.global.ellipsoidArrows = value;
 break;
@@ -4621,7 +4646,7 @@ var b = this.global.twistedSheets;
 this.global.twistedSheets = value;
 if (b != value) this.checkCoordinatesChanged ();
 break;
-case 603979822:
+case 603979821:
 this.global.celShading = value;
 this.gdata.setCel (value);
 break;
@@ -4643,7 +4668,7 @@ break;
 case 603979874:
 this.global.legacyAutoBonding = value;
 break;
-case 603979826:
+case 603979825:
 this.global.defaultStructureDSSP = value;
 break;
 case 603979834:
@@ -4842,7 +4867,7 @@ case 603979888:
 this.global.navigationPeriodic = value;
 break;
 case 603979984:
-this.tm.setZShadeEnabled (value);
+this.transformManager.setZShadeEnabled (value);
 return;
 case 603979832:
 if (this.haveDisplay) this.global.drawHover = value;
@@ -4877,10 +4902,10 @@ case 536870924:
 this.gdata.setSpecular (value);
 break;
 case 603979942:
-this.tm.setSlabEnabled (value);
+this.transformManager.setSlabEnabled (value);
 return;
 case 603979980:
-this.tm.setZoomEnabled (value);
+this.transformManager.setZoomEnabled (value);
 return;
 case 603979864:
 this.global.highResolutionFlag = value;
@@ -4890,11 +4915,11 @@ this.global.traceAlpha = value;
 break;
 case 603979983:
 this.global.zoomLarge = value;
-this.tm.setZoomHeight (this.global.zoomHeight, value);
+this.transformManager.setZoomHeight (this.global.zoomHeight, value);
 break;
 case 603979982:
 this.global.zoomHeight = value;
-this.tm.setZoomHeight (value, this.global.zoomLarge);
+this.transformManager.setZoomHeight (value, this.global.zoomLarge);
 break;
 case 603979873:
 J.i18n.GT.setDoTranslate (value);
@@ -4927,7 +4952,7 @@ case 603979920:
 this.global.showHiddenSelectionHalos = value;
 break;
 case 603979975:
-this.tm.setWindowCentered (value);
+this.transformManager.setWindowCentered (value);
 break;
 case 603979828:
 this.global.displayCellParameters = value;
@@ -4950,7 +4975,6 @@ this.global.ribbonBorder = value;
 break;
 case 603979817:
 this.global.cartoonBaseEdges = value;
-if (value && this.getBoolean (603979821)) this.setBooleanPropertyTok ("cartoonRibose", 603979821, false);
 break;
 case 603979818:
 this.global.cartoonRockets = value;
@@ -4976,10 +5000,10 @@ return;
 case 603979806:
 this.setAxesOrientationRasmol (value);
 return;
-case 603979824:
+case 603979823:
 this.setStringPropertyTok ("defaultcolorscheme", 545259545, value ? "rasmol" : "jmol");
 return;
-case 603979825:
+case 603979824:
 this.setDebugScript (value);
 return;
 case 603979893:
@@ -5024,7 +5048,7 @@ case 603979954:
 doRepaint = false;
 this.statusManager.setAllowStatusReporting (value);
 break;
-case 603979823:
+case 603979822:
 doRepaint = false;
 this.global.chainCaseSensitive = value;
 break;
@@ -5032,7 +5056,7 @@ case 603979858:
 doRepaint = false;
 this.global.hideNameInPopup = value;
 break;
-case 603979827:
+case 603979826:
 doRepaint = false;
 this.global.disablePopupMenu = value;
 break;
@@ -5121,12 +5145,12 @@ return (asPower ? this.global.isosurfacePropertySmoothingPower : this.global.iso
 }, "~B");
 $_M(c$, "setNavigationDepthPercent", 
 function (percent) {
-this.tm.setNavigationDepthPercent (percent);
+this.transformManager.setNavigationDepthPercent (percent);
 this.refresh (1, "set navigationDepth");
 }, "~N");
 $_M(c$, "getShowNavigationPoint", 
 function () {
-if (!this.global.navigationMode || !this.tm.canNavigate ()) return false;
+if (!this.global.navigationMode || !this.transformManager.canNavigate ()) return false;
 return (this.isNavigating () && !this.global.hideNavigationPoint || this.global.showNavigationPointAlways || this.getInMotion (true));
 });
 $_M(c$, "getCurrentSolventProbeRadius", 
@@ -5149,7 +5173,7 @@ return false;
 }, "~N");
 $_V(c$, "setPerspectiveDepth", 
 function (perspectiveDepth) {
-this.tm.setPerspectiveDepth (perspectiveDepth);
+this.transformManager.setPerspectiveDepth (perspectiveDepth);
 }, "~B");
 $_V(c$, "setAxesOrientationRasmol", 
 function (TF) {
@@ -5195,7 +5219,7 @@ return this.global.axesMode;
 });
 $_V(c$, "getPerspectiveDepth", 
 function () {
-return this.tm.getPerspectiveDepth ();
+return this.transformManager.getPerspectiveDepth ();
 });
 $_V(c$, "setSelectionHalos", 
 function (TF) {
@@ -5236,25 +5260,25 @@ return (type == 12 ? this.global.strandCountForStrands : this.global.strandCount
 $_M(c$, "setNavigationMode", 
 function (TF) {
 this.global.navigationMode = TF;
-this.tm.setNavigationMode (TF);
+this.transformManager.setNavigationMode (TF);
 }, "~B");
 $_M(c$, "setTransformManagerDefaults", 
 ($fz = function () {
-this.tm.setCameraDepthPercent (this.global.defaultCameraDepth, true);
-this.tm.setPerspectiveDepth (this.global.defaultPerspectiveDepth);
-this.tm.setStereoDegrees (-5);
-this.tm.setVisualRange (this.global.visualRange);
-this.tm.setSpinOff ();
-this.tm.setVibrationPeriod (0);
-this.tm.setFrameOffsets (this.frameOffsets);
+this.transformManager.setCameraDepthPercent (this.global.defaultCameraDepth, true);
+this.transformManager.setPerspectiveDepth (this.global.defaultPerspectiveDepth);
+this.transformManager.setStereoDegrees (-5);
+this.transformManager.setVisualRange (this.global.visualRange);
+this.transformManager.setSpinOff ();
+this.transformManager.setVibrationPeriod (0);
+this.transformManager.setFrameOffsets (this.frameOffsets);
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "getCameraFactors", 
 function () {
-return this.tm.getCameraFactors ();
+return this.transformManager.getCameraFactors ();
 });
 $_M(c$, "getCameraDepth", 
 function () {
-return this.tm.getCameraDepth ();
+return this.transformManager.getCameraDepth ();
 });
 $_M(c$, "getLoadState", 
 function (htParams) {
@@ -5362,7 +5386,7 @@ this.setObjectMad (35, "frank", (TF ? 1 : 0));
 $_M(c$, "getShowFrank", 
 function () {
 if (this.$isPreviewOnly || this.$isApplet && this.creatingImage) return false;
-return (this.$isSignedApplet && !this.isSignedAppletLocal && !this.isJS || this.frankOn);
+return (!this.isJS && this.$isSignedApplet && !this.isSignedAppletLocal || this.frankOn);
 });
 $_V(c$, "setShowMeasurements", 
 function (TF) {
@@ -5461,10 +5485,10 @@ if ((i = text0.indexOf ("@{")) < 0 && (i = text0.indexOf ("%{")) < 0) return tex
 var text = text0;
 var isEscaped = (text.indexOf ("\\") >= 0);
 if (isEscaped) {
-text = JU.PT.rep (text, "\\%", "\1");
-text = JU.PT.rep (text, "\\@", "\2");
+text = JU.PT.simpleReplace (text, "\\%", "\1");
+text = JU.PT.simpleReplace (text, "\\@", "\2");
 isEscaped = !text.equals (text0);
-}text = JU.PT.rep (text, "%{", "@{");
+}text = JU.PT.simpleReplace (text, "%{", "@{");
 var name;
 while ((i = text.indexOf ("@{")) >= 0) {
 i++;
@@ -5479,8 +5503,8 @@ if (Clazz.instanceOf (v, JU.P3)) v = J.util.Escape.eP (v);
 text = text.substring (0, i0 - 2) + v.toString () + text.substring (i + 1);
 }
 if (isEscaped) {
-text = JU.PT.rep (text, "\2", "@");
-text = JU.PT.rep (text, "\1", "%");
+text = JU.PT.simpleReplace (text, "\2", "@");
+text = JU.PT.simpleReplace (text, "\1", "%");
 }return text;
 }, "~S");
 $_M(c$, "getElementSymbol", 
@@ -5563,12 +5587,24 @@ $_M(c$, "setStereoMode",
 function (twoColors, stereoMode, degrees) {
 this.setFloatProperty ("stereoDegrees", degrees);
 this.setBooleanProperty ("greyscaleRendering", stereoMode.isBiColor ());
-if (twoColors != null) this.tm.setStereoMode2 (twoColors);
- else this.tm.setStereoMode (stereoMode);
+if (twoColors != null) this.transformManager.setStereoMode2 (twoColors);
+ else this.transformManager.setStereoMode (stereoMode);
 }, "~A,J.constant.EnumStereoMode,~N");
 $_M(c$, "isStereoDouble", 
 function () {
-return this.tm.stereoMode === J.constant.EnumStereoMode.DOUBLE;
+return this.transformManager.stereoMode === J.constant.EnumStereoMode.DOUBLE;
+});
+$_V(c$, "getOperatingSystemName", 
+function () {
+return J.viewer.Viewer.strOSName + (!this.isJS ? "" : this.isWebGL ? "(WebGL)" : "(HTML5)");
+});
+$_V(c$, "getJavaVendor", 
+function () {
+return J.viewer.Viewer.strJavaVendor;
+});
+$_V(c$, "getJavaVersion", 
+function () {
+return J.viewer.Viewer.strJavaVersion;
 });
 $_M(c$, "getGraphicsData", 
 function () {
@@ -5682,13 +5718,13 @@ if (iShape == 22) this.scriptEcho (this.getShapeProperty (22, "command"));
 }}, "~N,~N,~N,~N,~N");
 $_M(c$, "rotateAxisAngleAtCenter", 
 function (eval, rotCenter, rotAxis, degreesPerSecond, endDegrees, isSpin, bsSelected) {
-var isOK = this.tm.rotateAxisAngleAtCenter (eval, rotCenter, rotAxis, degreesPerSecond, endDegrees, isSpin, bsSelected);
+var isOK = this.transformManager.rotateAxisAngleAtCenter (eval, rotCenter, rotAxis, degreesPerSecond, endDegrees, isSpin, bsSelected);
 if (isOK) this.refresh (-1, "rotateAxisAngleAtCenter");
 return isOK;
 }, "J.api.JmolScriptEvaluator,JU.P3,JU.V3,~N,~N,~B,JU.BS");
 $_M(c$, "rotateAboutPointsInternal", 
 function (eval, point1, point2, degreesPerSecond, endDegrees, isSpin, bsSelected, translation, finalPoints, dihedralList) {
-var isOK = this.tm.rotateAboutPointsInternal (eval, point1, point2, degreesPerSecond, endDegrees, false, isSpin, bsSelected, false, translation, finalPoints, dihedralList);
+var isOK = this.transformManager.rotateAboutPointsInternal (eval, point1, point2, degreesPerSecond, endDegrees, false, isSpin, bsSelected, false, translation, finalPoints, dihedralList);
 if (isOK) this.refresh (-1, "rotateAxisAboutPointsInternal");
 return isOK;
 }, "J.api.JmolScriptEvaluator,JU.P3,JU.P3,~N,~N,~B,JU.BS,JU.V3,JU.List,~A");
@@ -5698,24 +5734,24 @@ if (this.getSpinOn () || this.getNavOn ()) {
 this.setSpinOn (false);
 this.setNavOn (false);
 return;
-}this.tm.rotateAboutPointsInternal (null, pt1, pt2, this.global.pickingSpinRate, 3.4028235E38, isClockwise, true, null, false, null, null, null);
+}this.transformManager.rotateAboutPointsInternal (null, pt1, pt2, this.global.pickingSpinRate, 3.4028235E38, isClockwise, true, null, false, null, null, null);
 }, "JU.P3,JU.P3,~B");
 $_M(c$, "getModelDipole", 
 function () {
-return this.modelSet.getModelDipole (this.getCurrentModelIndex ());
+return this.modelSet.getModelDipole (this.animationManager.currentModelIndex);
 });
 $_M(c$, "calculateMolecularDipole", 
 function () {
-return this.modelSet.calculateMolecularDipole (this.getCurrentModelIndex ());
+return this.modelSet.calculateMolecularDipole (this.animationManager.currentModelIndex);
 });
 $_M(c$, "getAtomIdentityInfo", 
 function (atomIndex, info) {
 this.modelSet.getAtomIdentityInfo (atomIndex, info);
 }, "~N,java.util.Map");
 $_M(c$, "setDefaultLattice", 
-function (p) {
-if (!Float.isNaN (p.x + p.y + p.z)) this.global.ptDefaultLattice.setT (p);
-this.global.setS ("defaultLattice", J.util.Escape.eP (p));
+function (ptLattice) {
+this.global.setDefaultLattice (ptLattice);
+this.global.setS ("defaultLattice", J.util.Escape.eP (ptLattice));
 }, "JU.P3");
 $_M(c$, "getDefaultLattice", 
 function () {
@@ -5739,7 +5775,7 @@ if (type.toLowerCase ().indexOf ("property_") == 0) exp = "{selected}.label(\"%{
  else if (type.equalsIgnoreCase ("XYZRN")) exp = "\"\" + {selected}.size + \"\n\n\"+{selected}.label(\"%-2e %8.3x %8.3y %8.3z %4.2[vdw] 1 [%n]%r.%a#%i\").lines";
  else if (type.startsWith ("USER:")) exp = "{selected}.label(\"" + type.substring (5) + "\").lines";
  else exp = "\"\" + {selected}.size + \"\n\n\"+{selected}.label(\"%-2e %10.5x %10.5y %10.5z\").lines";
-if (!atomExpression.equals ("selected")) exp = JU.PT.rep (exp, "selected", atomExpression);
+if (!atomExpression.equals ("selected")) exp = JU.PT.simpleReplace (exp, "selected", atomExpression);
 return this.evaluateExpression (exp);
 }, "~S,~S");
 $_M(c$, "getModelCml", 
@@ -5752,7 +5788,7 @@ return this.modelSet.getHelixData (bs, tokType);
 }, "JU.BS,~N");
 $_M(c$, "getPdbAtomData", 
 function (bs, sb) {
-return this.modelSet.getPdbAtomData (bs == null ? this.getSelectedAtoms () : bs, sb);
+return this.modelSet.getPdbAtomData (bs == null ? this.getSelectionSet (true) : bs, sb);
 }, "JU.BS,JU.OC");
 $_M(c$, "isJmolDataFrameForModel", 
 function (modelIndex) {
@@ -5760,7 +5796,7 @@ return this.modelSet.isJmolDataFrameForModel (modelIndex);
 }, "~N");
 $_M(c$, "isJmolDataFrame", 
 function () {
-return this.modelSet.isJmolDataFrameForModel (this.getCurrentModelIndex ());
+return this.modelSet.isJmolDataFrameForModel (this.animationManager.currentModelIndex);
 });
 $_M(c$, "getJmolDataFrameIndex", 
 function (modelIndex, type) {
@@ -5781,7 +5817,7 @@ this.modelSet.setFrameTitle (this.getVisibleFramesBitSet (), title);
 }, "~O");
 $_M(c$, "getFrameTitle", 
 function () {
-return this.modelSet.getFrameTitle (this.getCurrentModelIndex ());
+return this.modelSet.getFrameTitle (this.animationManager.currentModelIndex);
 });
 $_M(c$, "getJmolFrameType", 
 function (modelIndex) {
@@ -5832,7 +5868,7 @@ this.statusManager.setStatusAtomMoved (bs);
 }, "JU.BS,~N,~O");
 $_M(c$, "setAtomCoordsRelative", 
 function (offset, bs) {
-if (bs == null) bs = this.getSelectedAtoms ();
+if (bs == null) bs = this.getSelectionSet (false);
 if (bs.cardinality () == 0) return;
 this.modelSet.setAtomCoordsRelative (offset, bs);
 this.checkMinimization ();
@@ -5852,7 +5888,7 @@ this.statusManager.setStatusAtomMoved (bs);
 }, "JU.P4,JU.BS");
 $_M(c$, "invertSelected", 
 function (pt, plane, iAtom, invAtoms) {
-var bs = this.getSelectedAtoms ();
+var bs = this.getSelectionSet (false);
 if (bs.cardinality () == 0) return;
 this.modelSet.invertSelected (pt, plane, iAtom, invAtoms, bs);
 this.checkMinimization ();
@@ -5890,7 +5926,7 @@ bsSelected = this.setMovableBitSet (bsSelected, !asAtoms);
 if (bsSelected.cardinality () != 0) {
 if (isTranslation) {
 var ptCenter = this.getAtomSetCenter (bsSelected);
-this.tm.finalizeTransformParameters ();
+this.transformManager.finalizeTransformParameters ();
 var f = (this.global.antialiasDisplay ? 2 : 1);
 var ptScreen = this.transformPt (ptCenter);
 var ptScreenNew;
@@ -5901,7 +5937,7 @@ this.unTransformPoint (ptScreenNew, ptNew);
 ptNew.sub (ptCenter);
 this.setAtomCoordsRelative (ptNew, bsSelected);
 } else {
-this.tm.rotateXYBy (deltaX, deltaY, bsSelected);
+this.transformManager.rotateXYBy (deltaX, deltaY, bsSelected);
 }}}this.refresh (2, "");
 this.movingSelected = false;
 }, "~N,~N,~N,~N,~N,JU.BS,~B,~B");
@@ -5949,7 +5985,7 @@ atom1 = b.getAtom1 ();
 atom2 = b.getAtom2 ();
 this.undoMoveActionClear (atom1.index, 2, true);
 var pt = JU.P3.new3 (x, y, Clazz.doubleToInt ((atom1.sZ + atom2.sZ) / 2));
-this.tm.unTransformPoint (pt, pt);
+this.transformManager.unTransformPoint (pt, pt);
 if (atom2.getCovalentBondCount () == 1 || pt.distance (atom1) < pt.distance (atom2) && atom1.getCovalentBondCount () != 1) {
 var a = atom1;
 atom1 = atom2;
@@ -5985,7 +6021,7 @@ if (andStopMinimization) this.stopMinimization ();
 $_M(c$, "functionXY", 
 function (functionName, nX, nY) {
 var data = null;
-if (functionName.indexOf ("file:") == 0) data = this.getFileAsString (functionName.substring (5), false);
+if (functionName.indexOf ("file:") == 0) data = this.getFileAsString (functionName.substring (5));
  else if (functionName.indexOf ("data2d_") != 0) return this.statusManager.functionXY (functionName, nX, nY);
 nX = Math.abs (nX);
 nY = Math.abs (nY);
@@ -6005,7 +6041,7 @@ return fdata;
 $_M(c$, "functionXYZ", 
 function (functionName, nX, nY, nZ) {
 var data = null;
-if (functionName.indexOf ("file:") == 0) data = this.getFileAsString (functionName.substring (5), false);
+if (functionName.indexOf ("file:") == 0) data = this.getFileAsString (functionName.substring (5));
  else if (functionName.indexOf ("data3d_") != 0) return this.statusManager.functionXYZ (functionName, nX, nY, nZ);
 nX = Math.abs (nX);
 nY = Math.abs (nY);
@@ -6045,12 +6081,12 @@ this.syncScript ("true", "*", 0);
 this.syncScript ("JSpecView:", ".", 0);
 }return null;
 }var url = this.global.nmrPredictFormat + molFile;
-return this.getFileAsString (url, false);
+return this.getFileAsString (url);
 }, "~B");
 $_M(c$, "getHelp", 
 function (what) {
 if (this.global.helpPath.indexOf ("?") < 0) {
-if (what.length > 0 && what.indexOf ("?") != 0) what = "?search=" + JU.PT.rep (what, " ", "%20");
+if (what.length > 0 && what.indexOf ("?") != 0) what = "?search=" + JU.PT.simpleReplace (what, " ", "%20");
 what += (what.length == 0 ? "?ver=" : "&ver=") + J.viewer.JC.version;
 } else {
 what = "&" + what;
@@ -6063,7 +6099,7 @@ this.showUrl (this.setLoadFormat ("_" + smiles, '2', false));
 $_M(c$, "getChemicalInfo", 
 function (smiles, type, info) {
 var s = this.setLoadFormat ("_" + smiles, type, false);
-if (type == '/') s += JU.PT.rep (info, " ", "%20");
+if (type == '/') s += JU.PT.simpleReplace (info, " ", "%20");
 return this.getFileAsString4 (s, -1, false, false, false);
 }, "~S,~S,~S");
 $_M(c$, "addCommand", 
@@ -6142,7 +6178,7 @@ this.statusManager.syncingScripts = TF;
 break;
 case 2:
 this.statusManager.syncSend (TF ? "GET_GRAPHICS" : "SET_GRAPHICS_OFF", "*", 0);
-if (Float.isNaN (this.tm.stereoDegrees)) this.setFloatProperty ("stereoDegrees", -5);
+if (Float.isNaN (this.transformManager.stereoDegrees)) this.setFloatProperty ("stereoDegrees", -5);
 if (TF) {
 this.setBooleanProperty ("_syncMouse", false);
 this.setBooleanProperty ("_syncScript", false);
@@ -6154,7 +6190,7 @@ $_V(c$, "syncScript",
 function (script, applet, port) {
 this.getStateCreator ().syncScript (script, applet, port);
 }, "~S,~S,~N");
-$_V(c$, "getModelIndexFromId", 
+$_M(c$, "getModelIndexFromId", 
 function (id) {
 return this.modelSet.getModelIndexFromId (id);
 }, "~S");
@@ -6168,7 +6204,7 @@ return this.modelSet.getPartialCharges ();
 });
 $_M(c$, "setProteinType", 
 function (type, bs) {
-this.modelSet.setProteinType (bs == null ? this.getSelectedAtoms () : bs, type);
+this.modelSet.setProteinType (bs == null ? this.getSelectionSet (false) : bs, type);
 }, "J.constant.EnumStructure,JU.BS");
 $_V(c$, "getBondPoint3f1", 
 function (i) {
@@ -6252,14 +6288,14 @@ var atomIndex = (bs == null ? -1 : bs.nextSetBit (0));
 if (atomIndex < 0) return 0;
 this.clearModelDependentObjects ();
 if (!fullModels) {
-this.statusManager.modifySend (atomIndex, this.modelSet.atoms[atomIndex].modelIndex, 4, "deleting atom " + this.getAtomName (atomIndex));
+this.statusManager.modifySend (atomIndex, this.modelSet.atoms[atomIndex].modelIndex, 4);
 this.modelSet.deleteAtoms (bs);
 var n = this.selectionManager.deleteAtoms (bs);
 this.setTainted (true);
-this.statusManager.modifySend (atomIndex, this.modelSet.atoms[atomIndex].modelIndex, -4, "OK");
+this.statusManager.modifySend (atomIndex, this.modelSet.atoms[atomIndex].modelIndex, -4);
 return n;
 }var modelIndex = this.modelSet.atoms[atomIndex].modelIndex;
-this.statusManager.modifySend (-1, modelIndex, 5, "deleting model " + this.getModelNumberDotted (modelIndex));
+this.statusManager.modifySend (-1, modelIndex, 5);
 this.setCurrentModelIndexClear (0, false);
 this.animationManager.setAnimationOn (false);
 var bsD0 = J.util.BSUtil.copy (this.getDeletedAtoms ());
@@ -6275,25 +6311,20 @@ this.hoverAtomIndex = -1;
 this.setFileLoadStatus (J.constant.EnumFileStatus.DELETED, null, null, null, null, null);
 this.refreshMeasures (true);
 if (bsD0 != null) bsDeleted.andNot (bsD0);
-this.statusManager.modifySend (-1, modelIndex, -5, "OK");
+this.statusManager.modifySend (-1, modelIndex, -5);
 return J.util.BSUtil.cardinalityOf (bsDeleted);
 }, "JU.BS,~B");
 $_M(c$, "deleteBonds", 
 function (bsDeleted) {
-var modelIndex = this.modelSet.getBondModelIndex (bsDeleted.nextSetBit (0));
-this.statusManager.modifySend (-1, modelIndex, 2, "delete bonds " + J.util.Escape.eBond (bsDeleted));
 this.modelSet.deleteBonds (bsDeleted, false);
-this.statusManager.modifySend (-1, modelIndex, -2, "OK");
 }, "JU.BS");
 $_M(c$, "deleteModelAtoms", 
-function (modelIndex, firstAtomIndex, nAtoms, bsDeleted) {
-this.statusManager.modifySend (-1, modelIndex, 1, "delete atoms " + J.util.Escape.eBS (bsDeleted));
+function (firstAtomIndex, nAtoms, bsDeleted) {
 this.selectionManager.deleteModelAtoms (bsDeleted);
 J.util.BSUtil.deleteBits (this.getFrameOffsets (), bsDeleted);
 this.setFrameOffsets (this.getFrameOffsets ());
 this.getDataManager ().deleteModelAtoms (firstAtomIndex, nAtoms, bsDeleted);
-this.statusManager.modifySend (-1, modelIndex, -1, "OK");
-}, "~N,~N,~N,JU.BS");
+}, "~N,~N,JU.BS");
 $_M(c$, "getDeletedAtoms", 
 function () {
 return this.selectionManager.getDeletedAtoms ();
@@ -6304,7 +6335,7 @@ return this.global.quaternionFrame.charAt (this.global.quaternionFrame.length ==
 });
 $_M(c$, "calculatePointGroup", 
 function () {
-return this.modelSet.calculatePointGroup (this.getSelectedAtoms ());
+return this.modelSet.calculatePointGroup (this.getSelectionSet (false));
 });
 $_M(c$, "getPointGroupInfo", 
 function (atomExpression) {
@@ -6312,7 +6343,7 @@ return this.modelSet.getPointGroupInfo (this.getAtomBitSet (atomExpression));
 }, "~O");
 $_M(c$, "getPointGroupAsString", 
 function (asDraw, type, index, scale) {
-return this.modelSet.getPointGroupAsString (this.getSelectedAtoms (), asDraw, type, index, scale);
+return this.modelSet.getPointGroupAsString (this.getSelectionSet (false), asDraw, type, index, scale);
 }, "~B,~S,~N,~N");
 $_M(c$, "loadImage", 
 function (pathName, echoName) {
@@ -6453,17 +6484,21 @@ $_M(c$, "unBindAction",
 function (desc, name) {
 if (this.haveDisplay) this.actionManager.unbindAction (desc, name);
 }, "~S,~S");
+$_M(c$, "getMouseInfo", 
+function () {
+return (this.haveDisplay ? this.actionManager.getMouseInfo () : null);
+});
 $_M(c$, "getFrontPlane", 
 function () {
-return this.tm.getFrontPlane ();
+return this.transformManager.getFrontPlane ();
 });
 $_M(c$, "getPlaneIntersection", 
 function (type, plane, scale, flags) {
-return this.modelSet.getPlaneIntersection (type, plane, scale, flags, type == 1614417948 ? this.getCurrentUnitCell () : null);
+return this.modelSet.getPlaneIntersection (type, plane, scale, flags, this.animationManager.currentModelIndex);
 }, "~N,JU.P4,~N,~N");
 $_M(c$, "calculateStruts", 
 function (bs1, bs2) {
-return this.modelSet.calculateStruts (bs1 == null ? this.getSelectedAtoms () : bs1, bs2 == null ? this.getSelectedAtoms () : bs2);
+return this.modelSet.calculateStruts (bs1 == null ? this.getSelectionSet (false) : bs1, bs2 == null ? this.getSelectionSet (false) : bs2);
 }, "JU.BS,JU.BS");
 $_M(c$, "getPreserveState", 
 function () {
@@ -6481,6 +6516,13 @@ $_M(c$, "setFocus",
 function () {
 if (this.haveDisplay && !this.apiPlatform.hasFocus (this.display)) this.apiPlatform.requestFocusInWindow (this.display);
 });
+$_M(c$, "getMinimizer", 
+function (createNew) {
+if (this.minimizer == null && createNew) {
+this.minimizer = J.api.Interface.getOptionInterface ("minimize.Minimizer");
+this.minimizer.setProperty ("viewer", this);
+}return this.minimizer;
+}, "~B");
 $_M(c$, "stopMinimization", 
 function () {
 if (this.minimizer != null) {
@@ -6544,7 +6586,7 @@ return this.selectionManager.getMotionFixedAtoms ();
 });
 $_M(c$, "rotateArcBall", 
 function (x, y, factor) {
-this.tm.rotateArcBall (x, y, factor);
+this.transformManager.rotateArcBall (x, y, factor);
 this.refresh (2, this.statusManager.syncingMouse ? "Mouse: rotateArcBall " + x + " " + y + " " + factor : "");
 }, "~N,~N,~N");
 $_M(c$, "getAtomicPropertyState", 
@@ -6561,7 +6603,7 @@ return this.getOutputManager ().writeFileData (fileName, type, modelIndex, param
 }, "~S,~S,~N,~A");
 $_M(c$, "getPdbData", 
 function (modelIndex, type, parameters) {
-return this.modelSet.getPdbData (modelIndex, type, this.getSelectedAtoms (), parameters, null);
+return this.modelSet.getPdbData (modelIndex, type, this.getSelectionSet (false), parameters, null);
 }, "~N,~S,~A");
 $_M(c$, "getGroupsWithin", 
 function (nResidues, bs) {
@@ -6590,9 +6632,13 @@ throw e$$;
 if (this.executor == null) J.util.Logger.error ("parallel processing is not available");
 return this.executor;
 });
+$_M(c$, "getShapeInfo", 
+function () {
+return this.shapeManager.getShapeInfo ();
+});
 $_M(c$, "togglePickingLabel", 
 function (bs) {
-if (bs == null) bs = this.getSelectedAtoms ();
+if (bs == null) bs = this.getSelectionSet (false);
 this.loadShape (5);
 this.shapeManager.setShapePropertyBs (5, "toggleLabel", null, bs);
 }, "JU.BS");
@@ -6602,7 +6648,7 @@ this.shapeManager.loadShape (shapeID);
 }, "~N");
 $_M(c$, "setShapeSize", 
 function (shapeID, mad, bsSelected) {
-if (bsSelected == null) bsSelected = this.getSelectedAtoms ();
+if (bsSelected == null) bsSelected = this.getSelectionSet (false);
 this.shapeManager.setShapeSizeBs (shapeID, mad, null, bsSelected);
 }, "~N,~N,JU.BS");
 $_M(c$, "setShapeSizeRD", 
@@ -6701,6 +6747,66 @@ function (taintedAtom, type, clearRedo) {
 if (!this.global.preserveState) return;
 this.getStateCreator ().undoMoveActionClear (taintedAtom, type, clearRedo);
 }, "~N,~N,~B");
+$_M(c$, "assignBond", 
+function (bondIndex, type) {
+try {
+var bsAtoms = this.modelSet.setBondOrder (bondIndex, type);
+if (bsAtoms == null || type == '0') this.refresh (3, "setBondOrder");
+ else this.addHydrogens (bsAtoms, false, true);
+} catch (e) {
+if (Clazz.exceptionOf (e, Exception)) {
+J.util.Logger.error ("assignBond failed");
+} else {
+throw e;
+}
+}
+}, "~N,~S");
+$_M(c$, "assignAtom", 
+function (atomIndex, pt, type) {
+if (type.equals ("X")) this.setRotateBondIndex (-1);
+if (this.modelSet.atoms[atomIndex].modelIndex != this.modelSet.modelCount - 1) return;
+this.clearModelDependentObjects ();
+if (pt == null) {
+this.statusManager.modifySend (atomIndex, this.modelSet.atoms[atomIndex].modelIndex, 1);
+var atomCount = this.modelSet.getAtomCount ();
+this.modelSet.assignAtom (atomIndex, type, true);
+if (!JU.PT.isOneOf (type, ";Mi;Pl;X;")) this.modelSet.setAtomNamesAndNumbers (atomIndex, -atomCount, null);
+this.statusManager.modifySend (atomIndex, this.modelSet.atoms[atomIndex].modelIndex, -1);
+this.refresh (3, "assignAtom");
+return;
+}var atom = this.modelSet.atoms[atomIndex];
+var bs = J.util.BSUtil.newAndSetBit (atomIndex);
+var pts = [pt];
+var vConnections =  new JU.List ();
+vConnections.addLast (atom);
+var modelIndex = atom.modelIndex;
+this.statusManager.modifySend (atomIndex, modelIndex, 3);
+try {
+bs = this.addHydrogensInline (bs, vConnections, pts);
+atomIndex = bs.nextSetBit (0);
+this.modelSet.assignAtom (atomIndex, type, false);
+} catch (e) {
+if (Clazz.exceptionOf (e, Exception)) {
+} else {
+throw e;
+}
+}
+this.modelSet.setAtomNamesAndNumbers (atomIndex, -1, null);
+this.statusManager.modifySend (atomIndex, modelIndex, -3);
+}, "~N,JU.P3,~S");
+$_M(c$, "assignConnect", 
+function (index, index2) {
+this.clearModelDependentObjects ();
+var connections = JU.AU.newFloat2 (1);
+connections[0] = [index, index2];
+var modelIndex = this.modelSet.atoms[index].modelIndex;
+this.statusManager.modifySend (index, modelIndex, 2);
+this.modelSet.connect (connections);
+this.modelSet.assignAtom (index, ".", true);
+this.modelSet.assignAtom (index2, ".", true);
+this.statusManager.modifySend (index, modelIndex, -2);
+this.refresh (3, "assignConnect");
+}, "~N,~N");
 $_M(c$, "moveAtomWithHydrogens", 
 function (atomIndex, deltaX, deltaY, deltaZ, bsAtoms) {
 this.stopMinimization ();
@@ -6738,16 +6844,12 @@ $_M(c$, "getModelKitStateBitSet",
 function (bs, bsDeleted) {
 return this.modelSet.getModelKitStateBitset (bs, bsDeleted);
 }, "JU.BS,JU.BS");
-$_V(c$, "getSmiles", 
-function (bs) {
-return this.getSmilesOpt (bs, -1, -1, false, false, false, false, false);
-}, "JU.BS");
-$_M(c$, "getSmilesOpt", 
-function (bsSelected, index1, index2, explicitH, isBioSmiles, bioAllowUnmatchedRings, bioAddCrossLinks, bioAddComment) {
+$_M(c$, "getSmiles", 
+function (index1, index2, bsSelected, isBioSmiles, allowUnmatchedRings, addCrossLinks, addComment) {
 var atoms = this.modelSet.atoms;
 if (bsSelected == null) {
 if (index1 < 0 || index2 < 0) {
-bsSelected = this.getSelectedAtoms ();
+bsSelected = this.getSelectionSet (true);
 } else {
 if (isBioSmiles) {
 if (index1 > index2) {
@@ -6758,9 +6860,9 @@ index2 = i;
 index2 = atoms[index2].getGroup ().lastAtomIndex;
 }bsSelected =  new JU.BS ();
 bsSelected.setBits (index1, index2 + 1);
-}}var bioComment = (bioAddComment ? J.viewer.Viewer.getJmolVersion () + " " + this.getModelName (this.getCurrentModelIndex ()) : null);
-return this.getSmilesMatcher ().getSmiles (atoms, this.getAtomCount (), bsSelected, isBioSmiles, bioAllowUnmatchedRings, bioAddCrossLinks, bioComment, explicitH);
-}, "JU.BS,~N,~N,~B,~B,~B,~B,~B");
+}}var comment = (addComment ? J.viewer.Viewer.getJmolVersion () + " " + this.getModelName (this.getCurrentModelIndex ()) : null);
+return this.getSmilesMatcher ().getSmiles (atoms, this.getAtomCount (), bsSelected, isBioSmiles, allowUnmatchedRings, addCrossLinks, comment);
+}, "~N,~N,JU.BS,~B,~B,~B,~B");
 $_M(c$, "connect", 
 function (connections) {
 this.modelSet.connect (connections);
@@ -6781,21 +6883,56 @@ $_M(c$, "getModelAtomProperty",
 function (atom, text) {
 return this.modelSet.getModelAtomProperty (atom, text);
 }, "J.modelset.Atom,~S");
+$_M(c$, "setStateScriptVersion", 
+function (version) {
+if (version != null) {
+var tokens = JU.PT.getTokens (version.$replace ('.', ' ').$replace ('_', ' '));
+try {
+var main = JU.PT.parseInt (tokens[0]);
+var sub = JU.PT.parseInt (tokens[1]);
+var minor = JU.PT.parseInt (tokens[2]);
+if (minor == -2147483648) minor = 0;
+if (main != -2147483648 && sub != -2147483648) {
+this.stateScriptVersionInt = main * 10000 + sub * 100 + minor;
+this.global.legacyAutoBonding = (this.stateScriptVersionInt < 110924);
+this.global.legacyHAddition = (this.stateScriptVersionInt < 130117);
+return;
+}} catch (e) {
+if (Clazz.exceptionOf (e, Exception)) {
+} else {
+throw e;
+}
+}
+}this.setBooleanProperty ("legacyautobonding", false);
+this.stateScriptVersionInt = 2147483647;
+}, "~S");
 $_M(c$, "initializeExporter", 
 function (params) {
 var isJS = params.get ("type").equals ("JS");
+var cname;
 if (isJS) {
 if (this.jsExporter3D != null) {
 this.jsExporter3D.initializeOutput (this, this.privateKey, this.gdata, params);
 return this.jsExporter3D;
-}} else {
+}cname = "J.exportjs.Export3D";
+} else {
 var fileName = params.get ("fileName");
 var fullPath = params.get ("fullPath");
 var out = this.getOutputChannel (fileName, fullPath);
 if (out == null) return null;
 params.put ("outputChannel", out);
-}var export3D = J.api.Interface.getOptionInterface ("export.Export3D");
-if (export3D == null) return null;
+cname = "J.export.Export3D";
+}var export3D = null;
+try {
+var export3Dclass = Class.forName (cname);
+export3D = export3Dclass.newInstance ();
+} catch (e) {
+if (Clazz.exceptionOf (e, Exception)) {
+return null;
+} else {
+throw e;
+}
+}
 var exporter = export3D.initializeExporter (this, this.privateKey, this.gdata, params);
 if (isJS && exporter != null) this.jsExporter3D = export3D;
 return (exporter == null ? null : export3D);
@@ -6806,7 +6943,7 @@ return this.refreshing && !this.creatingImage;
 });
 $_M(c$, "setZslabPoint", 
 function (pt) {
-this.tm.setZslabPoint (pt);
+this.transformManager.setZslabPoint (pt);
 }, "JU.P3");
 $_V(c$, "calcAtomsMinMax", 
 function (bs, boxInfo) {
@@ -7048,10 +7185,10 @@ if (wasAppendNew) this.setAppendNew (true);
 return bsB;
 }, "JU.BS,~B,~B");
 $_M(c$, "addHydrogensInline", 
-function (bsAtoms, vConnections, pts) {
+($fz = function (bsAtoms, vConnections, pts) {
 if (this.getScriptManager () == null) return null;
 return this.eval.addHydrogensInline (bsAtoms, vConnections, pts);
-}, "JU.BS,JU.List,~A");
+}, $fz.isPrivate = true, $fz), "JU.BS,JU.List,~A");
 $_V(c$, "evalFunctionFloat", 
 function (func, params, values) {
 return (this.getScriptManager () == null ? 0 : this.eval.evalFunctionFloat (func, params, values));
@@ -7075,17 +7212,19 @@ return this.eval.evaluateExpression (stringOrTokens, true);
 }, "~O");
 $_M(c$, "getAtomBitSet", 
 function (atomExpression) {
-if (Clazz.instanceOf (atomExpression, JU.BS)) return this.excludeAtoms (atomExpression, false);
+if (Clazz.instanceOf (atomExpression, JU.BS)) return atomExpression;
 this.getScriptManager ();
 return this.getAtomBitSetEval (this.eval, atomExpression);
 }, "~O");
 $_M(c$, "getAtomBitSetVector", 
 function (atomExpression) {
-return (this.getScriptManager () == null ? null : this.eval.getAtomBitSetVector (this.getAtomCount (), atomExpression));
+if (this.getScriptManager () == null) return null;
+return this.eval.getAtomBitSetVector (this.getAtomCount (), atomExpression);
 }, "~O");
 $_M(c$, "getContextVariables", 
 function () {
-return (this.getScriptManager () == null ? null : this.eval.getContextVariables ());
+if (this.getScriptManager () == null) return null;
+return this.eval.getContextVariables ();
 });
 $_M(c$, "getScriptContext", 
 function (why) {
@@ -7110,12 +7249,12 @@ this.animationManager.setFrame (i - 1);
 }, "~N");
 $_M(c$, "movePyMOL", 
 function (eval, floatSecondsTotal, pymolView) {
-this.tm.moveToPyMOL (eval, floatSecondsTotal, pymolView);
+this.transformManager.moveToPyMOL (eval, floatSecondsTotal, pymolView);
 return true;
 }, "J.api.JmolScriptEvaluator,~N,~A");
 $_M(c$, "getCamera", 
 function () {
-return this.tm.camera;
+return this.transformManager.camera;
 });
 $_M(c$, "setModelSet", 
 function (modelSet) {
@@ -7139,6 +7278,10 @@ throw e;
 }
 }
 });
+$_M(c$, "setBondParameters", 
+function (modelIndex, i, bsBonds, rad, pymolValence, argb, trans) {
+this.modelSet.setBondParametersBS (modelIndex, i, bsBonds, rad, pymolValence, argb, trans);
+}, "~N,~N,JU.BS,~N,~N,~N,~N");
 $_M(c$, "getDihedralMap", 
 function (atoms) {
 return this.modelSet.getDihedralMap (atoms);
@@ -7185,7 +7328,7 @@ return (pt < 0 ? this.getMeasureDistanceUnits () : s.substring (pt + 2));
 }, "~S");
 $_M(c$, "calculateFormalCharges", 
 function (bs) {
-if (bs == null) bs = this.getSelectedAtoms ();
+if (bs == null) bs = this.getSelectionSet (false);
 return this.modelSet.fixFormalCharges (bs);
 }, "JU.BS");
 $_M(c$, "cachePngFiles", 
@@ -7215,7 +7358,7 @@ break;
 }, "~N");
 $_M(c$, "checkMotionRendering", 
 function (tok) {
-if (!this.getInMotion (true) && !this.tm.spinOn && !this.tm.vibrationOn && !this.animationManager.animationOn) return true;
+if (!this.getInMotion (true) && !this.transformManager.spinOn && !this.transformManager.vibrationOn && !this.animationManager.animationOn) return true;
 if (this.global.wireframeRotation) return false;
 var n = 0;
 switch (tok) {
@@ -7278,33 +7421,19 @@ return this.modelSet.getModulationList (bs, type, t456);
 }, "JU.BS,~S,JU.P3");
 $_M(c$, "getVibrationPoint", 
 function (vibration, pt) {
-return this.tm.getVibrationPoint (vibration, pt);
+return this.transformManager.getVibrationPoint (vibration, pt);
 }, "J.util.Vibration,J.util.Point3fi");
-$_M(c$, "setCurrentAtom", 
-function (iAtom) {
-this.animationManager.currentAtomIndex = iAtom;
-}, "~N");
-$_M(c$, "getCurrentAtom", 
-function () {
-return this.animationManager.currentAtomIndex;
-});
 Clazz.pu$h ();
 c$ = Clazz.declareType (J.viewer.Viewer, "ACCESS", Enum);
 Clazz.defineEnumConstant (c$, "NONE", 0, []);
 Clazz.defineEnumConstant (c$, "READSPT", 1, []);
 Clazz.defineEnumConstant (c$, "ALL", 2, []);
 c$ = Clazz.p0p ();
-{
-{
-self.Jmol && Jmol.extend && Jmol.extend("viewer", J.viewer.Viewer.prototype);
-}}Clazz.defineStatics (c$,
-"appletDocumentBase", "",
-"appletCodeBase", "",
-"appletIdiomaBase", null,
+Clazz.defineStatics (c$,
 "jsDocumentBase", "");
-c$.strJavaVendor = c$.prototype.strJavaVendor = "Java: " + System.getProperty ("java.vendor", "j2s");
-c$.strOSName = c$.prototype.strOSName = System.getProperty ("os.name", "");
-c$.strJavaVersion = c$.prototype.strJavaVersion = "Java " + System.getProperty ("java.version", "");
+c$.strJavaVendor = c$.prototype.strJavaVendor = System.getProperty ("java.vendor", "j2s");
+c$.strOSName = c$.prototype.strOSName = System.getProperty ("os.name", "j2s");
+c$.strJavaVersion = c$.prototype.strJavaVersion = System.getProperty ("java.version", "0.0");
 Clazz.defineStatics (c$,
 "version_date", null,
 "SYNC_GRAPHICS_MESSAGE", "GET_GRAPHICS",

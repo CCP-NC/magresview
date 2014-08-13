@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.adapter.readers.xml");
-Clazz.load (["J.adapter.smarter.AtomSetCollectionReader"], "J.adapter.readers.xml.XmlReader", ["java.io.BufferedInputStream", "java.util.Hashtable", "JU.Rdr", "J.adapter.smarter.AtomSetCollection", "$.Resolver", "J.api.Interface", "JU.Logger"], function () {
+Clazz.load (["J.adapter.smarter.AtomSetCollectionReader"], "J.adapter.readers.xml.XmlReader", ["java.util.Hashtable", "J.adapter.smarter.AtomSetCollection", "$.Resolver", "J.api.Interface", "J.util.Logger"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.atom = null;
 this.domAttributes = null;
@@ -17,52 +17,61 @@ Clazz.prepareFields (c$, function () {
 this.domObj =  new Array (1);
 this.nullObj =  new Array (0);
 });
-Clazz.overrideMethod (c$, "initializeReader", 
+$_V(c$, "initializeReader", 
 function () {
 this.atts =  new java.util.Hashtable ();
 this.setMyError (this.parseXML ());
 this.continuing = false;
 });
-Clazz.defineMethod (c$, "setMyError", 
- function (err) {
-if (err != null && (this.asc == null || this.asc.errorMessage == null)) {
-this.asc =  new J.adapter.smarter.AtomSetCollection ("xml", this, null, null);
-this.asc.errorMessage = err;
-}}, "~S");
-Clazz.defineMethod (c$, "parseXML", 
- function () {
+$_M(c$, "setMyError", 
+($fz = function (err) {
+if (err != null && (this.atomSetCollection == null || this.atomSetCollection.errorMessage == null)) {
+this.atomSetCollection =  new J.adapter.smarter.AtomSetCollection ("xml", this, null, null);
+this.atomSetCollection.errorMessage = err;
+}}, $fz.isPrivate = true, $fz), "~S");
+$_M(c$, "parseXML", 
+($fz = function () {
 var saxReader = null;
 {
 }return this.selectReaderAndGo (saxReader);
-});
-Clazz.defineMethod (c$, "selectReaderAndGo", 
- function (saxReader) {
-this.asc =  new J.adapter.smarter.AtomSetCollection (this.readerName, this, null, null);
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "selectReaderAndGo", 
+($fz = function (saxReader) {
+this.atomSetCollection =  new J.adapter.smarter.AtomSetCollection (this.readerName, this, null, null);
 var className = null;
 var thisReader = null;
+try {
 var pt = this.readerName.indexOf ("(");
 var name = (pt < 0 ? this.readerName : this.readerName.substring (0, pt));
 className = J.adapter.smarter.Resolver.getReaderClassBase (name);
-if ((thisReader = J.api.Interface.getInterface (className)) == null) return "File reader was not found: " + className;
+var atomSetCollectionReaderClass = Class.forName (className);
+thisReader = atomSetCollectionReaderClass.newInstance ();
+} catch (e) {
+if (Clazz.exceptionOf (e, Exception)) {
+return "File reader was not found: " + className;
+} else {
+throw e;
+}
+}
 try {
 thisReader.processXml (this, saxReader);
 } catch (e) {
 if (Clazz.exceptionOf (e, Exception)) {
-return "Error reading XML: " + (this.parent.vwr.isJS ? e : e.getMessage ());
+return "Error reading XML: " + (this.parent.viewer.isJS ? e : e.getMessage ());
 } else {
 throw e;
 }
 }
 return null;
-}, "~O");
-Clazz.defineMethod (c$, "processXml", 
+}, $fz.isPrivate = true, $fz), "~O");
+$_M(c$, "processXml", 
 function (parent, saxReader) {
 this.PX (parent, saxReader);
 }, "J.adapter.readers.xml.XmlReader,~O");
-Clazz.defineMethod (c$, "PX", 
+$_M(c$, "PX", 
 function (parent, saxReader) {
 this.parent = parent;
-this.asc = parent.asc;
+this.atomSetCollection = parent.atomSetCollection;
 this.reader = parent.reader;
 this.atts = parent.atts;
 if (saxReader == null) {
@@ -70,56 +79,55 @@ this.domAttributes = this.getDOMAttributes ();
 this.attribs =  new Array (1);
 this.attArgs =  new Array (1);
 this.domObj =  new Array (1);
-var o = "";
-var data = null;
 {
-o = this.reader.lock.lock; if (o.$in) data = o.$in.buf;
-}if (Clazz.instanceOf (o, java.io.BufferedInputStream)) o = JU.Rdr.StreamToUTF8String (JU.Rdr.getBIS (data));
-{
-this.domObj[0] =
-parent.vwr.html5Applet._createDomNode("xmlReader",o);
+var s = this.reader.lock.lock;
+if (Clazz.instanceOf (s, java.io.BufferedInputStream)) {
+s = new java.io.BufferedInputStream(new java.io.ByteArrayInputStream(s.$in.buf));
+s = J.io.JmolBinary.StreamToString (s);
+}
+this.domObj[0] = parent.viewer.applet._createDomNode("xmlReader",s);
 this.walkDOMTree();
-parent.vwr.html5Applet._createDomNode("xmlReader",null);
+parent.viewer.applet._createDomNode("xmlReader",null);
 }} else {
-var saxHandler = J.api.Interface.getOption ("adapter.readers.xml.XmlHandler");
+var saxHandler = J.api.Interface.getOptionInterface ("adapter.readers.xml.XmlHandler");
 saxHandler.parseXML (this, saxReader, this.reader);
 }}, "J.adapter.readers.xml.XmlReader,~O");
-Clazz.overrideMethod (c$, "applySymmetryAndSetTrajectory", 
+$_V(c$, "applySymmetryAndSetTrajectory", 
 function () {
 try {
 if (this.parent == null) this.applySymTrajASCR ();
  else this.parent.applySymmetryAndSetTrajectory ();
 } catch (e) {
 if (Clazz.exceptionOf (e, Exception)) {
-System.out.println ((this.parent == null ? this : this.parent).vwr.isJS ? e : e.getMessage ());
-JU.Logger.error ("applySymmetry failed: " + e);
+System.out.println ((this.parent == null ? this : this.parent).viewer.isJS ? e : e.getMessage ());
+J.util.Logger.error ("applySymmetry failed: " + e);
 } else {
 throw e;
 }
 }
 });
-Clazz.overrideMethod (c$, "processDOM", 
+$_V(c$, "processDOM", 
 function (DOMNode) {
 this.domObj = [DOMNode];
 this.setMyError (this.selectReaderAndGo (null));
 }, "~O");
-Clazz.defineMethod (c$, "getDOMAttributes", 
+$_M(c$, "getDOMAttributes", 
 function () {
 return ["id"];
 });
-Clazz.defineMethod (c$, "processStartElement", 
+$_M(c$, "processStartElement", 
 function (localName) {
 }, "~S");
-Clazz.defineMethod (c$, "setKeepChars", 
+$_M(c$, "setKeepChars", 
 function (TF) {
 this.keepChars = TF;
 this.chars = null;
 }, "~B");
-Clazz.defineMethod (c$, "processEndElement", 
+$_M(c$, "processEndElement", 
 function (localName) {
 }, "~S");
-Clazz.defineMethod (c$, "walkDOMTree", 
- function () {
+$_M(c$, "walkDOMTree", 
+($fz = function () {
 var localName;
 {
 localName = this.jsObjectGetMember(this.domObj,
@@ -143,9 +151,9 @@ this.domObj[0] = nextNode;
 nextNode = this.jsObjectGetMember (this.domObj, "nextSibling");
 }
 }this.processEndElement (localName);
-});
-Clazz.defineMethod (c$, "getDOMAttributesA", 
- function (attributes) {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "getDOMAttributesA", 
+($fz = function (attributes) {
 this.atts.clear ();
 if (attributes == null) {
 return;
@@ -160,13 +168,13 @@ this.attArgs[0] = att;
 var attValue = this.jsObjectGetMember (this.attArgs, "value");
 if (attValue != null) this.atts.put (name, attValue);
 }}
-}, "~A");
-Clazz.defineMethod (c$, "jsObjectCall", 
- function (jsObject, method, args) {
-return this.parent.vwr.getJsObjectInfo (jsObject, method, args == null ? this.nullObj : args);
-}, "~A,~S,~A");
-Clazz.defineMethod (c$, "jsObjectGetMember", 
- function (jsObject, name) {
-return this.parent.vwr.getJsObjectInfo (jsObject, name, null);
-}, "~A,~S");
+}, $fz.isPrivate = true, $fz), "~A");
+$_M(c$, "jsObjectCall", 
+($fz = function (jsObject, method, args) {
+return this.parent.viewer.getJsObjectInfo (jsObject, method, args == null ? this.nullObj : args);
+}, $fz.isPrivate = true, $fz), "~A,~S,~A");
+$_M(c$, "jsObjectGetMember", 
+($fz = function (jsObject, name) {
+return this.parent.viewer.getJsObjectInfo (jsObject, name, null);
+}, $fz.isPrivate = true, $fz), "~A,~S");
 });

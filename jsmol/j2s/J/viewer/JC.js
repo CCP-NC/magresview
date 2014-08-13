@@ -175,10 +175,6 @@ c$.isShapeSecondary = $_M(c$, "isShapeSecondary",
 function (i) {
 return i >= 9 && i < 16;
 }, "~N");
-c$.getShapeVisibilityFlag = $_M(c$, "getShapeVisibilityFlag", 
-function (shapeID) {
-return 16 << Math.min (shapeID, 27);
-}, "~N");
 c$.shapeTokenIndex = $_M(c$, "shapeTokenIndex", 
 function (tok) {
 switch (tok) {
@@ -194,7 +190,7 @@ case 1611141176:
 return 3;
 case 1708058:
 return 4;
-case 1826248716:
+case 1826248715:
 return 5;
 case 1746538509:
 case 537006096:
@@ -265,6 +261,10 @@ function (shapeID, isRenderer) {
 if (shapeID < 0) return J.viewer.JC.shapeClassBases[~shapeID];
 return "J." + (isRenderer ? "render" : "shape") + (shapeID >= 9 && shapeID < 16 ? "bio." : shapeID >= 16 && shapeID < 23 ? "special." : shapeID >= 24 && shapeID < 29 ? "surface." : shapeID == 23 ? "cgo." : ".") + J.viewer.JC.shapeClassBases[shapeID];
 }, "~N,~B");
+c$.getShapeVisibilityFlag = $_M(c$, "getShapeVisibilityFlag", 
+function (shapeID) {
+return (4 << shapeID);
+}, "~N");
 c$.getOffset = $_M(c$, "getOffset", 
 function (xOffset, yOffset) {
 xOffset = Math.min (Math.max (xOffset, -127), 127);
@@ -374,8 +374,8 @@ Clazz.defineStatics (c$,
 "argbsChainHetero", [0xFFffffff, -7298865, -8335464, -3174224, -3158160, -3174193, -8339264, -3170208, -4173712, -3821949, -16734257, -4895668, -11094638, -7686870, -4296002, -16730463, -16724113, -13329567, -16777029, -5922981, -16739328, -5242880, -5197824, -5242704, -16731984, -1526253, -4050382],
 "argbsFormalCharge", [0xFFFF0000, 0xFFFF4040, 0xFFFF8080, 0xFFFFC0C0, 0xFFFFFFFF, 0xFFD8D8FF, 0xFFB4B4FF, 0xFF9090FF, 0xFF6C6CFF, 0xFF4848FF, 0xFF2424FF, 0xFF0000FF],
 "argbsRwbScale", [0xFFFF0000, 0xFFFF1010, 0xFFFF2020, 0xFFFF3030, 0xFFFF4040, 0xFFFF5050, 0xFFFF6060, 0xFFFF7070, 0xFFFF8080, 0xFFFF9090, 0xFFFFA0A0, 0xFFFFB0B0, 0xFFFFC0C0, 0xFFFFD0D0, 0xFFFFE0E0, 0xFFFFFFFF, 0xFFE0E0FF, 0xFFD0D0FF, 0xFFC0C0FF, 0xFFB0B0FF, 0xFFA0A0FF, 0xFF9090FF, 0xFF8080FF, 0xFF7070FF, 0xFF6060FF, 0xFF5050FF, 0xFF4040FF, 0xFF3030FF, 0xFF2020FF, 0xFF1010FF, 0xFF0000FF]);
-c$.FORMAL_CHARGE_COLIX_RED = c$.prototype.FORMAL_CHARGE_COLIX_RED = J.util.Elements.elementSymbols.length + J.viewer.JC.altArgbsCpk.length;
-c$.PARTIAL_CHARGE_COLIX_RED = c$.prototype.PARTIAL_CHARGE_COLIX_RED = J.viewer.JC.FORMAL_CHARGE_COLIX_RED + J.viewer.JC.argbsFormalCharge.length;
+c$.FORMAL_CHARGE_COLIX_RED = c$.prototype.FORMAL_CHARGE_COLIX_RED = J.util.Elements.elementSymbols.length;
+c$.PARTIAL_CHARGE_COLIX_RED = c$.prototype.PARTIAL_CHARGE_COLIX_RED = J.util.Elements.elementSymbols.length + J.viewer.JC.argbsFormalCharge.length;
 c$.PARTIAL_CHARGE_RANGE_SIZE = c$.prototype.PARTIAL_CHARGE_RANGE_SIZE = J.viewer.JC.argbsRwbScale.length;
 Clazz.defineStatics (c$,
 "argbsRoygbScale", [0xFFFF0000, 0xFFFF2000, 0xFFFF4000, 0xFFFF6000, 0xFFFF8000, 0xFFFFA000, 0xFFFFC000, 0xFFFFE000, 0xFFFFF000, 0xFFFFFF00, 0xFFF0F000, 0xFFE0FF00, 0xFFC0FF00, 0xFFA0FF00, 0xFF80FF00, 0xFF60FF00, 0xFF40FF00, 0xFF20FF00, 0xFF00FF00, 0xFF00FF20, 0xFF00FF40, 0xFF00FF60, 0xFF00FF80, 0xFF00FFA0, 0xFF00FFC0, 0xFF00FFE0, 0xFF00FFFF, 0xFF00E0FF, 0xFF00C0FF, 0xFF00A0FF, 0xFF0080FF, 0xFF0060FF, 0xFF0040FF, 0xFF0020FF, 0xFF0000FF],
@@ -392,13 +392,10 @@ Clazz.defineStatics (c$,
 "ATOMID_ALPHA_ONLY_MASK", 4,
 "ATOMID_PROTEIN_MASK", 14,
 "ATOMID_O5_PRIME", 6,
-"ATOMID_C5_PRIME", 7,
 "ATOMID_C4_PRIME", 8,
 "ATOMID_C3_PRIME", 9,
 "ATOMID_O3_PRIME", 10,
-"ATOMID_C2_PRIME", 11,
 "ATOMID_C1_PRIME", 12,
-"ATOMID_O4_PRIME", 78,
 "ATOMID_NUCLEIC_MASK", 8128,
 "ATOMID_NUCLEIC_PHOSPHORUS", 13,
 "ATOMID_PHOSPHORUS_ONLY_MASK", 8192,
@@ -516,7 +513,6 @@ Clazz.defineStatics (c$,
 "SHAPE_CONTACT", 25,
 "SHAPE_LCAOCARTOON", 26,
 "SHAPE_MO", 27,
-"SHAPE_LAST_ATOM_VIS_FLAG", 27,
 "SHAPE_PMESH", 28,
 "SHAPE_PLOT3D", 29,
 "SHAPE_MAX_SURFACE", 29,
@@ -529,18 +525,9 @@ Clazz.defineStatics (c$,
 "SHAPE_HOVER", 34,
 "SHAPE_FRANK", 35,
 "SHAPE_MAX", 36,
-"ATOM_INFRAME", 1,
-"ATOM_VISSET", 2,
-"ATOM_VISIBLE", 4,
-"ATOM_NOTHIDDEN", 8,
-"ATOM_NOFLAGS", -16,
-"ATOM_INFRAME_NOTHIDDEN", 9,
-"ATOM_SHAPE_VIS_MASK", -10,
-"VIS_BOND_FLAG", 32,
-"VIS_BALLS_FLAG", 16,
-"VIS_LABEL_FLAG", 512,
-"VIS_BACKBONE_FLAG", 8192,
 "shapeClassBases", ["Balls", "Sticks", "Hsticks", "Sssticks", "Struts", "Labels", "Measures", "Stars", "Halos", "Backbone", "Trace", "Cartoon", "Strands", "MeshRibbon", "Ribbons", "Rockets", "Dots", "Dipoles", "Vectors", "GeoSurface", "Ellipsoids", "Polyhedra", "Draw", "CGO", "Isosurface", "Contact", "LcaoCartoon", "MolecularOrbital", "Pmesh", "Plot3D", "Echo", "Axes", "Bbcage", "Uccage", "Hover", "Frank"],
+"ATOM_IN_FRAME", 1,
+"ATOM_SLABBED", 2,
 "binaryExtensions", ";pse=PyMOL;",
 "SCRIPT_COMPLETED", "Script completed",
 "JPEG_EXTENSIONS", ";jpg;jpeg;jpg64;jpeg64;");

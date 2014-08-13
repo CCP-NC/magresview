@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.quantum");
-Clazz.load (["J.api.MOCalculationInterface", "J.quantum.QuantumCalculation"], "J.quantum.MOCalculation", ["J.c.QS", "JU.Logger"], function () {
+Clazz.load (["J.api.MOCalculationInterface", "J.quantum.QuantumCalculation"], "J.quantum.MOCalculation", ["J.constant.EnumQuantumShell", "J.util.Logger"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.CX = null;
 this.CY = null;
@@ -44,7 +44,7 @@ Clazz.makeConstructor (c$,
 function () {
 Clazz.superConstructor (this, J.quantum.MOCalculation, []);
 });
-Clazz.overrideMethod (c$, "setupCalculation", 
+$_V(c$, "setupCalculation", 
 function (volumeData, bsSelected, bsExclude, bsMolecules, calculationType, atomCoordAngstroms, firstAtomOffset, shells, gaussians, dfCoefMaps, slaters, moCoefficients, linearCombination, isSquaredLinear, coefs, partialCharges, doNormalize, points, parameters, testFlags) {
 this.havePoints = (points != null);
 this.calculationType = calculationType;
@@ -58,16 +58,16 @@ this.linearCombination = linearCombination;
 this.isSquaredLinear = isSquaredLinear;
 this.coefs = coefs;
 this.doNormalize = doNormalize;
-JU.Logger.info ("Normalizing AOs: " + doNormalize + " slaters:" + (slaters != null));
+J.util.Logger.info ("Normalizing AOs: " + doNormalize + " slaters:" + (slaters != null));
 this.countsXYZ = volumeData.getVoxelCounts ();
 this.initialize (this.countsXYZ[0], this.countsXYZ[1], this.countsXYZ[2], points);
 this.voxelData = volumeData.getVoxelData ();
 this.voxelDataTemp = (isSquaredLinear ?  Clazz.newFloatArray (this.nX, this.nY, this.nZ, 0) : this.voxelData);
 this.setupCoordinates (volumeData.getOriginFloat (), volumeData.getVolumetricVectorLengths (), bsSelected, atomCoordAngstroms, points, false);
-this.doDebug = (JU.Logger.debugging);
+this.doDebug = (J.util.Logger.debugging);
 return (slaters != null || this.checkCalculationType ());
-}, "J.api.VolumeDataInterface,JU.BS,JU.BS,~A,~S,~A,~N,JU.Lst,~A,~A,~O,~A,~A,~B,~A,~A,~B,~A,~A,~N");
-Clazz.overrideMethod (c$, "initialize", 
+}, "J.api.VolumeDataInterface,JU.BS,JU.BS,~A,~S,~A,~N,JU.List,~A,~A,~O,~A,~A,~B,~A,~A,~B,~A,~A,~N");
+$_V(c$, "initialize", 
 function (nX, nY, nZ, points) {
 this.initialize0 (nX, nY, nZ, points);
 this.CX =  Clazz.newDoubleArray (this.nX, 0);
@@ -80,13 +80,13 @@ this.EX =  Clazz.newDoubleArray (this.nX, 0);
 this.EY =  Clazz.newDoubleArray (this.nY, 0);
 this.EZ =  Clazz.newDoubleArray (this.nZ, 0);
 }, "~N,~N,~N,~A");
-Clazz.overrideMethod (c$, "createCube", 
+$_V(c$, "createCube", 
 function () {
 this.setXYZBohr (this.points);
 this.processPoints ();
 if (!this.isSquaredLinear && (this.doDebug || this.testing)) this.calculateElectronDensity ();
 });
-Clazz.overrideMethod (c$, "processPoints", 
+$_V(c$, "processPoints", 
 function () {
 if (this.linearCombination == null) {
 this.process ();
@@ -105,7 +105,7 @@ this.process ();
 if (this.isSquaredLinear) this.addValuesSquared (1);
 }
 }});
-Clazz.overrideMethod (c$, "process", 
+$_V(c$, "process", 
 function () {
 this.atomIndex = this.firstAtomOffset - 1;
 this.moCoeff = 0;
@@ -125,26 +125,26 @@ return;
 if (!this.processSlater (i)) break;
 }
 });
-Clazz.defineMethod (c$, "checkCalculationType", 
- function () {
+$_M(c$, "checkCalculationType", 
+($fz = function () {
 if (this.calculationType == null) {
-JU.Logger.warn ("calculation type not identified -- continuing");
+J.util.Logger.warn ("calculation type not identified -- continuing");
 return true;
 }this.nwChemMode = (this.calculationType.indexOf ("NWCHEM") >= 0);
-if (this.nwChemMode) JU.Logger.info ("Normalization of contractions (NWCHEM)");
+if (this.nwChemMode) J.util.Logger.info ("Normalization of contractions (NWCHEM)");
 if (this.calculationType.indexOf ("+") >= 0 || this.calculationType.indexOf ("*") >= 0) {
-JU.Logger.warn ("polarization/diffuse wavefunctions have not been tested fully: " + this.calculationType + " -- continuing");
+J.util.Logger.warn ("polarization/diffuse wavefunctions have not been tested fully: " + this.calculationType + " -- continuing");
 }if (this.calculationType.indexOf ("?") >= 0) {
-JU.Logger.warn ("unknown calculation type may not render correctly -- continuing");
+J.util.Logger.warn ("unknown calculation type may not render correctly -- continuing");
 } else if (this.points == null) {
-JU.Logger.info ("calculation type: " + this.calculationType + " OK.");
+J.util.Logger.info ("calculation type: " + this.calculationType + " OK.");
 }return true;
-});
-Clazz.defineMethod (c$, "normalizeShell", 
- function (iShell) {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "normalizeShell", 
+($fz = function (iShell) {
 var c = 0;
 var shell = this.shells.get (iShell);
-this.basisType = J.c.QS.getItem (shell[1]);
+this.basisType = J.constant.EnumQuantumShell.getItem (shell[1]);
 this.gaussianPtr = shell[2];
 this.nGaussians = shell[3];
 this.doShowShellType = this.doDebug;
@@ -152,13 +152,13 @@ if (!this.setCoeffs (false)) return 0;
 for (var i = this.map.length; --i >= 0; ) c += this.coeffs[i] * this.coeffs[i];
 
 return c;
-}, "~N");
-Clazz.defineMethod (c$, "processShell", 
- function (iShell) {
+}, $fz.isPrivate = true, $fz), "~N");
+$_M(c$, "processShell", 
+($fz = function (iShell) {
 var lastAtom = this.atomIndex;
 var shell = this.shells.get (iShell);
 this.atomIndex = shell[0] + this.firstAtomOffset;
-this.basisType = J.c.QS.getItem (shell[1]);
+this.basisType = J.constant.EnumQuantumShell.getItem (shell[1]);
 this.gaussianPtr = shell[2];
 this.nGaussians = shell[3];
 this.doShowShellType = this.doDebug;
@@ -166,34 +166,34 @@ if (this.atomIndex != lastAtom && (this.thisAtom = this.qmAtoms[this.atomIndex])
 if (!this.setCoeffs (true)) return;
 if (this.havePoints) this.setMinMax (-1);
 switch (this.basisType) {
-case J.c.QS.S:
+case J.constant.EnumQuantumShell.S:
 this.addDataS ();
 break;
-case J.c.QS.P:
+case J.constant.EnumQuantumShell.P:
 this.addDataP ();
 break;
-case J.c.QS.SP:
+case J.constant.EnumQuantumShell.SP:
 this.addDataSP ();
 break;
-case J.c.QS.D_SPHERICAL:
+case J.constant.EnumQuantumShell.D_SPHERICAL:
 this.addData5D ();
 break;
-case J.c.QS.D_CARTESIAN:
+case J.constant.EnumQuantumShell.D_CARTESIAN:
 this.addData6D ();
 break;
-case J.c.QS.F_SPHERICAL:
+case J.constant.EnumQuantumShell.F_SPHERICAL:
 this.addData7F ();
 break;
-case J.c.QS.F_CARTESIAN:
+case J.constant.EnumQuantumShell.F_CARTESIAN:
 this.addData10F ();
 break;
 default:
-JU.Logger.warn (" Unsupported basis type for atomno=" + (this.atomIndex + 1) + ": " + this.basisType.tag);
+J.util.Logger.warn (" Unsupported basis type for atomno=" + (this.atomIndex + 1) + ": " + this.basisType.tag);
 break;
 }
-}, "~N");
-Clazz.defineMethod (c$, "addValuesSquared", 
- function (occupancy) {
+}, $fz.isPrivate = true, $fz), "~N");
+$_M(c$, "addValuesSquared", 
+($fz = function (occupancy) {
 for (var ix = this.nX; --ix >= 0; ) {
 for (var iy = this.nY; --iy >= 0; ) {
 for (var iz = this.nZ; --iz >= 0; ) {
@@ -204,9 +204,9 @@ this.voxelDataTemp[ix][iy][iz] = 0;
 }
 }
 }
-}, "~N");
-Clazz.defineMethod (c$, "getContractionNormalization", 
- function (el, cpt) {
+}, $fz.isPrivate = true, $fz), "~N");
+$_M(c$, "getContractionNormalization", 
+($fz = function (el, cpt) {
 var sum;
 var df = (el == 3 ? 15 : el == 2 ? 3 : 1);
 var f = df * Math.pow (3.141592653589793, 1.5) / Math.pow (2, el);
@@ -227,11 +227,11 @@ sum += c1 * f1 * c2 * f2 / Math.pow (alpha1 + alpha2, 2 * p);
 }
 }
 }sum = 1 / Math.sqrt (f * sum);
-if (JU.Logger.debugging) JU.Logger.debug ("\t\t\tnormalization for l=" + el + " nGaussians=" + this.nGaussians + " is " + sum);
+if (J.util.Logger.debugging) J.util.Logger.debug ("\t\t\tnormalization for l=" + el + " nGaussians=" + this.nGaussians + " is " + sum);
 return sum;
-}, "~N,~N");
-Clazz.defineMethod (c$, "setCoeffs", 
- function (isProcess) {
+}, $fz.isPrivate = true, $fz), "~N,~N");
+$_M(c$, "setCoeffs", 
+($fz = function (isProcess) {
 var isOK = false;
 var mapType = this.basisType.id;
 this.map = this.dfCoefMaps[mapType];
@@ -243,9 +243,9 @@ return false;
 isOK = new Boolean (isOK & (this.coeffs[0] != -2147483648)).valueOf ();
 if (isOK && this.doDebug && isProcess) this.dumpInfo (mapType);
 return isOK;
-}, "~B");
-Clazz.defineMethod (c$, "addDataS", 
- function () {
+}, $fz.isPrivate = true, $fz), "~B");
+$_M(c$, "addDataS", 
+($fz = function () {
 var norm;
 var c1;
 if (this.doNormalize) {
@@ -281,9 +281,9 @@ for (var iz = this.zMax; --iz >= this.zMin; ) this.vd[(this.havePoints ? 0 : iz)
 }
 }
 }
-});
-Clazz.defineMethod (c$, "addDataP", 
- function () {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "addDataP", 
+($fz = function () {
 var mx = this.coeffs[0];
 var my = this.coeffs[1];
 var mz = this.coeffs[2];
@@ -302,9 +302,9 @@ var a = c1;
 if (this.doNormalize) a *= Math.pow (alpha, 1.25) * norm;
 this.calcSP (alpha, 0, a * mx, a * my, a * mz);
 }
-});
-Clazz.defineMethod (c$, "addDataSP", 
- function () {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "addDataSP", 
+($fz = function () {
 var isP = (this.map.length == 3);
 var pPt = (isP ? 0 : 1);
 var ms = (isP ? 0 : this.coeffs[0]);
@@ -338,9 +338,9 @@ a1 *= Math.pow (alpha, 0.75) * norm1;
 a2 *= Math.pow (alpha, 1.25) * norm2;
 }this.calcSP (alpha, a1 * ms, a2 * mx, a2 * my, a2 * mz);
 }
-});
-Clazz.defineMethod (c$, "setCE", 
- function (alpha, as, ax, ay, az) {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "setCE", 
+($fz = function (alpha, as, ax, ay, az) {
 for (var i = this.xMax; --i >= this.xMin; ) {
 this.CX[i] = as + ax * this.X[i];
 this.EX[i] = Math.exp (-this.X2[i] * alpha) * this.moFactor;
@@ -353,18 +353,18 @@ for (var i = this.zMax; --i >= this.zMin; ) {
 this.CZ[i] = az * this.Z[i];
 this.EZ[i] = Math.exp (-this.Z2[i] * alpha);
 }
-}, "~N,~N,~N,~N,~N");
-Clazz.defineMethod (c$, "setE", 
- function (EX, alpha) {
+}, $fz.isPrivate = true, $fz), "~N,~N,~N,~N,~N");
+$_M(c$, "setE", 
+($fz = function (EX, alpha) {
 for (var i = this.xMax; --i >= this.xMin; ) EX[i] = Math.exp (-this.X2[i] * alpha) * this.moFactor;
 
 for (var i = this.yMax; --i >= this.yMin; ) this.EY[i] = Math.exp (-this.Y2[i] * alpha);
 
 for (var i = this.zMax; --i >= this.zMin; ) this.EZ[i] = Math.exp (-this.Z2[i] * alpha);
 
-}, "~A,~N");
-Clazz.defineMethod (c$, "calcSP", 
- function (alpha, as, ax, ay, az) {
+}, $fz.isPrivate = true, $fz), "~A,~N");
+$_M(c$, "calcSP", 
+($fz = function (alpha, as, ax, ay, az) {
 this.setCE (alpha, as, ax, ay, az);
 for (var ix = this.xMax; --ix >= this.xMin; ) {
 var eX = this.EX[ix];
@@ -379,9 +379,9 @@ this.vd[(this.havePoints ? 0 : iz)] += (cXY + this.CZ[iz]) * eXY * this.EZ[iz];
 }
 }
 }
-}, "~N,~N,~N,~N,~N");
-Clazz.defineMethod (c$, "addData6D", 
- function () {
+}, $fz.isPrivate = true, $fz), "~N,~N,~N,~N,~N");
+$_M(c$, "addData6D", 
+($fz = function () {
 var mxx = this.coeffs[0];
 var myy = this.coeffs[1];
 var mzz = this.coeffs[2];
@@ -436,9 +436,9 @@ this.vd[(this.havePoints ? 0 : iz)] += (axx_x2__ayy_y2__axy_xy + (this.CZ[iz] + 
 }
 }
 }
-});
-Clazz.defineMethod (c$, "addData5D", 
- function () {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "addData5D", 
+($fz = function () {
 var alpha;
 var c1;
 var a;
@@ -509,9 +509,9 @@ this.vd[(this.havePoints ? 0 : iz)] += (ad0 * (czz - 0.5 * (cxx + cyy)) + ad1p *
 }
 }
 }
-});
-Clazz.defineMethod (c$, "addData10F", 
- function () {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "addData10F", 
+($fz = function () {
 var alpha;
 var c1;
 var a;
@@ -609,9 +609,9 @@ this.vd[(this.havePoints ? 0 : iz)] += (cxxx + cyyy + czzz + cxyy + cxxy + cxxz 
 }
 }
 }
-});
-Clazz.defineMethod (c$, "addData7F", 
- function () {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "addData7F", 
+($fz = function () {
 var alpha;
 var c1;
 var a;
@@ -729,9 +729,9 @@ this.vd[(this.havePoints ? 0 : iz)] += (f0 + f1p + f1n + f2p + f2n + f3p + f3n) 
 }
 }
 }
-});
-Clazz.defineMethod (c$, "processSlater", 
- function (slaterIndex) {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "processSlater", 
+($fz = function (slaterIndex) {
 var lastAtom = this.atomIndex;
 var slater = this.slaters[slaterIndex];
 this.atomIndex = slater.iAtom;
@@ -871,28 +871,28 @@ this.vd[(this.havePoints ? 0 : iz)] += value;
 }
 }
 return true;
-}, "~N");
-Clazz.defineMethod (c$, "dumpInfo", 
- function (shell) {
+}, $fz.isPrivate = true, $fz), "~N");
+$_M(c$, "dumpInfo", 
+($fz = function (shell) {
 if (this.doShowShellType) {
-JU.Logger.debug ("\n\t\t\tprocessShell: " + shell + " type=" + J.c.QS.getQuantumShellTag (shell) + " nGaussians=" + this.nGaussians + " atom=" + this.atomIndex);
+J.util.Logger.debug ("\n\t\t\tprocessShell: " + shell + " type=" + J.constant.EnumQuantumShell.getQuantumShellTag (shell) + " nGaussians=" + this.nGaussians + " atom=" + this.atomIndex);
 this.doShowShellType = false;
-}if (JU.Logger.isActiveLevel (6)) for (var ig = 0; ig < this.nGaussians; ig++) {
+}if (J.util.Logger.isActiveLevel (6)) for (var ig = 0; ig < this.nGaussians; ig++) {
 var alpha = this.gaussians[this.gaussianPtr + ig][0];
 var c1 = this.gaussians[this.gaussianPtr + ig][1];
-JU.Logger.debug ("\t\t\tGaussian " + (ig + 1) + " alpha=" + alpha + " c=" + c1);
+J.util.Logger.debug ("\t\t\tGaussian " + (ig + 1) + " alpha=" + alpha + " c=" + c1);
 }
 var so = J.quantum.MOCalculation.getShellOrder (shell);
 for (var i = 0; i < this.map.length; i++) {
 var c = this.coeffs[i];
-JU.Logger.debug ("MO coeff " + (so == null ? "?" : so[i]) + " " + (this.map[i] + this.moCoeff - this.map.length + i + 1) + "\t" + c + "\t" + this.thisAtom.atom);
+J.util.Logger.debug ("MO coeff " + (so == null ? "?" : so[i]) + " " + (this.map[i] + this.moCoeff - this.map.length + i + 1) + "\t" + c + "\t" + this.thisAtom.atom);
 }
-}, "~N");
-c$.getShellOrder = Clazz.defineMethod (c$, "getShellOrder", 
- function (i) {
+}, $fz.isPrivate = true, $fz), "~N");
+c$.getShellOrder = $_M(c$, "getShellOrder", 
+($fz = function (i) {
 return (i < 0 || i >= J.quantum.MOCalculation.shellOrder.length ? null : J.quantum.MOCalculation.shellOrder[i]);
-}, "~N");
-Clazz.defineMethod (c$, "calculateElectronDensity", 
+}, $fz.isPrivate = true, $fz), "~N");
+$_M(c$, "calculateElectronDensity", 
 function () {
 if (this.points != null) return;
 for (var ix = this.nX; --ix >= 0; ) for (var iy = this.nY; --iy >= 0; ) for (var iz = this.nZ; --iz >= 0; ) {
@@ -903,7 +903,7 @@ this.integration += x * x;
 
 var volume = this.stepBohr[0] * this.stepBohr[1] * this.stepBohr[2];
 this.integration *= volume;
-JU.Logger.info ("Integrated density = " + this.integration);
+J.util.Logger.info ("Integrated density = " + this.integration);
 });
 Clazz.defineStatics (c$,
 "CUT", -50,

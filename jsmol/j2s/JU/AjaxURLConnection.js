@@ -5,23 +5,23 @@ this.bytesOut = null;
 this.postOut = "";
 Clazz.instantialize (this, arguments);
 }, JU, "AjaxURLConnection", java.net.URLConnection);
-Clazz.defineMethod (c$, "doAjax", 
- function () {
+$_M(c$, "doAjax", 
+($fz = function () {
 {
 return Jmol._doAjax(this.url, this.postOut, this.bytesOut);
-}});
-Clazz.overrideMethod (c$, "connect", 
+}}, $fz.isPrivate = true, $fz));
+$_V(c$, "connect", 
 function () {
 });
-Clazz.defineMethod (c$, "outputBytes", 
+$_M(c$, "outputBytes", 
 function (bytes) {
 this.bytesOut = bytes;
 }, "~A");
-Clazz.defineMethod (c$, "outputString", 
+$_M(c$, "outputString", 
 function (post) {
 this.postOut = post;
 }, "~S");
-Clazz.defineMethod (c$, "getContents", 
+$_M(c$, "getSB", 
 function () {
 return this.doAjax ();
 });

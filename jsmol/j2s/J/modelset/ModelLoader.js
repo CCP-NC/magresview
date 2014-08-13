@@ -11,7 +11,6 @@ this.group3Lists = null;
 this.group3Counts = null;
 this.specialAtomIndexes = null;
 this.someModelsHaveUnitcells = false;
-this.someModelsAreModulated = false;
 this.is2D = false;
 this.isPDB = false;
 this.isTrajectory = false;
@@ -45,7 +44,6 @@ this.baseTrajectoryCount = 0;
 this.adapterModelCount = 0;
 this.adapterTrajectoryCount = 0;
 this.noAutoBond = false;
-this.modulationOn = false;
 this.$mergeGroups = null;
 this.iChain = 0;
 this.vStereo = null;
@@ -90,8 +88,17 @@ this.modelSet.modelSetAuxiliaryInfo = info;
 this.modelSet.modelSetProperties = this.modelSet.getModelSetAuxiliaryInfoValue ("properties");
 this.isPDB = this.modelSet.isPDB = this.modelSet.getModelSetAuxiliaryInfoBoolean ("isPDB");
 if (this.isPDB) {
-this.jbr = J.api.Interface.getOptionInterface ("modelsetbio.Resolver");
+try {
+var shapeClass = Class.forName ("J.modelsetbio.Resolver");
+this.jbr = shapeClass.newInstance ();
 this.jbr.initialize (this);
+} catch (e) {
+if (Clazz.exceptionOf (e, Exception)) {
+J.util.Logger.error ("developer error: J.modelsetbio.Resolver could not be found");
+} else {
+throw e;
+}
+}
 }this.jmolData = this.modelSet.getModelSetAuxiliaryInfoValue ("jmolData");
 this.fileHeader = this.modelSet.getModelSetAuxiliaryInfoValue ("fileHeader");
 this.modelSet.trajectorySteps = this.modelSet.getModelSetAuxiliaryInfoValue ("trajectorySteps");
@@ -103,14 +110,12 @@ info.remove ("pdbNoHydrogens");
 info.remove ("pdbAddHydrogens");
 info.remove ("trajectorySteps");
 if (this.isTrajectory) this.modelSet.vibrationSteps = info.remove ("vibrationSteps");
-}this.modulationOn = this.modelSet.getModelSetAuxiliaryInfoBoolean ("modulationOn");
-this.noAutoBond = this.modelSet.getModelSetAuxiliaryInfoBoolean ("noAutoBond");
+}this.noAutoBond = this.modelSet.getModelSetAuxiliaryInfoBoolean ("noAutoBond");
 this.is2D = this.modelSet.getModelSetAuxiliaryInfoBoolean ("is2D");
 this.doMinimize = this.is2D && this.modelSet.getModelSetAuxiliaryInfoBoolean ("doMinimize");
 this.adapterTrajectoryCount = (this.modelSet.trajectorySteps == null ? 0 : this.modelSet.trajectorySteps.size ());
 this.modelSet.someModelsHaveSymmetry = this.modelSet.getModelSetAuxiliaryInfoBoolean ("someModelsHaveSymmetry");
 this.someModelsHaveUnitcells = this.modelSet.getModelSetAuxiliaryInfoBoolean ("someModelsHaveUnitcells");
-this.someModelsAreModulated = this.modelSet.getModelSetAuxiliaryInfoBoolean ("someModelsAreModulated");
 this.modelSet.someModelsHaveFractionalCoordinates = this.modelSet.getModelSetAuxiliaryInfoBoolean ("someModelsHaveFractionalCoordinates");
 if (this.merging) {
 this.modelSet.isPDB = new Boolean (this.modelSet.isPDB | this.mergeModelSet.isPDB).valueOf ();
@@ -544,7 +549,7 @@ var radius = iterBond.getRadius ();
 if (radius > 0) b.setMad (Clazz.floatToShort (radius * 2000));
 var colix = iterBond.getColix ();
 if (colix >= 0) b.setColix (colix);
-b.order |= (iOrder & 98304);
+b.order |= (iOrder & 65536);
 }}
 if (haveMultipleBonds && this.modelSet.someModelsHaveSymmetry && !this.viewer.getBoolean (603979794)) J.util.Logger.info ("ModelSet: use \"set appletSymmetryToBonds TRUE \" to apply the file-based multiple bonds to symmetry-generated atoms.");
 this.modelSet.defaultCovalentMad = mad;
@@ -579,7 +584,6 @@ return bond;
 }, $fz.isPrivate = true, $fz), "~O,~O,~N");
 $_M(c$, "initializeUnitCellAndSymmetry", 
 ($fz = function () {
-if (this.someModelsAreModulated && this.modelSet.bsModulated == null) this.modelSet.bsModulated =  new JU.BS ();
 if (this.someModelsHaveUnitcells) {
 this.modelSet.unitCells =  new Array (this.modelSet.modelCount);
 this.modelSet.haveUnitCells = true;
@@ -588,7 +592,7 @@ for (var i = 0; i < this.modelSet.modelCount; i++) {
 if (haveMergeCells && i < this.baseModelCount) {
 this.modelSet.unitCells[i] = this.mergeModelSet.unitCells[i];
 } else {
-this.modelSet.unitCells[i] = J.api.Interface.getSymmetry ();
+this.modelSet.unitCells[i] = J.api.Interface.getOptionInterface ("symmetry.Symmetry");
 this.modelSet.unitCells[i].setSymmetryInfo (i, this.modelSet.getModelAuxiliaryInfo (i));
 }}
 }if (this.appendNew && this.modelSet.someModelsHaveSymmetry) {
@@ -608,10 +612,8 @@ for (var i = this.baseAtomIndex; i < this.modelSet.atomCount; i++) {
 if (atoms[i].modelIndex != modelIndex) {
 modelIndex = atoms[i].modelIndex;
 c = this.modelSet.getUnitCell (modelIndex);
-}if (c != null && c.getCoordinatesAreFractional ()) {
-c = atoms[i].getUnitCell ();
-c.toCartesian (c.toSupercell (atoms[i]), false);
-}}
+}if (c != null && c.getCoordinatesAreFractional ()) c.toCartesian (c.toSupercell (atoms[i]), false);
+}
 for (var imodel = this.baseModelIndex; imodel < this.modelSet.modelCount; imodel++) {
 if (this.modelSet.isTrajectory (imodel)) {
 c = this.modelSet.getUnitCell (imodel);
@@ -644,11 +646,10 @@ var doBond = (forceAutoBond || doAutoBond && (modelBondCount == 0 || modelIsPDB 
 if (!doBond) continue;
 autoBonding = true;
 if (this.merging || modelCount > 1) {
-if (bs == null) bs = JU.BS.newN (this.modelSet.atomCount);
+if (bs == null) bs = J.util.BSUtil.newBitSet (this.modelSet.atomCount);
 if (i == this.baseModelIndex || !this.isTrajectory) bs.or (models[i].bsAtoms);
 }}
 if (autoBonding) {
-if (this.modulationOn) this.modelSet.setModulation (null, true, null, false);
 this.modelSet.autoBondBs4 (bs, bs, bsExclude, null, this.modelSet.defaultCovalentMad, this.viewer.getBoolean (603979874));
 J.util.Logger.info ("ModelSet: autobonding; use  autobond=false  to not generate bonds automatically");
 } else {
@@ -728,14 +729,14 @@ this.currentChain = null;
 if (!this.isPDB || this.isPyMOLsession) {
 this.modelSet.freezeModels ();
 return;
-}var asDSSP = this.viewer.getBoolean (603979826);
+}var asDSSP = this.viewer.getBoolean (603979825);
 var ret = this.modelSet.calculateStructuresAllExcept (this.structuresDefinedInFile, asDSSP, false, true, true, asDSSP);
 if (ret.length > 0) J.util.Logger.info (ret);
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "findElementsPresent", 
 ($fz = function () {
 this.modelSet.elementsPresent =  new Array (this.modelSet.modelCount);
-for (var i = 0; i < this.modelSet.modelCount; i++) this.modelSet.elementsPresent[i] = JU.BS.newN (64);
+for (var i = 0; i < this.modelSet.modelCount; i++) this.modelSet.elementsPresent[i] = J.util.BSUtil.newBitSet (64);
 
 for (var i = this.modelSet.atomCount; --i >= 0; ) {
 var n = this.modelSet.atoms[i].getAtomicAndIsotopeNumber ();
@@ -766,7 +767,7 @@ this.vStereo = null;
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "set2dZ", 
 ($fz = function (iatom1, iatom2) {
-var atomlist = JU.BS.newN (iatom2);
+var atomlist = J.util.BSUtil.newBitSet (iatom2);
 var bsBranch =  new JU.BS ();
 var v =  new JU.V3 ();
 var v0 = JU.V3.new3 (0, 1, 0);
@@ -780,7 +781,7 @@ atomlist.or (bsBranch);
 }, $fz.isPrivate = true, $fz), "~N,~N");
 $_M(c$, "getBranch2dZ", 
 ($fz = function (atomIndex, atomIndexNot, bs0, bsBranch, v, v0, v1) {
-var bs = JU.BS.newN (this.modelSet.atomCount);
+var bs = J.util.BSUtil.newBitSet (this.modelSet.atomCount);
 if (atomIndex < 0) return bs;
 var bsToTest =  new JU.BS ();
 bsToTest.or (bs0);
@@ -885,7 +886,7 @@ if (J.util.Logger.debugging) J.util.Logger.debug ("atomIndex = " + i + ": " + at
 modelSet.setAtomCoord (i, xyz.x, xyz.y, xyz.z);
 continue;
 }pt.setT (xyz);
-var bs = JU.BS.newN (modelSet.atomCount);
+var bs = J.util.BSUtil.newBitSet (modelSet.atomCount);
 modelSet.getAtomsWithin (tolerance, pt, bs, -1);
 bs.and (bsSelected);
 if (loadAllData) {

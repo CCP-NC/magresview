@@ -27,7 +27,7 @@ if (this.stopped || this.eval.isStopped ()) {
 mode = -2;
 break;
 }{
-return Jmol._loadFileAsynchronously(this, this.viewer.applet, this.fileName, null);
+return Jmol._loadFileAsynchronously(this, this.viewer.applet, this.fileName);
 }break;
 case -2:
 this.resumeEval ();
@@ -36,9 +36,9 @@ return;
 
 }, "~N");
 $_M(c$, "setData", 
-function (fileName, data, myData) {
+function (fileName, data) {
 if (fileName != null) this.sc.parentContext.htFileCache.put (this.key, this.cacheName = this.cacheName.substring (0, this.cacheName.lastIndexOf ("_") + 1) + fileName);
 this.viewer.cachePut (this.cacheName, data);
 this.run1 (-2);
-}, "~S,~O,~O");
+}, "~S,~O");
 });

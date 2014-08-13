@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.script");
-Clazz.load (["J.api.JmolScriptManager", "JU.List"], "J.script.ScriptManager", ["java.io.BufferedReader", "java.lang.Boolean", "$.Thread", "javajs.api.ZInputStream", "JU.PT", "$.SB", "J.api.Interface", "J.io.JmolBinary", "J.script.ScriptQueueThread", "J.util.Logger"], function () {
+Clazz.load (["J.api.JmolScriptManager", "JU.List"], "J.script.ScriptManager", ["java.io.BufferedReader", "java.lang.Boolean", "$.Thread", "javajs.api.ZInputStream", "JU.PT", "$.SB", "J.api.Interface", "J.io.JmolBinary", "J.script.ScriptQueueThread", "J.util.Escape", "$.Logger"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.viewer = null;
 this.eval = null;
@@ -172,13 +172,6 @@ if (scriptItem != null) {
 scriptItem.set (5, Integer.$valueOf (0));
 this.startScriptQueue (true);
 }}});
-$_V(c$, "evalFile", 
-function (strFilename) {
-var ptWait = strFilename.indexOf (" -noqueue");
-if (ptWait >= 0) {
-return this.evalStringWaitStatusQueued ("String", strFilename.substring (0, ptWait), "", true, false, false);
-}return this.addScript (strFilename, true, false);
-}, "~S");
 $_V(c$, "evalStringWaitStatusQueued", 
 function (returnType, strScript, statusList, isScriptFile, isQuiet, isQueued) {
 if (strScript == null) return null;
@@ -204,7 +197,7 @@ this.eval.evaluateCompiledScript (this.viewer.isSyntaxCheck, this.viewer.isSynta
 } else {
 this.viewer.scriptStatus (strErrorMessage);
 this.viewer.setScriptStatus ("Jmol script terminated", strErrorMessage, 1, strErrorMessageUntranslated);
-J.script.ScriptManager.setStateScriptVersion (this.viewer, null);
+this.viewer.setStateScriptVersion (null);
 }if (strErrorMessage != null && this.viewer.autoExit) this.viewer.exitJmol ();
 if (this.viewer.isSyntaxCheck) {
 if (strErrorMessage == null) J.util.Logger.info ("--script check ok");
@@ -295,7 +288,7 @@ function (eval, atomExpression) {
 if (eval == null) {
 eval = this.evalTemp;
 if (eval == null) eval = this.evalTemp = this.newScriptEvaluator ();
-}return this.viewer.excludeAtoms (eval.getAtomBitSet (atomExpression), false);
+}return eval.getAtomBitSet (atomExpression);
 }, "J.api.JmolScriptEvaluator,~O");
 $_V(c$, "scriptCheckRet", 
 function (strScript, returnContext) {
@@ -316,16 +309,16 @@ var isCached = fileName.startsWith ("cache://");
 if (this.viewer.isApplet () && fileName.indexOf ("://") < 0) fileName = "file://" + (fileName.startsWith ("/") ? "" : "/") + fileName;
 try {
 if (fileName.endsWith (".pse")) {
-cmd = (isCached ? "" : "zap;") + "load SYNC " + JU.PT.esc (fileName) + " filter 'DORESIZE'";
+cmd = (isCached ? "" : "zap;") + "load SYNC " + J.util.Escape.eS (fileName) + " filter 'DORESIZE'";
 return;
 }if (fileName.endsWith ("jvxl")) {
 cmd = "isosurface ";
 return;
-}if (!fileName.toLowerCase ().endsWith (".spt")) {
+}if (!fileName.endsWith (".spt")) {
 var type = this.getFileTypeName (fileName);
 if (type == null) {
 type = J.io.JmolBinary.determineSurfaceTypeIs (this.viewer.getBufferedInputStream (fileName));
-if (type != null) cmd = "if (_filetype == 'Pdb') { isosurface sigma 1.0 within 2.0 {*} " + JU.PT.esc (fileName) + " mesh nofill }; else; { isosurface " + JU.PT.esc (fileName) + "}";
+if (type != null) cmd = "if (_filetype == 'Pdb') { isosurface sigma 1.0 within 2.0 {*} " + J.util.Escape.eS (fileName) + " mesh nofill }; else; { isosurface " + J.util.Escape.eS (fileName) + "}";
 return;
 } else if (type.equals ("Jmol")) {
 cmd = "script ";
@@ -333,12 +326,12 @@ cmd = "script ";
 cmd = "isosurface sign red blue ";
 } else if (!type.equals ("spt")) {
 cmd = this.viewer.global.defaultDropScript;
-cmd = JU.PT.rep (cmd, "%FILE", fileName);
-cmd = JU.PT.rep (cmd, "%ALLOWCARTOONS", "" + pdbCartoons);
+cmd = JU.PT.simpleReplace (cmd, "%FILE", fileName);
+cmd = JU.PT.simpleReplace (cmd, "%ALLOWCARTOONS", "" + pdbCartoons);
 if (cmd.toLowerCase ().startsWith ("zap") && isCached) cmd = cmd.substring (3);
 return;
-}}if (allowScript && this.viewer.scriptEditorVisible && cmd == null) this.viewer.showEditor ([fileName, this.viewer.getFileAsString (fileName, true)]);
- else cmd = (cmd == null ? "script " : cmd) + JU.PT.esc (fileName);
+}}if (allowScript && this.viewer.scriptEditorVisible && cmd == null) this.viewer.showEditor ([fileName, this.viewer.getFileAsString (fileName)]);
+ else cmd = (cmd == null ? "script " : cmd) + J.util.Escape.eS (fileName);
 } finally {
 if (cmd != null) this.viewer.evalString (cmd);
 }
@@ -363,27 +356,4 @@ $_M(c$, "getZipDirectoryAsString",
 var t = this.viewer.fileManager.getBufferedInputStreamOrErrorMessageFromName (fileName, fileName, false, false, null, false);
 return J.io.JmolBinary.getZipDirectoryAsStringAndClose (t);
 }, $fz.isPrivate = true, $fz), "~S");
-c$.setStateScriptVersion = $_M(c$, "setStateScriptVersion", 
-function (viewer, version) {
-if (version != null) {
-var tokens = JU.PT.getTokens (version.$replace ('.', ' ').$replace ('_', ' '));
-try {
-var main = JU.PT.parseInt (tokens[0]);
-var sub = JU.PT.parseInt (tokens[1]);
-var minor = JU.PT.parseInt (tokens[2]);
-if (minor == -2147483648) minor = 0;
-if (main != -2147483648 && sub != -2147483648) {
-var ver = viewer.stateScriptVersionInt = main * 10000 + sub * 100 + minor;
-viewer.global.legacyAutoBonding = (ver < 110924);
-viewer.global.legacyHAddition = (ver < 130117);
-return;
-}} catch (e) {
-if (Clazz.exceptionOf (e, Exception)) {
-} else {
-throw e;
-}
-}
-}viewer.setBooleanProperty ("legacyautobonding", false);
-viewer.stateScriptVersionInt = 2147483647;
-}, "J.viewer.Viewer,~S");
 });

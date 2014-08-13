@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.bspt");
-Clazz.load (null, "J.bspt.Bspt", ["JU.SB", "J.bspt.CubeIterator", "$.Leaf", "JU.Logger"], function () {
+Clazz.load (null, "J.bspt.Bspt", ["JU.SB", "J.bspt.CubeIterator", "$.Leaf", "J.util.Logger"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.treeDepth = 0;
 this.dimMax = 0;
@@ -13,25 +13,25 @@ this.dimMax = dimMax;
 this.index = index;
 this.reset ();
 }, "~N,~N");
-Clazz.defineMethod (c$, "reset", 
+$_M(c$, "reset", 
 function () {
 this.eleRoot =  new J.bspt.Leaf (this, null, 0);
 this.treeDepth = 1;
 });
-Clazz.defineMethod (c$, "addTuple", 
+$_M(c$, "addTuple", 
 function (tuple) {
 this.eleRoot = this.eleRoot.addTuple (0, tuple);
 }, "JU.P3");
-Clazz.defineMethod (c$, "stats", 
+$_M(c$, "stats", 
 function () {
 });
-Clazz.defineMethod (c$, "dump", 
+$_M(c$, "dump", 
 function () {
 var sb =  new JU.SB ();
 this.eleRoot.dump (0, sb);
-JU.Logger.info (sb.toString ());
+J.util.Logger.info (sb.toString ());
 });
-Clazz.defineMethod (c$, "allocateCubeIterator", 
+$_M(c$, "allocateCubeIterator", 
 function () {
 return  new J.bspt.CubeIterator (this);
 });

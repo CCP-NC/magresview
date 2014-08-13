@@ -9,11 +9,11 @@ function (protocol) {
 Clazz.superConstructor (this, JU.AjaxURLStreamHandler, []);
 this.protocol = protocol;
 }, "~S");
-Clazz.overrideMethod (c$, "openConnection", 
+$_V(c$, "openConnection", 
 function (url) {
 return  new JU.AjaxURLConnection (url);
 }, "java.net.URL");
-Clazz.overrideMethod (c$, "toExternalForm", 
+$_V(c$, "toExternalForm", 
 function (u) {
 var result =  new JU.SB ();
 result.append (u.getProtocol ());

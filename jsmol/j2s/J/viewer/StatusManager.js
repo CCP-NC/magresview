@@ -64,9 +64,9 @@ var isRemove = (newStatusList.length > 0 && newStatusList.charAt (0) == '-');
 var isAdd = (newStatusList.length > 0 && newStatusList.charAt (0) == '+');
 var getList = false;
 if (isRemove) {
-this.statusList = JU.PT.rep (this.statusList, newStatusList.substring (1, newStatusList.length), "");
+this.statusList = JU.PT.simpleReplace (this.statusList, newStatusList.substring (1, newStatusList.length), "");
 } else {
-newStatusList = JU.PT.rep (newStatusList, "+", "");
+newStatusList = JU.PT.simpleReplace (newStatusList, "+", "");
 if (this.statusList.equals (newStatusList) || isAdd && this.statusList.indexOf (newStatusList) >= 0) {
 getList = true;
 } else {
@@ -120,12 +120,12 @@ this.setStatusChanged ("atomMoved", -1, bsMoved, false);
 if (this.notifyEnabled (J.constant.EnumCallback.ATOMMOVED)) this.jmolCallbackListener.notifyCallback (J.constant.EnumCallback.ATOMMOVED, [sJmol, bsMoved]);
 }, "JU.BS");
 $_M(c$, "setStatusAtomPicked", 
-function (atomIndex, strInfo, map) {
+function (atomIndex, strInfo) {
 var sJmol = this.jmolScriptCallback (J.constant.EnumCallback.PICK);
 J.util.Logger.info ("setStatusAtomPicked(" + atomIndex + "," + strInfo + ")");
 this.setStatusChanged ("atomPicked", atomIndex, strInfo, false);
-if (this.notifyEnabled (J.constant.EnumCallback.PICK)) this.jmolCallbackListener.notifyCallback (J.constant.EnumCallback.PICK, [sJmol, strInfo, Integer.$valueOf (atomIndex), map]);
-}, "~N,~S,java.util.Map");
+if (this.notifyEnabled (J.constant.EnumCallback.PICK)) this.jmolCallbackListener.notifyCallback (J.constant.EnumCallback.PICK, [sJmol, strInfo, Integer.$valueOf (atomIndex)]);
+}, "~N,~S");
 $_M(c$, "setStatusClicked", 
 function (x, y, action, clickCount, mode) {
 var sJmol = this.jmolScriptCallback (J.constant.EnumCallback.CLICK);
@@ -164,15 +164,16 @@ if (name.length != 0) fileName = name;
 this.jmolCallbackListener.notifyCallback (J.constant.EnumCallback.LOADSTRUCT, [sJmol, fullPathName, fileName, modelName, errorMsg, Integer.$valueOf (ptLoad), this.viewer.getParameter ("_modelNumber"), this.viewer.getModelNumberDotted (this.viewer.getModelCount () - 1), isAsync]);
 }}, "~S,~S,~S,~S,~N,~B,Boolean");
 $_M(c$, "setStatusFrameChanged", 
-function (fileNo, modelNo, firstNo, lastNo, currentFrame, entryName) {
+function (frameNo, fileNo, modelNo, firstNo, lastNo, currentFrame, entryName) {
 if (this.viewer.getModelSet () == null) return;
 var animating = this.viewer.isAnimationOn ();
-var frameNo = (animating ? -2 - currentFrame : currentFrame);
-this.setStatusChanged ("frameChanged", frameNo, (currentFrame >= 0 ? this.viewer.getModelNumberDotted (currentFrame) : ""), false);
+this.setStatusChanged ("frameChanged", frameNo, (frameNo >= 0 ? this.viewer.getModelNumberDotted (frameNo) : ""), false);
 var sJmol = this.jmolScriptCallback (J.constant.EnumCallback.ANIMFRAME);
-if (this.notifyEnabled (J.constant.EnumCallback.ANIMFRAME)) this.jmolCallbackListener.notifyCallback (J.constant.EnumCallback.ANIMFRAME, [sJmol, [frameNo, fileNo, modelNo, firstNo, lastNo, currentFrame], entryName]);
-if (this.viewer.jmolpopup != null && !animating) this.viewer.jmolpopup.jpiUpdateComputedMenus ();
-}, "~N,~N,~N,~N,~N,~S");
+if (animating) frameNo = -2 - frameNo;
+if (this.notifyEnabled (J.constant.EnumCallback.ANIMFRAME)) {
+this.jmolCallbackListener.notifyCallback (J.constant.EnumCallback.ANIMFRAME, [sJmol, [frameNo, fileNo, modelNo, firstNo, lastNo, currentFrame], entryName]);
+}if (this.viewer.jmolpopup != null && !animating) this.viewer.jmolpopup.jpiUpdateComputedMenus ();
+}, "~N,~N,~N,~N,~N,~N,~S");
 $_M(c$, "setScriptEcho", 
 function (strEcho, isScriptQueued) {
 if (strEcho == null) return;
@@ -217,7 +218,7 @@ var isError = (strErrorMessageUntranslated != null);
 this.setStatusChanged ((isError ? "scriptError" : "scriptStatus"), 0, strStatus, false);
 if (isError || isScriptCompletion) this.setStatusChanged ("scriptTerminated", 1, "Jmol script terminated" + (isError ? " unsuccessfully: " + strStatus : " successfully"), false);
 }var data;
-if (isScriptCompletion && this.viewer.getBoolean (603979880) && this.viewer.getBoolean (603979825)) {
+if (isScriptCompletion && this.viewer.getBoolean (603979880) && this.viewer.getBoolean (603979824)) {
 data = [null, "script <exiting>", statusMessage, Integer.$valueOf (-1), strErrorMessageUntranslated];
 if (this.notifyEnabled (J.constant.EnumCallback.SCRIPT)) this.jmolCallbackListener.notifyCallback (J.constant.EnumCallback.SCRIPT, data);
 this.processScript (data);
@@ -282,16 +283,16 @@ this.drivingSync = false;
 this.isSynced = false;
 }
 if (J.util.Logger.debugging) {
-J.util.Logger.debug (this.viewer.appletName + " sync mode=" + syncMode + "; synced? " + this.isSynced + "; driving? " + this.drivingSync + "; disabled? " + this.syncDisabled);
+J.util.Logger.debug (this.viewer.getHtmlName () + " sync mode=" + syncMode + "; synced? " + this.isSynced + "; driving? " + this.drivingSync + "; disabled? " + this.syncDisabled);
 }}, "~N");
 $_M(c$, "syncSend", 
 function (script, appletName, port) {
 if (port != 0 || this.notifyEnabled (J.constant.EnumCallback.SYNC)) this.jmolCallbackListener.notifyCallback (J.constant.EnumCallback.SYNC, [null, script, appletName, Integer.$valueOf (port)]);
 }, "~S,~S,~N");
 $_M(c$, "modifySend", 
-function (atomIndex, modelIndex, mode, msg) {
-if (this.notifyEnabled (J.constant.EnumCallback.STRUCTUREMODIFIED)) this.jmolCallbackListener.notifyCallback (J.constant.EnumCallback.STRUCTUREMODIFIED, [null, Integer.$valueOf (mode), Integer.$valueOf (atomIndex), Integer.$valueOf (modelIndex), msg]);
-}, "~N,~N,~N,~S");
+function (atomIndex, modelIndex, mode) {
+if (this.notifyEnabled (J.constant.EnumCallback.STRUCTUREMODIFIED)) this.jmolCallbackListener.notifyCallback (J.constant.EnumCallback.STRUCTUREMODIFIED, [null, Integer.$valueOf (mode), Integer.$valueOf (atomIndex), Integer.$valueOf (modelIndex)]);
+}, "~N,~N,~N");
 $_M(c$, "getSyncMode", 
 function () {
 return (!this.isSynced ? 0 : this.drivingSync ? 1 : 2);

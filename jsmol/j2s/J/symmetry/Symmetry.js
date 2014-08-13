@@ -33,12 +33,12 @@ if (this.spaceGroup == null) this.spaceGroup = (J.symmetry.SpaceGroup.getNull (t
 }, "~B");
 $_M(c$, "addSpaceGroupOperation", 
 function (xyz, opId) {
-return this.spaceGroup.addSymmetry (xyz, opId, false);
+return this.spaceGroup.addSymmetry (xyz, opId);
 }, "~S,~N");
 $_M(c$, "addBioMoleculeOperation", 
 function (mat, isReverse) {
 this.$isBio = this.spaceGroup.isBio = true;
-return this.spaceGroup.addSymmetry ((isReverse ? "!" : "") + "[[bio" + mat, 0, false);
+return this.spaceGroup.addSymmetry ((isReverse ? "!" : "") + "[[bio" + mat, 0);
 }, "JU.M4,~B");
 $_V(c$, "setLattice", 
 function (latt) {
@@ -52,16 +52,16 @@ $_M(c$, "getSpaceGroup",
 function () {
 return this.spaceGroup;
 });
-$_V(c$, "setSpaceGroupFrom", 
+$_V(c$, "setSpaceGroupS", 
 function (symmetry) {
-this.spaceGroup = symmetry.getSpaceGroup ();
+this.spaceGroup = (symmetry == null ? null : symmetry.getSpaceGroup ());
 }, "J.api.SymmetryInterface");
 $_V(c$, "createSpaceGroup", 
-function (desiredSpaceGroupIndex, name, object) {
-this.spaceGroup = J.symmetry.SpaceGroup.createSpaceGroup (desiredSpaceGroupIndex, name, object);
+function (desiredSpaceGroupIndex, name, notionalUnitCell) {
+this.spaceGroup = J.symmetry.SpaceGroup.createSpaceGroup (desiredSpaceGroupIndex, name, notionalUnitCell);
 if (this.spaceGroup != null && J.util.Logger.debugging) J.util.Logger.debug ("using generated space group " + this.spaceGroup.dumpInfo (null));
 return this.spaceGroup != null;
-}, "~N,~S,~O");
+}, "~N,~S,~A");
 $_M(c$, "getSpaceGroupInfo", 
 function (name, cellInfo) {
 return J.symmetry.SpaceGroup.getInfo (name, cellInfo);
@@ -77,15 +77,15 @@ this.spaceGroup.setFinalOperations (atoms, iAtomFirst, noSymmetryCount, doNormal
 }, "~S,~A,~N,~N,~B");
 $_V(c$, "getSpaceGroupOperationCount", 
 function () {
-return (this.symmetryInfo != null ? this.symmetryInfo.symmetryOperations.length : this.spaceGroup != null && this.spaceGroup.finalOperations != null ? this.spaceGroup.finalOperations.length : 0);
+return (this.symmetryInfo != null ? this.symmetryInfo.symmetryOperations.length : this.spaceGroup != null ? this.spaceGroup.finalOperations.length : 0);
 });
 $_V(c$, "getSpaceGroupOperation", 
 function (i) {
-return (i >= this.spaceGroup.operations.length ? null : this.spaceGroup.finalOperations == null ? this.spaceGroup.operations[i] : this.spaceGroup.finalOperations[i]);
+return (i < this.spaceGroup.finalOperations.length ? this.spaceGroup.finalOperations[i] : null);
 }, "~N");
 $_V(c$, "getSpaceGroupXyz", 
 function (i, doNormalize) {
-return this.spaceGroup.getXyz (i, doNormalize);
+return this.spaceGroup.finalOperations[i].getXyz (doNormalize);
 }, "~N,~B");
 $_M(c$, "newSpaceGroupPoint", 
 function (i, atom1, atom2, transX, transY, transZ) {
@@ -108,12 +108,12 @@ function (p) {
 return J.symmetry.SymmetryOperation.fcoord (p);
 }, "JU.T3");
 $_V(c$, "getMatrixFromString", 
-function (xyz, rotTransMatrix, allowScaling, modDim) {
+function (xyz, rotTransMatrix, allowScaling) {
 return J.symmetry.SymmetryOperation.getMatrixFromString (null, xyz, rotTransMatrix, allowScaling);
-}, "~S,~A,~B,~N");
+}, "~S,~A,~B");
 $_V(c$, "getCoordinatesAreFractional", 
 function () {
-return this.symmetryInfo == null || this.symmetryInfo.coordinatesAreFractional;
+return this.symmetryInfo.coordinatesAreFractional;
 });
 $_V(c$, "getCellRange", 
 function () {
@@ -129,7 +129,7 @@ return this.symmetryInfo == null ? this.spaceGroup.getOperationList () : this.sy
 });
 $_V(c$, "isPeriodic", 
 function () {
-return (this.symmetryInfo == null ? false : this.symmetryInfo.isPeriodic ());
+return (this.symmetryInfo == null || this.symmetryInfo.isPeriodic ());
 });
 $_V(c$, "setSymmetryInfo", 
 function (modelIndex, modelAuxiliaryInfo) {
@@ -224,9 +224,9 @@ function () {
 return this.unitCell.getUnitCellMultiplier ();
 });
 $_V(c$, "getCanonicalCopy", 
-function (scale, withOffset) {
-return this.unitCell.getCanonicalCopy (scale, withOffset);
-}, "~N,~B");
+function (scale) {
+return this.unitCell.getCanonicalCopy (scale);
+}, "~N");
 $_V(c$, "getUnitCellInfoType", 
 function (infoType) {
 return this.unitCell.getInfo (infoType);
@@ -260,10 +260,11 @@ function () {
 return this.unitCell.getUnitCellVectors ();
 });
 $_V(c$, "getUnitCell", 
-function (points, setRelative) {
-this.unitCell = J.symmetry.UnitCell.newP (points, setRelative);
-return this;
-}, "~A,~B");
+function (points) {
+var sym =  new J.symmetry.Symmetry ();
+sym.unitCell = J.symmetry.UnitCell.newP (points);
+return sym;
+}, "~A");
 $_V(c$, "isSupercell", 
 function () {
 return this.unitCell.isSupercell ();
@@ -340,7 +341,7 @@ info.put ("spaceGroupInfo", data);
 }, "J.modelset.ModelSet,~N,~S,~N,JU.P3,JU.P3,~S");
 $_V(c$, "getSymmetryInfo", 
 function (modelSet, iModel, iAtom, uc, xyz, op, pt, pt2, id, type) {
-if (pt2 != null) return modelSet.getSymmetryInfoString (iModel, null, op, pt, pt2, (id == null ? "sym" : id), type == 1826248716);
+if (pt2 != null) return modelSet.getSymmetryInfoString (iModel, null, op, pt, pt2, (id == null ? "sym" : id), type == 1826248715);
 var symTemp = modelSet.getSymTemp (false);
 var isBio = uc.isBio ();
 var sym = uc;
@@ -379,7 +380,7 @@ return sinfo;
 case 1073741982:
 return info[0];
 default:
-case 1826248716:
+case 1826248715:
 return info[2];
 case 135176:
 return info[3];
@@ -460,9 +461,9 @@ $_V(c$, "getLatticeOp",
 function () {
 return this.spaceGroup.latticeOp;
 });
-$_V(c$, "getOperationRsVs", 
+$_V(c$, "getOperationGammaIS", 
 function (iop) {
-return (this.spaceGroup.finalOperations == null ? this.spaceGroup.operations : this.spaceGroup.finalOperations)[iop].rsvs;
+return this.spaceGroup.finalOperations[iop].gammaIS;
 }, "~N");
 $_V(c$, "getSiteMultiplicity", 
 function (pt) {
@@ -472,20 +473,4 @@ $_M(c$, "isBio",
 function () {
 return this.$isBio;
 });
-$_V(c$, "addOp", 
-function (code, rs, vs, sigma) {
-this.spaceGroup.isSSG = true;
-var s = J.symmetry.SymmetryOperation.getXYZFromRsVs (rs, vs, false);
-var i = this.spaceGroup.addSymmetry (s, -1, true);
-this.spaceGroup.operations[i].setSigma (code, sigma);
-return s;
-}, "~S,JU.Matrix,JU.Matrix,JU.Matrix");
-$_V(c$, "getUnitCellState", 
-function () {
-return (this.unitCell == null ? "" : this.unitCell.getState ());
-});
-$_V(c$, "getSpaceGroupOperationCode", 
-function (iOp) {
-return this.spaceGroup.operations[iOp].subsystemCode;
-}, "~N");
 });

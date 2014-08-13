@@ -15,33 +15,33 @@ Clazz.makeConstructor (c$,
 function () {
 Clazz.superConstructor (this, J.jvxl.readers.SurfaceFileReader, []);
 });
-Clazz.overrideMethod (c$, "init", 
+$_V(c$, "init", 
 function (sg) {
 this.initSR (sg);
 }, "J.jvxl.readers.SurfaceGenerator");
-Clazz.defineMethod (c$, "init2", 
+$_M(c$, "init2", 
 function (sg, br) {
 this.init2SFR (sg, br);
 }, "J.jvxl.readers.SurfaceGenerator,java.io.BufferedReader");
-Clazz.defineMethod (c$, "init2SFR", 
+$_M(c$, "init2SFR", 
 function (sg, br) {
 this.init (sg);
 this.br = br;
 }, "J.jvxl.readers.SurfaceGenerator,java.io.BufferedReader");
-Clazz.defineMethod (c$, "newBinaryDocument", 
+$_M(c$, "newBinaryDocument", 
 function () {
-return J.api.Interface.getInterface ("JU.BinaryDocument");
+return J.api.Interface.getOptionInterface ("io2.BinaryDocument");
 });
-Clazz.overrideMethod (c$, "setOutputChannel", 
+$_V(c$, "setOutputChannel", 
 function (out) {
 if (this.binarydoc == null) this.out = out;
  else this.sg.setOutputChannel (this.binarydoc, out);
 }, "JU.OC");
-Clazz.overrideMethod (c$, "closeReader", 
+$_V(c$, "closeReader", 
 function () {
 this.closeReaderSFR ();
 });
-Clazz.defineMethod (c$, "closeReaderSFR", 
+$_M(c$, "closeReaderSFR", 
 function () {
 if (this.br != null) try {
 this.br.close ();
@@ -54,62 +54,62 @@ throw e;
 if (this.out != null) this.out.closeChannel ();
 if (this.binarydoc != null) this.binarydoc.close ();
 });
-Clazz.overrideMethod (c$, "discardTempData", 
+$_V(c$, "discardTempData", 
 function (discardAll) {
 this.closeReader ();
 this.discardTempDataSR (discardAll);
 }, "~B");
-Clazz.defineMethod (c$, "getTokens", 
+$_M(c$, "getTokens", 
 function () {
 return JU.PT.getTokensAt (this.line, 0);
 });
-Clazz.defineMethod (c$, "parseFloat", 
+$_M(c$, "parseFloat", 
 function () {
 return JU.PT.parseFloatNext (this.line, this.next);
 });
-Clazz.defineMethod (c$, "parseFloatStr", 
+$_M(c$, "parseFloatStr", 
 function (s) {
 this.next[0] = 0;
 return JU.PT.parseFloatNext (s, this.next);
 }, "~S");
-Clazz.defineMethod (c$, "parseFloatRange", 
+$_M(c$, "parseFloatRange", 
 function (s, iStart, iEnd) {
 this.next[0] = iStart;
 return JU.PT.parseFloatRange (s, iEnd, this.next);
 }, "~S,~N,~N");
-Clazz.defineMethod (c$, "parseInt", 
+$_M(c$, "parseInt", 
 function () {
 return JU.PT.parseIntNext (this.line, this.next);
 });
-Clazz.defineMethod (c$, "parseIntStr", 
+$_M(c$, "parseIntStr", 
 function (s) {
 this.next[0] = 0;
 return JU.PT.parseIntNext (s, this.next);
 }, "~S");
-Clazz.defineMethod (c$, "parseIntNext", 
+$_M(c$, "parseIntNext", 
 function (s) {
 return JU.PT.parseIntNext (s, this.next);
 }, "~S");
-Clazz.defineMethod (c$, "parseFloatArrayStr", 
+$_M(c$, "parseFloatArrayStr", 
 function (s) {
 this.next[0] = 0;
 return JU.PT.parseFloatArrayNext (s, this.next, null, null, null);
 }, "~S");
-Clazz.defineMethod (c$, "parseFloatArray", 
+$_M(c$, "parseFloatArray", 
 function (a, strStart, strEnd) {
 return JU.PT.parseFloatArrayNext (this.line, this.next, a, strStart, strEnd);
 }, "~A,~S,~S");
-Clazz.defineMethod (c$, "getQuotedStringNext", 
+$_M(c$, "getQuotedStringNext", 
 function () {
 return JU.PT.getQuotedStringNext (this.line, this.next);
 });
-Clazz.defineMethod (c$, "skipTo", 
+$_M(c$, "skipTo", 
 function (info, what) {
 if (info != null) while (this.readLine ().indexOf (info) < 0) {
 }
 if (what != null) this.next[0] = this.line.indexOf (what) + what.length + 2;
 }, "~S,~S");
-Clazz.defineMethod (c$, "readLine", 
+$_M(c$, "readLine", 
 function () {
 this.line = this.br.readLine ();
 if (this.line != null) {

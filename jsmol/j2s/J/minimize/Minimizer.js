@@ -39,35 +39,32 @@ function () {
 });
 $_V(c$, "setProperty", 
 function (propertyName, value) {
-switch (("ff        cancel    clear     constraintfixed     stop      viewer    ").indexOf (propertyName)) {
-case 0:
+if (propertyName.equals ("ff")) {
 if (!this.ff.equals (value)) {
 this.setProperty ("clear", null);
 this.ff = value;
-}break;
-case 10:
+}return;
+}if (propertyName.equals ("cancel")) {
 this.stopMinimization (false);
-break;
-case 20:
+return;
+}if (propertyName.equals ("clear")) {
 if (this.minAtoms != null) {
 this.stopMinimization (false);
 this.clear ();
-}break;
-case 30:
+}return;
+}if (propertyName.equals ("constraint")) {
 this.addConstraint (value);
-break;
-case 40:
+return;
+}if (propertyName.equals ("fixed")) {
 this.bsFixedDefault = value;
-break;
-case 50:
+return;
+}if (propertyName.equals ("stop")) {
 this.stopMinimization (true);
-break;
-case 60:
+return;
+}if (propertyName.equals ("viewer")) {
 this.viewer = value;
-break;
-}
-return this;
-}, "~S,~O");
+return;
+}}, "~S,~O");
 $_V(c$, "getProperty", 
 function (propertyName, param) {
 if (propertyName.equals ("log")) {

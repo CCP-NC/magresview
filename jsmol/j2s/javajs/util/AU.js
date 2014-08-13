@@ -87,10 +87,10 @@ c$.newInstanceO = $_M(c$, "newInstanceO",
 return new Array(n);
 }}, $fz.isPrivate = true, $fz), "~O,~N");
 c$.getLength = $_M(c$, "getLength", 
-function (array) {
+($fz = function (array) {
 {
 return array.length
-}}, "~O");
+}}, $fz.isPrivate = true, $fz), "~O");
 c$.arrayCopyS = $_M(c$, "arrayCopyS", 
 function (array, newLength) {
 if (newLength < 0) newLength = array.length;

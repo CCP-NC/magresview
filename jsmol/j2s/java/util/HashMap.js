@@ -1,23 +1,23 @@
-Clazz.load(["java.util.AbstractMap","$.AbstractSet","$.Iterator","$.Map","$.MapEntry"],"java.util.HashMap",["java.lang.IllegalArgumentException","$.IllegalStateException","java.util.AbstractCollection","$.Arrays","$.ConcurrentModificationException","java.util.MapEntry.Type","java.util.NoSuchElementException"],function(){
-c$=Clazz.decorateAsClass(function(){
+$_L(["java.util.AbstractMap","$.AbstractSet","$.Iterator","$.Map","$.MapEntry"],"java.util.HashMap",["java.lang.IllegalArgumentException","$.IllegalStateException","java.util.AbstractCollection","$.Arrays","$.ConcurrentModificationException","java.util.MapEntry.Type","java.util.NoSuchElementException"],function(){
+c$=$_C(function(){
 this.elementCount=0;
 this.elementData=null;
 this.loadFactor=0;
 this.threshold=0;
 this.modCount=0;
-Clazz.instantialize(this,arguments);
+$_Z(this,arguments);
 },java.util,"HashMap",java.util.AbstractMap,[java.util.Map,Cloneable,java.io.Serializable]);
-Clazz.defineMethod(c$,"newElementArray",
+$_M(c$,"newElementArray",
 function(s){
 return new Array(s);
 },"~N");
-Clazz.makeConstructor(c$,
+$_K(c$,
 function(){
 this.construct(16);
 });
-Clazz.makeConstructor(c$,
+$_K(c$,
 function(capacity){
-Clazz.superConstructor(this,java.util.HashMap,[]);
+$_R(this,java.util.HashMap,[]);
 if(capacity>=0){
 this.elementCount=0;
 this.elementData=this.newElementArray(capacity==0?1:capacity);
@@ -26,9 +26,9 @@ this.computeMaxSize();
 }else{
 throw new IllegalArgumentException();
 }},"~N");
-Clazz.makeConstructor(c$,
+$_K(c$,
 function(capacity,loadFactor){
-Clazz.superConstructor(this,java.util.HashMap,[]);
+$_R(this,java.util.HashMap,[]);
 if(capacity>=0&&loadFactor>0){
 this.elementCount=0;
 this.elementData=this.newElementArray(capacity==0?1:capacity);
@@ -37,22 +37,22 @@ this.computeMaxSize();
 }else{
 throw new IllegalArgumentException();
 }},"~N,~N");
-Clazz.makeConstructor(c$,
+$_K(c$,
 function(map){
 this.construct(map.size()<6?11:map.size()*2);
-Clazz.superCall(this,java.util.HashMap,"putAll",[map]);
+$_U(this,java.util.HashMap,"putAll",[map]);
 },"java.util.Map");
-Clazz.overrideMethod(c$,"clear",
+$_V(c$,"clear",
 function(){
 if(this.elementCount>0){
 this.elementCount=0;
 java.util.Arrays.fill(this.elementData,null);
 this.modCount++;
 }});
-Clazz.defineMethod(c$,"clone",
+$_M(c$,"clone",
 function(){
 try{
-var map=Clazz.superCall(this,java.util.HashMap,"clone",[]);
+var map=$_U(this,java.util.HashMap,"clone",[]);
 map.elementData=this.newElementArray(this.elementData.length);
 var entry;
 for(var i=0;i<this.elementData.length;i++){
@@ -61,22 +61,22 @@ map.elementData[i]=entry.clone();
 }}
 return map;
 }catch(e){
-if(Clazz.instanceOf(e,CloneNotSupportedException)){
+if($_O(e,CloneNotSupportedException)){
 return null;
 }else{
 throw e;
 }
 }
 });
-Clazz.defineMethod(c$,"computeMaxSize",
+$_M(c$,"computeMaxSize",
 ($fz=function(){
 this.threshold=Math.round((this.elementData.length*this.loadFactor));
 },$fz.isPrivate=true,$fz));
-Clazz.overrideMethod(c$,"containsKey",
+$_V(c$,"containsKey",
 function(key){
 return this.getEntry(key)!=null;
 },"~O");
-Clazz.defineMethod(c$,"keysEqual",
+$_M(c$,"keysEqual",
 function(k1,entry){
 var k1Hash=k1==null?0:k1.hashCode();
 if(k1Hash!=entry.origKeyHash){
@@ -85,7 +85,7 @@ return false;
 return true;
 }return k1.equals(entry.key);
 },"~O,java.util.HashMap.Entry");
-Clazz.overrideMethod(c$,"containsValue",
+$_V(c$,"containsValue",
 function(value){
 if(value!=null){
 for(var i=this.elementData.length;--i>=0;){
@@ -107,29 +107,29 @@ return true;
 }
 }return false;
 },"~O");
-Clazz.overrideMethod(c$,"entrySet",
+$_V(c$,"entrySet",
 function(){
 return new java.util.HashMap.HashMapEntrySet(this);
 });
-Clazz.overrideMethod(c$,"get",
+$_V(c$,"get",
 function(key){
 var m=this.getEntry(key);
 if(m!=null){
 return m.value;
 }return null;
 },"~O");
-Clazz.defineMethod(c$,"getEntry",
+$_M(c$,"getEntry",
 function(key){
 var index=this.getModuloHash(key);
 return this.findEntry(key,index);
 },"~O");
-Clazz.defineMethod(c$,"getModuloHash",
+$_M(c$,"getModuloHash",
 function(key){
 if(key==null){
 return 0;
 }return(key.hashCode()&0x7FFFFFFF)%this.elementData.length;
 },"~O");
-Clazz.defineMethod(c$,"findEntry",
+$_M(c$,"findEntry",
 function(key,index){
 var m;
 m=this.elementData[index];
@@ -143,17 +143,17 @@ m=m.next;
 }
 }return m;
 },"~O,~N");
-Clazz.overrideMethod(c$,"isEmpty",
+$_V(c$,"isEmpty",
 function(){
 return this.elementCount==0;
 });
-Clazz.overrideMethod(c$,"keySet",
+$_V(c$,"keySet",
 function(){
 if(this.$keySet==null){
-this.$keySet=((Clazz.isClassDefined("java.util.HashMap$1")?0:java.util.HashMap.$HashMap$1$()),Clazz.innerTypeInstance(java.util.HashMap$1,this,null));
+this.$keySet=(($_D("java.util.HashMap$1")?0:java.util.HashMap.$HashMap$1$()),$_N(java.util.HashMap$1,this,null));
 }return this.$keySet;
 });
-Clazz.overrideMethod(c$,"put",
+$_V(c$,"put",
 function(key,value){
 var index=this.getModuloHash(key);
 var entry=this.findEntry(key,index);
@@ -168,22 +168,22 @@ return null;
 entry.value=value;
 return result;
 },"~O,~O");
-Clazz.defineMethod(c$,"createEntry",
+$_M(c$,"createEntry",
 function(key,index,value){
 var entry=new java.util.HashMap.Entry(key,value);
 entry.next=this.elementData[index];
 this.elementData[index]=entry;
 return entry;
 },"~O,~N,~O");
-Clazz.overrideMethod(c$,"putAll",
+$_V(c$,"putAll",
 function(map){
 if(!map.isEmpty()){
 var capacity=this.elementCount+map.size();
 if(capacity>this.threshold){
 this.rehash(capacity);
-}Clazz.superCall(this,java.util.HashMap,"putAll",[map]);
+}$_U(this,java.util.HashMap,"putAll",[map]);
 }},"java.util.Map");
-Clazz.defineMethod(c$,"rehash",
+$_M(c$,"rehash",
 function(capacity){
 var length=(capacity==0?1:capacity<<1);
 var newData=this.newElementArray(length);
@@ -201,18 +201,18 @@ entry=next;
 this.elementData=newData;
 this.computeMaxSize();
 },"~N");
-Clazz.defineMethod(c$,"rehash",
+$_M(c$,"rehash",
 function(){
 this.rehash(this.elementData.length);
 });
-Clazz.overrideMethod(c$,"remove",
+$_V(c$,"remove",
 function(key){
 var entry=this.removeEntry(key);
 if(entry!=null){
 return entry.value;
 }return null;
 },"~O");
-Clazz.defineMethod(c$,"removeEntry",
+$_M(c$,"removeEntry",
 function(key){
 var index=0;
 var entry;
@@ -240,104 +240,104 @@ last.next=entry.next;
 this.elementCount--;
 return entry;
 },"~O");
-Clazz.overrideMethod(c$,"size",
+$_V(c$,"size",
 function(){
 return this.elementCount;
 });
-Clazz.overrideMethod(c$,"values",
+$_V(c$,"values",
 function(){
 if(this.valuesCollection==null){
-this.valuesCollection=((Clazz.isClassDefined("java.util.HashMap$2")?0:java.util.HashMap.$HashMap$2$()),Clazz.innerTypeInstance(java.util.HashMap$2,this,null));
+this.valuesCollection=(($_D("java.util.HashMap$2")?0:java.util.HashMap.$HashMap$2$()),$_N(java.util.HashMap$2,this,null));
 }return this.valuesCollection;
 });
 c$.$HashMap$1$=function(){
-Clazz.pu$h(self.c$);
-c$=Clazz.declareAnonymous(java.util,"HashMap$1",java.util.AbstractSet);
-Clazz.overrideMethod(c$,"contains",
+$_H();
+c$=$_W(java.util,"HashMap$1",java.util.AbstractSet);
+$_V(c$,"contains",
 function(object){
 return this.b$["java.util.HashMap"].containsKey(object);
 },"~O");
-Clazz.overrideMethod(c$,"size",
+$_V(c$,"size",
 function(){
 return this.b$["java.util.HashMap"].size();
 });
-Clazz.overrideMethod(c$,"clear",
+$_V(c$,"clear",
 function(){
 this.b$["java.util.HashMap"].clear();
 });
-Clazz.overrideMethod(c$,"remove",
+$_V(c$,"remove",
 function(key){
 if(this.b$["java.util.HashMap"].containsKey(key)){
 this.b$["java.util.HashMap"].remove(key);
 return true;
 }return false;
 },"~O");
-Clazz.overrideMethod(c$,"iterator",
+$_V(c$,"iterator",
 function(){
-return new java.util.HashMap.HashMapIterator(((Clazz.isClassDefined("java.util.HashMap$1$1")?0:java.util.HashMap.$HashMap$1$1$()),Clazz.innerTypeInstance(java.util.HashMap$1$1,this,null)),this.b$["java.util.HashMap"]);
+return new java.util.HashMap.HashMapIterator((($_D("java.util.HashMap$1$1")?0:java.util.HashMap.$HashMap$1$1$()),$_N(java.util.HashMap$1$1,this,null)),this.b$["java.util.HashMap"]);
 });
-c$=Clazz.p0p();
+c$=$_P();
 };
 c$.$HashMap$1$1$=function(){
-Clazz.pu$h(self.c$);
-c$=Clazz.declareAnonymous(java.util,"HashMap$1$1",null,java.util.MapEntry.Type);
-Clazz.overrideMethod(c$,"get",
+$_H();
+c$=$_W(java.util,"HashMap$1$1",null,java.util.MapEntry.Type);
+$_V(c$,"get",
 function(entry){
 return entry.key;
 },"java.util.MapEntry");
-c$=Clazz.p0p();
+c$=$_P();
 };
 c$.$HashMap$2$=function(){
-Clazz.pu$h(self.c$);
-c$=Clazz.declareAnonymous(java.util,"HashMap$2",java.util.AbstractCollection);
-Clazz.overrideMethod(c$,"contains",
+$_H();
+c$=$_W(java.util,"HashMap$2",java.util.AbstractCollection);
+$_V(c$,"contains",
 function(object){
 return this.b$["java.util.HashMap"].containsValue(object);
 },"~O");
-Clazz.overrideMethod(c$,"size",
+$_V(c$,"size",
 function(){
 return this.b$["java.util.HashMap"].size();
 });
-Clazz.overrideMethod(c$,"clear",
+$_V(c$,"clear",
 function(){
 this.b$["java.util.HashMap"].clear();
 });
-Clazz.overrideMethod(c$,"iterator",
+$_V(c$,"iterator",
 function(){
-return new java.util.HashMap.HashMapIterator(((Clazz.isClassDefined("java.util.HashMap$2$1")?0:java.util.HashMap.$HashMap$2$1$()),Clazz.innerTypeInstance(java.util.HashMap$2$1,this,null)),this.b$["java.util.HashMap"]);
+return new java.util.HashMap.HashMapIterator((($_D("java.util.HashMap$2$1")?0:java.util.HashMap.$HashMap$2$1$()),$_N(java.util.HashMap$2$1,this,null)),this.b$["java.util.HashMap"]);
 });
-c$=Clazz.p0p();
+c$=$_P();
 };
 c$.$HashMap$2$1$=function(){
-Clazz.pu$h(self.c$);
-c$=Clazz.declareAnonymous(java.util,"HashMap$2$1",null,java.util.MapEntry.Type);
-Clazz.overrideMethod(c$,"get",
+$_H();
+c$=$_W(java.util,"HashMap$2$1",null,java.util.MapEntry.Type);
+$_V(c$,"get",
 function(entry){
 return entry.value;
 },"java.util.MapEntry");
-c$=Clazz.p0p();
+c$=$_P();
 };
-Clazz.pu$h(self.c$);
-c$=Clazz.decorateAsClass(function(){
+$_H();
+c$=$_C(function(){
 this.origKeyHash=0;
 this.next=null;
-Clazz.instantialize(this,arguments);
+$_Z(this,arguments);
 },java.util.HashMap,"Entry",java.util.MapEntry);
-Clazz.makeConstructor(c$,
+$_K(c$,
 function(a,b){
-Clazz.superConstructor(this,java.util.HashMap.Entry,[a,b]);
+$_R(this,java.util.HashMap.Entry,[a,b]);
 this.origKeyHash=(a==null?0:a.hashCode());
 },"~O,~O");
-Clazz.defineMethod(c$,"clone",
+$_M(c$,"clone",
 function(){
-var a=Clazz.superCall(this,java.util.HashMap.Entry,"clone",[]);
+var a=$_U(this,java.util.HashMap.Entry,"clone",[]);
 if(this.next!=null){
 a.next=this.next.clone();
 }return a;
 });
-c$=Clazz.p0p();
-Clazz.pu$h(self.c$);
-c$=Clazz.decorateAsClass(function(){
+c$=$_P();
+$_H();
+c$=$_C(function(){
 this.position=0;
 this.expectedModCount=0;
 this.type=null;
@@ -345,15 +345,15 @@ this.canRemove=false;
 this.entry=null;
 this.lastEntry=null;
 this.associatedMap=null;
-Clazz.instantialize(this,arguments);
+$_Z(this,arguments);
 },java.util.HashMap,"HashMapIterator",null,java.util.Iterator);
-Clazz.makeConstructor(c$,
+$_K(c$,
 function(a,b){
 this.associatedMap=b;
 this.type=a;
 this.expectedModCount=b.modCount;
 },"java.util.MapEntry.Type,java.util.HashMap");
-Clazz.overrideMethod(c$,"hasNext",
+$_V(c$,"hasNext",
 function(){
 if(this.entry!=null){
 return true;
@@ -365,12 +365,12 @@ return true;
 }}
 return false;
 });
-Clazz.defineMethod(c$,"checkConcurrentMod",
+$_M(c$,"checkConcurrentMod",
 function(){
 if(this.expectedModCount!=this.associatedMap.modCount){
 throw new java.util.ConcurrentModificationException();
 }});
-Clazz.overrideMethod(c$,"next",
+$_V(c$,"next",
 function(){
 this.checkConcurrentMod();
 if(!this.hasNext()){
@@ -387,7 +387,7 @@ this.entry=this.entry.next;
 }this.canRemove=true;
 return this.type.get(a);
 });
-Clazz.overrideMethod(c$,"remove",
+$_V(c$,"remove",
 function(){
 this.checkConcurrentMod();
 if(!this.canRemove){
@@ -404,57 +404,57 @@ this.lastEntry.next=this.entry;
 }this.associatedMap.elementCount--;
 this.expectedModCount++;
 });
-c$=Clazz.p0p();
-Clazz.pu$h(self.c$);
-c$=Clazz.decorateAsClass(function(){
+c$=$_P();
+$_H();
+c$=$_C(function(){
 this.associatedMap=null;
-Clazz.instantialize(this,arguments);
+$_Z(this,arguments);
 },java.util.HashMap,"HashMapEntrySet",java.util.AbstractSet);
-Clazz.makeConstructor(c$,
+$_K(c$,
 function(a){
-Clazz.superConstructor(this,java.util.HashMap.HashMapEntrySet,[]);
+$_R(this,java.util.HashMap.HashMapEntrySet,[]);
 this.associatedMap=a;
 },"java.util.HashMap");
-Clazz.defineMethod(c$,"hashMap",
+$_M(c$,"hashMap",
 function(){
 return this.associatedMap;
 });
-Clazz.overrideMethod(c$,"size",
+$_V(c$,"size",
 function(){
 return this.associatedMap.elementCount;
 });
-Clazz.overrideMethod(c$,"clear",
+$_V(c$,"clear",
 function(){
 this.associatedMap.clear();
 });
-Clazz.overrideMethod(c$,"remove",
+$_V(c$,"remove",
 function(a){
 if(this.contains(a)){
 this.associatedMap.remove((a).getKey());
 return true;
 }return false;
 },"~O");
-Clazz.overrideMethod(c$,"contains",
+$_V(c$,"contains",
 function(a){
-if(Clazz.instanceOf(a,java.util.Map.Entry)){
+if($_O(a,java.util.Map.Entry)){
 var b=this.associatedMap.getEntry((a).getKey());
 return a.equals(b);
 }return false;
 },"~O");
-Clazz.overrideMethod(c$,"iterator",
+$_V(c$,"iterator",
 function(){
-return new java.util.HashMap.HashMapIterator(((Clazz.isClassDefined("java.util.HashMap$HashMapEntrySet$1")?0:java.util.HashMap.HashMapEntrySet.$HashMap$HashMapEntrySet$1$()),Clazz.innerTypeInstance(java.util.HashMap$HashMapEntrySet$1,this,null)),this.associatedMap);
+return new java.util.HashMap.HashMapIterator((($_D("java.util.HashMap$HashMapEntrySet$1")?0:java.util.HashMap.HashMapEntrySet.$HashMap$HashMapEntrySet$1$()),$_N(java.util.HashMap$HashMapEntrySet$1,this,null)),this.associatedMap);
 });
 c$.$HashMap$HashMapEntrySet$1$=function(){
-Clazz.pu$h(self.c$);
-c$=Clazz.declareAnonymous(java.util,"HashMap$HashMapEntrySet$1",null,java.util.MapEntry.Type);
-Clazz.overrideMethod(c$,"get",
+$_H();
+c$=$_W(java.util,"HashMap$HashMapEntrySet$1",null,java.util.MapEntry.Type);
+$_V(c$,"get",
 function(a){
 return a;
 },"java.util.MapEntry");
-c$=Clazz.p0p();
+c$=$_P();
 };
-c$=Clazz.p0p();
-Clazz.defineStatics(c$,
+c$=$_P();
+$_S(c$,
 "DEFAULT_SIZE",16);
 });

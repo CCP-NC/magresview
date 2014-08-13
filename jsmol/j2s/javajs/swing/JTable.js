@@ -16,47 +16,47 @@ this.tableModel = tableModel;
 this.bsSelectedCells =  new JU.BS ();
 this.bsSelectedRows =  new JU.BS ();
 }, "javajs.swing.AbstractTableModel");
-Clazz.overrideMethod (c$, "getSelectionModel", 
+$_V(c$, "getSelectionModel", 
 function () {
 return this;
 });
-Clazz.defineMethod (c$, "getColumnModel", 
+$_M(c$, "getColumnModel", 
 function () {
 return this;
 });
-Clazz.defineMethod (c$, "setPreferredScrollableViewportSize", 
+$_M(c$, "setPreferredScrollableViewportSize", 
 function (dimension) {
 this.width = dimension.width;
 this.height = dimension.height;
 }, "javajs.awt.Dimension");
-Clazz.defineMethod (c$, "clearSelection", 
+$_M(c$, "clearSelection", 
 function () {
 this.bsSelectedCells.clearAll ();
 this.bsSelectedRows.clearAll ();
 });
-Clazz.defineMethod (c$, "setRowSelectionAllowed", 
+$_M(c$, "setRowSelectionAllowed", 
 function (b) {
 this.rowSelectionAllowed = b;
 }, "~B");
-Clazz.defineMethod (c$, "setRowSelectionInterval", 
+$_M(c$, "setRowSelectionInterval", 
 function (i, j) {
 this.bsSelectedRows.clearAll ();
 this.bsSelectedRows.setBits (i, j);
 this.bsSelectedCells.clearAll ();
 }, "~N,~N");
-Clazz.defineMethod (c$, "setCellSelectionEnabled", 
+$_M(c$, "setCellSelectionEnabled", 
 function (enabled) {
 this.cellSelectionEnabled = enabled;
 }, "~B");
-Clazz.overrideMethod (c$, "addListSelectionListener", 
+$_V(c$, "addListSelectionListener", 
 function (listener) {
 this.selectionListener = listener;
 }, "~O");
-Clazz.overrideMethod (c$, "getColumn", 
+$_V(c$, "getColumn", 
 function (i) {
 return this.tableModel.getColumn (i);
 }, "~N");
-Clazz.overrideMethod (c$, "toHTML", 
+$_V(c$, "toHTML", 
 function () {
 var sb =  new JU.SB ();
 sb.append ("\n<table id='" + this.id + "_table' class='JTable' >");

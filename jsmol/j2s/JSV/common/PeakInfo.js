@@ -19,7 +19,6 @@ this.atoms = null;
 this.id = null;
 this.spectrum = null;
 this._match = null;
-this.atomKey = null;
 Clazz.instantialize (this, arguments);
 }, JSV.common, "PeakInfo");
 Clazz.makeConstructor (c$, 
@@ -43,7 +42,6 @@ this.filePathForwardSlash = (this.file == null ? null : this.file.$replace ('\\'
 this.model = JU.PT.getQuotedAttribute (s, "model");
 var isBaseModel = s.contains ("baseModel=\"\"");
 if (!isBaseModel) this.atoms = JU.PT.getQuotedAttribute (s, "atoms");
-this.atomKey = "," + this.atoms + ",";
 this.title = JU.PT.getQuotedAttribute (s, "title");
 this._match = JU.PT.getQuotedAttribute (s, "_match");
 this.xMax = JU.PT.parseFloat (JU.PT.getQuotedAttribute (s, "xMax"));
@@ -51,110 +49,110 @@ this.xMin = JU.PT.parseFloat (JU.PT.getQuotedAttribute (s, "xMin"));
 this.yMax = JU.PT.parseFloat (JU.PT.getQuotedAttribute (s, "yMax"));
 this.yMin = JU.PT.parseFloat (JU.PT.getQuotedAttribute (s, "yMin"));
 }, "~S");
-Clazz.defineMethod (c$, "isClearAll", 
+$_M(c$, "isClearAll", 
 function () {
 return (this.spectrum == null);
 });
-Clazz.defineMethod (c$, "getType", 
+$_M(c$, "getType", 
 function () {
 return this.type;
 });
-Clazz.defineMethod (c$, "getAtoms", 
+$_M(c$, "getAtoms", 
 function () {
 return this.atoms;
 });
-Clazz.defineMethod (c$, "getXMax", 
+$_M(c$, "getXMax", 
 function () {
 return this.xMax;
 });
-Clazz.defineMethod (c$, "getXMin", 
+$_M(c$, "getXMin", 
 function () {
 return this.xMin;
 });
-Clazz.defineMethod (c$, "getYMin", 
+$_M(c$, "getYMin", 
 function () {
 return this.yMin;
 });
-Clazz.defineMethod (c$, "getYMax", 
+$_M(c$, "getYMax", 
 function () {
 return this.yMax;
 });
-Clazz.defineMethod (c$, "getX", 
+$_M(c$, "getX", 
 function () {
 return (this.xMax + this.xMin) / 2;
 });
-Clazz.defineMethod (c$, "getMatch", 
+$_M(c$, "getMatch", 
 function () {
 return this._match;
 });
-c$.fixType = Clazz.defineMethod (c$, "fixType", 
- function (type) {
+c$.fixType = $_M(c$, "fixType", 
+($fz = function (type) {
 return (type.equals ("HNMR") ? "1HNMR" : type.equals ("CNMR") ? "13CNMR" : type);
-}, "~S");
-Clazz.overrideMethod (c$, "toString", 
+}, $fz.isPrivate = true, $fz), "~S");
+$_V(c$, "toString", 
 function () {
 return this.stringInfo;
 });
-Clazz.defineMethod (c$, "getIndex", 
+$_M(c$, "getIndex", 
 function () {
 return this.index;
 });
-Clazz.defineMethod (c$, "getTitle", 
+$_M(c$, "getTitle", 
 function () {
 return this.title;
 });
-Clazz.defineMethod (c$, "checkFileIndex", 
-function (filePath, sIndex, sAtomKey) {
-return (sAtomKey != null ? this.atomKey.indexOf (sAtomKey) >= 0 : sIndex.equals (this.index) && (filePath.equals (this.file) || filePath.equals (this.filePathForwardSlash)));
-}, "~S,~S,~S");
-Clazz.defineMethod (c$, "checkFileTypeModel", 
+$_M(c$, "checkFileIndex", 
+function (filePath, sIndex) {
+return (sIndex.equals (this.index) && (filePath.equals (this.file) || filePath.equals (this.filePathForwardSlash)));
+}, "~S,~S");
+$_M(c$, "checkFileTypeModel", 
 function (filePath, type, model) {
 return filePath.equals (this.file) && this.checkModel (model) && this.type.endsWith (type);
 }, "~S,~S,~S");
-Clazz.defineMethod (c$, "checkTypeModel", 
+$_M(c$, "checkTypeModel", 
 function (type, model) {
 return this.checkType (type) && this.checkModel (model);
 }, "~S,~S");
-Clazz.defineMethod (c$, "checkModel", 
- function (model) {
+$_M(c$, "checkModel", 
+($fz = function (model) {
 return (model != null && model.equals (this.model));
-}, "~S");
-Clazz.defineMethod (c$, "checkType", 
- function (type) {
+}, $fz.isPrivate = true, $fz), "~S");
+$_M(c$, "checkType", 
+($fz = function (type) {
 return (type.endsWith (this.type));
-}, "~S");
-Clazz.defineMethod (c$, "checkTypeMatch", 
+}, $fz.isPrivate = true, $fz), "~S");
+$_M(c$, "checkTypeMatch", 
 function (pi) {
 return (this.checkType (pi.type) && (this.checkId (pi._match) || this.checkModel (pi._match) || this.title.toUpperCase ().indexOf (pi._match) >= 0));
 }, "JSV.common.PeakInfo");
-Clazz.defineMethod (c$, "checkId", 
- function (match) {
-return (this.id != null && match != null && match.toUpperCase ().startsWith ("ID=") && ((match = match.substring (3)).equals (this.id) || match.startsWith ("#") && match.equals ("#" + this.index)));
-}, "~S");
-Clazz.defineMethod (c$, "getModel", 
+$_M(c$, "checkId", 
+($fz = function (match) {
+return (this.id != null && match != null && match.toUpperCase ().startsWith ("ID=") && match.substring (3).equals (this.id));
+}, $fz.isPrivate = true, $fz), "~S");
+$_M(c$, "getModel", 
 function () {
 return this.model;
 });
-Clazz.defineMethod (c$, "getFilePath", 
+$_M(c$, "getFilePath", 
 function () {
 return this.file;
 });
-Clazz.defineMethod (c$, "autoSelectOnLoad", 
+$_M(c$, "autoSelectOnLoad", 
 function () {
 return (this.type.startsWith ("GC"));
 });
-Clazz.defineMethod (c$, "setPixelRange", 
+$_M(c$, "setPixelRange", 
 function (x0, x1) {
 this.px0 = x0;
 this.px1 = x1;
 }, "~N,~N");
-Clazz.defineMethod (c$, "checkRange", 
+$_M(c$, "checkRange", 
 function (xPixel, xVal) {
 if (xPixel != 2147483647 ? (this.px0 <= xPixel && this.px1 >= xPixel) : xVal >= this.xMin && xVal <= this.xMax) {
 return Math.abs (xVal - this.getX ());
 }return 1e100;
 }, "~N,~N");
-Clazz.defineMethod (c$, "getXPixel", 
+$_M(c$, "getXPixel", 
 function () {
 return Clazz.doubleToInt ((this.px0 + this.px1) / 2);
 });

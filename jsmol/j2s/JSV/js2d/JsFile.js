@@ -5,7 +5,7 @@ this.name = null;
 this.fullName = null;
 Clazz.instantialize (this, arguments);
 }, JSV.js2d, "JsFile", null, javajs.api.GenericFileInterface);
-c$.newFile = Clazz.defineMethod (c$, "newFile", 
+c$.newFile = $_M(c$, "newFile", 
 function (name) {
 return  new JSV.js2d.JsFile (name);
 }, "~S");
@@ -14,37 +14,37 @@ function (name) {
 this.name = name.$replace ('\\', '/');
 this.fullName = name;
 if (!this.fullName.startsWith ("/") && JSV.common.JSVFileManager.urlTypeIndex (name) < 0) this.fullName = JSV.common.JSVFileManager.jsDocumentBase + "/" + this.fullName;
-this.fullName = JU.PT.rep (this.fullName, "/./", "/");
+this.fullName = JU.PT.simpleReplace (this.fullName, "/./", "/");
 name = name.substring (name.lastIndexOf ("/") + 1);
 }, "~S");
-Clazz.overrideMethod (c$, "getParentAsFile", 
+$_V(c$, "getParentAsFile", 
 function () {
 var pt = this.fullName.lastIndexOf ("/");
 return (pt < 0 ? null :  new JSV.js2d.JsFile (this.fullName.substring (0, pt)));
 });
-Clazz.overrideMethod (c$, "getFullPath", 
+$_V(c$, "getFullPath", 
 function () {
 return this.fullName;
 });
-Clazz.overrideMethod (c$, "getName", 
+$_V(c$, "getName", 
 function () {
 return this.name;
 });
-Clazz.overrideMethod (c$, "isDirectory", 
+$_V(c$, "isDirectory", 
 function () {
 return this.fullName.endsWith ("/");
 });
-Clazz.overrideMethod (c$, "length", 
+$_V(c$, "length", 
 function () {
 return 0;
 });
-c$.getURLContents = Clazz.defineMethod (c$, "getURLContents", 
+c$.getBufferedURLInputStream = $_M(c$, "getBufferedURLInputStream", 
 function (url, outputBytes, post) {
 try {
 var conn = url.openConnection ();
 if (outputBytes != null) conn.outputBytes (outputBytes);
  else if (post != null) conn.outputString (post);
-return conn.getContents ();
+return conn.getSB ();
 } catch (e) {
 if (Clazz.exceptionOf (e, Exception)) {
 return e.toString ();

@@ -1,5 +1,5 @@
 Clazz.declarePackage ("JSV.source");
-Clazz.load (["JU.Lst"], "JSV.source.JDXHeader", null, function () {
+Clazz.load (["JU.List"], "JSV.source.JDXHeader", null, function () {
 c$ = Clazz.decorateAsClass (function () {
 this.title = "";
 this.jcampdx = "5.01";
@@ -15,49 +15,49 @@ this.headerTable = null;
 Clazz.instantialize (this, arguments);
 }, JSV.source, "JDXHeader");
 Clazz.prepareFields (c$, function () {
-this.headerTable =  new JU.Lst ();
+this.headerTable =  new JU.List ();
 });
-Clazz.defineMethod (c$, "setTitle", 
+$_M(c$, "setTitle", 
 function (title) {
 this.title = title;
 }, "~S");
-Clazz.defineMethod (c$, "setJcampdx", 
+$_M(c$, "setJcampdx", 
 function (versionNum) {
 this.jcampdx = versionNum;
 }, "~S");
-Clazz.defineMethod (c$, "setDataType", 
+$_M(c$, "setDataType", 
 function (dataType) {
 this.dataType = dataType;
 }, "~S");
-Clazz.defineMethod (c$, "setDataClass", 
+$_M(c$, "setDataClass", 
 function (dataClass) {
 this.dataClass = dataClass;
 }, "~S");
-Clazz.defineMethod (c$, "setOrigin", 
+$_M(c$, "setOrigin", 
 function (origin) {
 this.origin = origin;
 }, "~S");
-Clazz.defineMethod (c$, "setOwner", 
+$_M(c$, "setOwner", 
 function (owner) {
 this.owner = owner;
 }, "~S");
-Clazz.defineMethod (c$, "setLongDate", 
+$_M(c$, "setLongDate", 
 function (longDate) {
 this.longDate = longDate;
 }, "~S");
-Clazz.defineMethod (c$, "setDate", 
+$_M(c$, "setDate", 
 function (date) {
 this.date = date;
 }, "~S");
-Clazz.defineMethod (c$, "setTime", 
+$_M(c$, "setTime", 
 function (time) {
 this.time = time;
 }, "~S");
-Clazz.defineMethod (c$, "getTitle", 
+$_M(c$, "getTitle", 
 function () {
 return this.title;
 });
-c$.getTypeName = Clazz.defineMethod (c$, "getTypeName", 
+c$.getTypeName = $_M(c$, "getTypeName", 
 function (type) {
 type = type.toUpperCase ();
 for (var i = 0; i < JSV.source.JDXHeader.typeNames.length; i++) if (JSV.source.JDXHeader.typeNames[i].startsWith (type)) {
@@ -65,51 +65,51 @@ return JSV.source.JDXHeader.typeNames[i].substring (18);
 }
 return type;
 }, "~S");
-Clazz.defineMethod (c$, "getQualifiedDataType", 
+$_M(c$, "getQualifiedDataType", 
 function () {
 return (this.qualifiedType == null ? (this.qualifiedType = JSV.source.JDXHeader.getTypeName (this.dataType)) : this.qualifiedType);
 });
-Clazz.defineMethod (c$, "getJcampdx", 
+$_M(c$, "getJcampdx", 
 function () {
 return this.jcampdx;
 });
-Clazz.defineMethod (c$, "getDataType", 
+$_M(c$, "getDataType", 
 function () {
 return this.dataType;
 });
-Clazz.defineMethod (c$, "getOrigin", 
+$_M(c$, "getOrigin", 
 function () {
 return this.origin;
 });
-Clazz.defineMethod (c$, "getOwner", 
+$_M(c$, "getOwner", 
 function () {
 return this.owner;
 });
-Clazz.defineMethod (c$, "getLongDate", 
+$_M(c$, "getLongDate", 
 function () {
 return this.longDate;
 });
-Clazz.defineMethod (c$, "getDate", 
+$_M(c$, "getDate", 
 function () {
 return this.date;
 });
-Clazz.defineMethod (c$, "getTime", 
+$_M(c$, "getTime", 
 function () {
 return this.time;
 });
-Clazz.defineMethod (c$, "getDataClass", 
+$_M(c$, "getDataClass", 
 function () {
 return this.dataClass;
 });
-Clazz.defineMethod (c$, "setHeaderTable", 
+$_M(c$, "setHeaderTable", 
 function (table) {
 this.headerTable = table;
-}, "JU.Lst");
-Clazz.defineMethod (c$, "getHeaderTable", 
+}, "JU.List");
+$_M(c$, "getHeaderTable", 
 function () {
 return this.headerTable;
 });
-Clazz.defineMethod (c$, "getHeaderRowDataAsArray", 
+$_M(c$, "getHeaderRowDataAsArray", 
 function (addDataClass, nMore) {
 var rowData =  new Array ((addDataClass ? 6 : 5) + this.headerTable.size () + nMore);
 var i = 0;
@@ -119,16 +119,10 @@ rowData[i++] = ["##DATA TYPE", this.dataType];
 if (addDataClass) rowData[i++] = ["##DATA CLASS", this.dataClass];
 rowData[i++] = ["##ORIGIN", this.origin];
 rowData[i++] = ["##OWNER", this.owner];
-for (var j = 0; j < this.headerTable.size (); j++) rowData[i++] = this.getRow (j);
+for (var j = 0; j < this.headerTable.size (); j++) rowData[i++] = this.headerTable.get (j);
 
 return rowData;
 }, "~B,~N");
-Clazz.defineMethod (c$, "getRow", 
- function (j) {
-var s = this.headerTable.get (j);
-{
-return [s[0], JU.PT.rep(s[1], "<", "&lt;")];
-}}, "~N");
 Clazz.defineStatics (c$,
 "typeNames", ["ND NMR SPECTRUM   NMR", "NMR SPECTRUM      NMR", "INFRARED SPECTRUM IR", "MASS SPECTRUM     MS", "RAMAN SPECTRUM    RAMAN", "GAS CHROMATOGRAM  GC", "UV/VIS SPECTRUM   UV/VIS"]);
 });

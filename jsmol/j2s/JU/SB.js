@@ -9,43 +9,43 @@ function () {
 {
 this.s = "";
 }});
-c$.newN = Clazz.defineMethod (c$, "newN", 
+c$.newN = $_M(c$, "newN", 
 function (n) {
 {
 return new JU.SB();
 }}, "~N");
-c$.newS = Clazz.defineMethod (c$, "newS", 
+c$.newS = $_M(c$, "newS", 
 function (s) {
 {
 var sb = new JU.SB();
 sb.s = s;
 return sb;
 }}, "~S");
-Clazz.defineMethod (c$, "append", 
+$_M(c$, "append", 
 function (s) {
 {
 this.s += s
 }return this;
 }, "~S");
-Clazz.defineMethod (c$, "appendC", 
+$_M(c$, "appendC", 
 function (c) {
 {
 this.s += c;
 }return this;
 }, "~S");
-Clazz.defineMethod (c$, "appendI", 
+$_M(c$, "appendI", 
 function (i) {
 {
 this.s += i
 }return this;
 }, "~N");
-Clazz.defineMethod (c$, "appendB", 
+$_M(c$, "appendB", 
 function (b) {
 {
 this.s += b
 }return this;
 }, "~B");
-Clazz.defineMethod (c$, "appendF", 
+$_M(c$, "appendF", 
 function (f) {
 {
 var sf = "" + f;
@@ -54,7 +54,7 @@ sf += ".0" ;
 this.s += sf;
 }return this;
 }, "~N");
-Clazz.defineMethod (c$, "appendD", 
+$_M(c$, "appendD", 
 function (d) {
 {
 var sf = "" + d;
@@ -63,76 +63,71 @@ sf += ".0" ;
 this.s += sf;
 }return this;
 }, "~N");
-Clazz.defineMethod (c$, "appendSB", 
+$_M(c$, "appendSB", 
 function (buf) {
 {
 this.s += buf.s;
 }return this;
 }, "JU.SB");
-Clazz.defineMethod (c$, "appendO", 
+$_M(c$, "appendO", 
 function (data) {
 if (data != null) {
 {
 this.s += data.toString();
 }}return this;
 }, "~O");
-Clazz.defineMethod (c$, "appendCB", 
+$_M(c$, "appendCB", 
 function (cb, off, len) {
 {
 for (var i = len,j=off; --i >= 0;)
 this.s += cb[j++];
 }}, "~A,~N,~N");
-Clazz.overrideMethod (c$, "toString", 
+$_V(c$, "toString", 
 function () {
 {
 return this.s;
 }});
-Clazz.defineMethod (c$, "length", 
+$_M(c$, "length", 
 function () {
 {
 return this.s.length;
 }});
-Clazz.defineMethod (c$, "indexOf", 
+$_M(c$, "indexOf", 
 function (s) {
 {
 return this.s.indexOf(s);
 }}, "~S");
-Clazz.defineMethod (c$, "charAt", 
+$_M(c$, "charAt", 
 function (i) {
 {
 return this.s.charAt(i);
 }}, "~N");
-Clazz.defineMethod (c$, "charCodeAt", 
-function (i) {
-{
-return this.s.charCodeAt(i);
-}}, "~N");
-Clazz.defineMethod (c$, "setLength", 
+$_M(c$, "setLength", 
 function (n) {
 {
 this.s = this.s.substring(0, n);
 }}, "~N");
-Clazz.defineMethod (c$, "lastIndexOf", 
+$_M(c$, "lastIndexOf", 
 function (s) {
 {
 return this.s.lastIndexOf(s);
 }}, "~S");
-Clazz.defineMethod (c$, "indexOf2", 
+$_M(c$, "indexOf2", 
 function (s, i) {
 {
 return this.s.indexOf(s, i);
 }}, "~S,~N");
-Clazz.defineMethod (c$, "substring", 
+$_M(c$, "substring", 
 function (i) {
 {
 return this.s.substring(i);
 }}, "~N");
-Clazz.defineMethod (c$, "substring2", 
+$_M(c$, "substring2", 
 function (i, j) {
 {
 return this.s.substring(i, j);
 }}, "~N,~N");
-Clazz.defineMethod (c$, "toBytes", 
+$_M(c$, "toBytes", 
 function (off, len) {
 if (len < 0) len = this.length () - off;
 var b =  Clazz.newByteArray (len, 0);

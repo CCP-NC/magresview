@@ -8,12 +8,12 @@ Clazz.makeConstructor (c$,
 function () {
 Clazz.superConstructor (this, JSV.source.AnIMLReader, []);
 });
-Clazz.overrideMethod (c$, "getXML", 
+$_V(c$, "getXML", 
 function (br) {
 try {
 this.source =  new JSV.source.JDXSource (0, this.filePath);
 this.getSimpleXmlReader (br);
-this.parser.nextEvent ();
+this.reader.nextEvent ();
 this.processXML (0, 3);
 if (!this.checkPointCount ()) return null;
 this.xFactor = 1;
@@ -38,7 +38,7 @@ throw e1;
 }
 return this.source;
 }, "java.io.BufferedReader");
-Clazz.overrideMethod (c$, "processTag", 
+$_V(c$, "processTag", 
 function (tagId) {
 switch (tagId) {
 case 0:
@@ -57,11 +57,11 @@ case 3:
 this.inResult = true;
 return true;
 default:
-System.out.println ("AnIMLReader not processing tag " + JSV.source.XMLReader.tagNames[tagId]);
+System.out.println ("AnIMLSource not processing tag " + JSV.source.XMLReader.tagNames[tagId] + "!");
 return false;
 }
 }, "~N");
-Clazz.overrideMethod (c$, "processEndTag", 
+$_V(c$, "processEndTag", 
 function (tagId) {
 switch (tagId) {
 case 3:
@@ -70,46 +70,48 @@ this.inResult = false;
 break;
 }
 }, "~N");
-Clazz.defineMethod (c$, "processAuditTrail", 
- function () {
+$_M(c$, "processAuditTrail", 
+($fz = function () {
 if (this.tagName.equals ("user")) {
-this.parser.qualifiedValue ();
+this.reader.qualifiedValue ();
 } else if (this.tagName.equals ("timestamp")) {
-this.parser.qualifiedValue ();
-}});
-Clazz.defineMethod (c$, "processSampleSet", 
- function () {
+this.reader.qualifiedValue ();
+}}, $fz.isPrivate = true, $fz));
+$_M(c$, "processSampleSet", 
+($fz = function () {
 if (this.tagName.equals ("sample")) this.samplenum++;
  else if (this.tagName.equals ("parameter")) {
-this.attrList = this.parser.getAttrValueLC ("name");
+this.attrList = this.reader.getAttrValueLC ("name");
 if (this.attrList.equals ("name")) {
-this.parser.qualifiedValue ();
+this.reader.qualifiedValue ();
 } else if (this.attrList.equals ("owner")) {
-this.parser.qualifiedValue ();
+this.reader.qualifiedValue ();
 } else if (this.attrList.equals ("molecular formula")) {
-this.molForm = this.parser.qualifiedValue ();
+this.molForm = this.reader.qualifiedValue ();
 } else if (this.attrList.equals ("cas registry number")) {
-this.casRN = this.parser.qualifiedValue ();
-}}});
-Clazz.defineMethod (c$, "processExperimentStepSet", 
- function () {
+this.casRN = this.reader.qualifiedValue ();
+}}}, $fz.isPrivate = true, $fz));
+$_M(c$, "processExperimentStepSet", 
+($fz = function () {
+System.out.println ("AnIML experiment " + this.tagName);
 if (this.tagName.equals ("result")) {
 this.inResult = true;
 } else if (this.tagName.equals ("sampleref")) {
-if (this.parser.getAttrValueLC ("role").contains ("samplemeasurement")) this.sampleID = this.parser.getAttrValue ("sampleID");
+if (this.reader.getAttrValueLC ("role").contains ("samplemeasurement")) this.sampleID = this.reader.getAttrValue ("sampleID");
 } else if (this.tagName.equals ("author")) {
 this.process (11, true);
 } else if (this.tagName.equals ("timestamp")) {
-this.LongDate = this.parser.thisValue ();
+this.LongDate = this.reader.thisValue ();
 } else if (this.tagName.equals ("technique")) {
-this.techname = this.parser.getAttrValue ("name").toUpperCase () + " SPECTRUM";
+this.techname = this.reader.getAttrValue ("name").toUpperCase () + " SPECTRUM";
 } else if (this.tagName.equals ("vectorset") || this.tagName.equals ("seriesset") && this.inResult) {
-this.npoints = Integer.parseInt (this.parser.getAttrValue ("length"));
+this.npoints = Integer.parseInt (this.reader.getAttrValue ("length"));
+System.out.println ("AnIML No. of points= " + this.npoints);
 this.xaxisData =  Clazz.newDoubleArray (this.npoints, 0);
 this.yaxisData =  Clazz.newDoubleArray (this.npoints, 0);
 } else if (this.tagName.equals ("vector") || this.tagName.equals ("series") && this.inResult) {
-var axisLabel = this.parser.getAttrValue ("name");
-var dependency = this.parser.getAttrValueLC ("dependency");
+var axisLabel = this.reader.getAttrValue ("name");
+var dependency = this.reader.getAttrValueLC ("dependency");
 if (dependency.equals ("independent")) {
 this.xUnits = axisLabel;
 this.getXValues ();
@@ -117,62 +119,63 @@ this.getXValues ();
 this.yUnits = axisLabel;
 this.getYValues ();
 }} else if (this.tagName.equals ("parameter")) {
-if ((this.attrList = this.parser.getAttrValueLC ("name")).equals ("identifier")) {
-this.title = this.parser.qualifiedValue ();
+if ((this.attrList = this.reader.getAttrValueLC ("name")).equals ("identifier")) {
+this.title = this.reader.qualifiedValue ();
 } else if (this.attrList.equals ("nucleus")) {
-this.obNucleus = this.parser.qualifiedValue ();
+this.obNucleus = this.reader.qualifiedValue ();
 } else if (this.attrList.equals ("observefrequency")) {
-this.StrObFreq = this.parser.qualifiedValue ();
+this.StrObFreq = this.reader.qualifiedValue ();
 this.obFreq = Double.parseDouble (this.StrObFreq);
 } else if (this.attrList.equals ("referencepoint")) {
-this.refPoint = Double.parseDouble (this.parser.qualifiedValue ());
+this.refPoint = Double.parseDouble (this.reader.qualifiedValue ());
 } else if (this.attrList.equals ("sample path length")) {
-this.pathlength = this.parser.qualifiedValue ();
+this.pathlength = this.reader.qualifiedValue ();
 } else if (this.attrList.equals ("scanmode")) {
-this.parser.thisValue ();
+this.reader.thisValue ();
 } else if (this.attrList.equals ("manufacturer")) {
-this.vendor = this.parser.thisValue ();
+this.vendor = this.reader.thisValue ();
 } else if (this.attrList.equals ("model name")) {
-this.modelType = this.parser.thisValue ();
+this.modelType = this.reader.thisValue ();
 } else if (this.attrList.equals ("resolution")) {
-this.resolution = this.parser.qualifiedValue ();
-}}});
-Clazz.defineMethod (c$, "getXValues", 
- function () {
-this.parser.nextTag ();
-if (this.parser.getTagName ().equals ("autoincrementedvalueset")) {
-this.parser.nextTag ();
-if (this.parser.getTagName ().equals ("startvalue")) this.firstX = Double.parseDouble (this.parser.qualifiedValue ());
+this.resolution = this.reader.qualifiedValue ();
+}}}, $fz.isPrivate = true, $fz));
+$_M(c$, "getXValues", 
+($fz = function () {
+this.reader.nextTag ();
+if (this.reader.getTagName ().equals ("autoincrementedvalueset")) {
+this.reader.nextTag ();
+if (this.reader.getTagName ().equals ("startvalue")) this.firstX = Double.parseDouble (this.reader.qualifiedValue ());
 this.nextStartTag ();
-if (this.parser.getTagName ().equals ("increment")) this.deltaX = Double.parseDouble (this.parser.qualifiedValue ());
+if (this.reader.getTagName ().equals ("increment")) this.deltaX = Double.parseDouble (this.reader.qualifiedValue ());
 }if (!this.inResult) {
 this.nextStartTag ();
-this.xUnits = this.parser.getAttrValue ("label");
+this.xUnits = this.reader.getAttrValue ("label");
 }this.increasing = (this.deltaX > 0 ? true : false);
 this.continuous = true;
 for (var j = 0; j < this.npoints; j++) this.xaxisData[j] = this.firstX + (this.deltaX * j);
 
 this.lastX = this.xaxisData[this.npoints - 1];
-});
-Clazz.defineMethod (c$, "nextStartTag", 
- function () {
-this.parser.nextStartTag ();
-while (this.parser.getTagType () == 6) {
-this.parser.nextStartTag ();
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "nextStartTag", 
+($fz = function () {
+this.reader.nextStartTag ();
+while (this.reader.getTagType () == 6) {
+this.reader.nextStartTag ();
 }
-});
-Clazz.defineMethod (c$, "getYValues", 
- function () {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "getYValues", 
+($fz = function () {
 var bc =  new JU.BC ();
-var vectorType = this.parser.getAttrValueLC ("type");
-if (vectorType.length == 0) vectorType = this.parser.getAttrValueLC ("vectorType");
-this.parser.nextTag ();
-this.tagName = this.parser.getTagName ();
+var vectorType = this.reader.getAttrValueLC ("type");
+if (vectorType.length == 0) vectorType = this.reader.getAttrValueLC ("vectorType");
+this.reader.nextTag ();
+this.tagName = this.reader.getTagName ();
 if (this.tagName.equals ("individualvalueset")) {
-for (var ii = 0; ii < this.npoints; ii++) this.yaxisData[ii] = Double.parseDouble (this.parser.qualifiedValue ());
+for (var ii = 0; ii < this.npoints; ii++) this.yaxisData[ii] = Double.parseDouble (this.reader.qualifiedValue ());
 
+System.out.println (this.npoints + " individual Y values now read");
 } else if (this.tagName.equals ("encodedvalueset")) {
-this.attrList = this.parser.getCharacters ();
+this.attrList = this.reader.getCharacters ();
 var dataArray = JU.Base64.decodeBase64 (this.attrList);
 if (dataArray.length != 0) {
 if (vectorType.equals ("float64")) {
@@ -181,14 +184,14 @@ for (var i = 0, pt = 0; i < this.npoints; i++, pt += 8) this.yaxisData[i] = bc.b
 } else {
 for (var i = 0, pt = 0; i < this.npoints; i++, pt += 4) this.yaxisData[i] = bc.bytesToFloat (dataArray, pt, false);
 
-}}}this.parser.nextStartTag ();
-this.tagName = this.parser.getTagName ();
-this.yUnits = this.parser.getAttrValue ("label");
+}}}this.reader.nextStartTag ();
+this.tagName = this.reader.getTagName ();
+this.yUnits = this.reader.getAttrValue ("label");
 this.firstY = this.yaxisData[0];
-});
-Clazz.defineMethod (c$, "processAuthor", 
- function () {
-if (this.tagName.equals ("name")) this.owner = this.parser.thisValue ();
- else if (this.tagName.contains ("location")) this.origin = this.parser.thisValue ();
-});
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "processAuthor", 
+($fz = function () {
+if (this.tagName.equals ("name")) this.owner = this.reader.thisValue ();
+ else if (this.tagName.contains ("location")) this.origin = this.reader.thisValue ();
+}, $fz.isPrivate = true, $fz));
 });

@@ -1,9 +1,9 @@
 // BH adjusted to have only one sort method.
 
-Clazz.load(["java.util.AbstractList","$.RandomAccess"],"java.util.Arrays",["java.lang.ArrayIndexOutOfBoundsException","$.IllegalArgumentException","$.NullPointerException"],function(){
-c$=Clazz.declareType(java.util,"Arrays");
+$_L(["java.util.AbstractList","$.RandomAccess"],"java.util.Arrays",["java.lang.ArrayIndexOutOfBoundsException","$.IllegalArgumentException","$.NullPointerException"],function(){
+c$=$_T(java.util,"Arrays");
 
-c$.sort=Clazz.overrideMethod(c$,"sort",
+c$.sort=$_V(c$,"sort",
 function(a,c,d,e){
   switch (arguments.length) {
   case 1:
@@ -71,13 +71,13 @@ function(a,c,d,e){
   }
 });
 
-c$.rangeCheck=Clazz.defineMethod(c$,"rangeCheck",
+c$.rangeCheck=$_M(c$,"rangeCheck",
 ($fz=function(arrayLen,fromIndex,toIndex){
 if(fromIndex>toIndex)throw new IllegalArgumentException("fromIndex("+fromIndex+") > toIndex("+toIndex+")");
 if(fromIndex<0)throw new ArrayIndexOutOfBoundsException(fromIndex);
 if(toIndex>arrayLen)throw new ArrayIndexOutOfBoundsException(toIndex);
 },$fz.isPrivate=true,$fz),"~N,~N,~N");
-c$.binarySearch=Clazz.defineMethod(c$,"binarySearch",
+c$.binarySearch=$_M(c$,"binarySearch",
 function(a,key){
 var low=0;
 var high=a.length-1;
@@ -90,7 +90,7 @@ else return mid;
 }
 return-(low+1);
 },"~A,~N");
-c$.binarySearch=Clazz.defineMethod(c$,"binarySearch",
+c$.binarySearch=$_M(c$,"binarySearch",
 function(a,key){
 var low=0;
 var high=a.length-1;
@@ -104,7 +104,7 @@ else return mid;
 }
 return-(low+1);
 },"~A,~O");
-c$.binarySearch=Clazz.defineMethod(c$,"binarySearch",
+c$.binarySearch=$_M(c$,"binarySearch",
 function(a,key,c){
 if(c==null)return java.util.Arrays.binarySearch(a,key);
 var low=0;
@@ -119,7 +119,7 @@ else return mid;
 }
 return-(low+1);
 },"~A,~O,java.util.Comparator");
-c$.equals=Clazz.defineMethod(c$,"equals",
+c$.equals=$_M(c$,"equals",
 function(a,a2){
 if(a===a2)return true;
 if(a==null||a2==null)return false;
@@ -134,7 +134,7 @@ if(!(o1==null?o2==null:(o1.equals==null?o1==o2:o1.equals(o2))))return false;
 return true;
 },"~A,~A");
 
-c$.fill=Clazz.overrideMethod(c$,"fill",
+c$.fill=$_V(c$,"fill",
 function(a,fromIndex,toIndex,val){
 if (arguments.length == 2) {
 		val = fromIndex;
@@ -145,40 +145,40 @@ if (arguments.length == 2) {
 	for(var i=fromIndex;i<toIndex;i++)a[i]=val;
 });
 
-c$.asList=Clazz.defineMethod(c$,"asList",
+c$.asList=$_M(c$,"asList",
 function(a){
 return new java.util.Arrays.ArrayList(a);
 },"~A");
-Clazz.pu$h(self.c$);
-c$=Clazz.decorateAsClass(function(){
+$_H();
+c$=$_C(function(){
 this.a=null;
-Clazz.instantialize(this,arguments);
+$_Z(this,arguments);
 },java.util.Arrays,"ArrayList",java.util.AbstractList,[java.util.RandomAccess,java.io.Serializable]);
-Clazz.makeConstructor(c$,
+$_K(c$,
 function(a){
-Clazz.superConstructor(this,java.util.Arrays.ArrayList,[]);
+$_R(this,java.util.Arrays.ArrayList,[]);
 if(a==null)throw new NullPointerException();
 this.a=a;
 },"~A");
-Clazz.overrideMethod(c$,"size",
+$_V(c$,"size",
 function(){
 return this.a.length;
 });
-Clazz.defineMethod(c$,"toArray",
+$_M(c$,"toArray",
 function(){
 return this.a.clone();
 });
-Clazz.overrideMethod(c$,"get",
+$_V(c$,"get",
 function(a){
 return this.a[a];
 },"~N");
-Clazz.overrideMethod(c$,"set",
+$_V(c$,"set",
 function(a,b){
 var c=this.a[a];
 this.a[a]=b;
 return c;
 },"~N,~O");
-Clazz.overrideMethod(c$,"indexOf",
+$_V(c$,"indexOf",
 function(a){
 if(a==null){
 for(var b=0;b<this.a.length;b++)if(this.a[b]==null)return b;
@@ -188,11 +188,11 @@ for(var b=0;b<this.a.length;b++)if(a.equals(this.a[b]))return b;
 
 }return-1;
 },"~O");
-Clazz.overrideMethod(c$,"contains",
+$_V(c$,"contains",
 function(a){
 return this.indexOf(a)!=-1;
 },"~O");
-c$=Clazz.p0p();
-Clazz.defineStatics(c$,
+c$=$_P();
+$_S(c$,
 "INSERTIONSORT_THRESHOLD",7);
 });

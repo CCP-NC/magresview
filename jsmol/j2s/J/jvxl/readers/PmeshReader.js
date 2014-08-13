@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.jvxl.readers");
-Clazz.load (["J.jvxl.readers.PolygonFileReader"], "J.jvxl.readers.PmeshReader", ["JU.P3", "J.jvxl.data.JvxlCoder", "JU.Logger"], function () {
+Clazz.load (["J.jvxl.readers.PolygonFileReader"], "J.jvxl.readers.PmeshReader", ["JU.P3", "J.jvxl.data.JvxlCoder", "J.util.Logger"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.isBinary = false;
 this.nPolygons = 0;
@@ -21,11 +21,11 @@ Clazz.makeConstructor (c$,
 function () {
 Clazz.superConstructor (this, J.jvxl.readers.PmeshReader, []);
 });
-Clazz.overrideMethod (c$, "init2", 
+$_V(c$, "init2", 
 function (sg, br) {
 this.init2PR (sg, br);
 }, "J.jvxl.readers.SurfaceGenerator,java.io.BufferedReader");
-Clazz.defineMethod (c$, "init2PR", 
+$_M(c$, "init2PR", 
 function (sg, br) {
 this.init2PFR (sg, br);
 var fileName = (sg.getReaderData ())[0];
@@ -35,12 +35,12 @@ this.setHeader ();
 this.isBinary = this.checkBinary (fileName);
 this.isClosedFace = !this.isBinary;
 }, "J.jvxl.readers.SurfaceGenerator,java.io.BufferedReader");
-Clazz.defineMethod (c$, "setHeader", 
+$_M(c$, "setHeader", 
 function () {
 this.jvxlFileHeaderBuffer.append (this.type + " file format\nvertices and triangles only\n");
 J.jvxl.data.JvxlCoder.jvxlCreateHeaderWithoutTitleOrAtoms (this.volumeData, this.jvxlFileHeaderBuffer);
 });
-Clazz.defineMethod (c$, "checkBinary", 
+$_M(c$, "checkBinary", 
 function (fileName) {
 try {
 this.br.mark (4);
@@ -60,12 +60,12 @@ throw e;
 }
 return false;
 }, "~S");
-Clazz.overrideMethod (c$, "getSurfaceData", 
+$_V(c$, "getSurfaceData", 
 function () {
-if (this.readVerticesAndPolygons ()) JU.Logger.info ((this.isBinary ? "binary " : "") + this.type + " file contains " + this.nVertices + " vertices and " + this.nPolygons + " polygons for " + this.nTriangles + " triangles");
- else JU.Logger.error (this.params.fileName + ": " + (this.pmeshError == null ? "Error reading pmesh data " : this.pmeshError));
+if (this.readVerticesAndPolygons ()) J.util.Logger.info ((this.isBinary ? "binary " : "") + this.type + " file contains " + this.nVertices + " vertices and " + this.nPolygons + " polygons for " + this.nTriangles + " triangles");
+ else J.util.Logger.error (this.params.fileName + ": " + (this.pmeshError == null ? "Error reading pmesh data " : this.pmeshError));
 });
-Clazz.defineMethod (c$, "readVerticesAndPolygons", 
+$_M(c$, "readVerticesAndPolygons", 
 function () {
 try {
 if (this.isBinary && !this.readBinaryHeader ()) return false;
@@ -79,7 +79,7 @@ throw e;
 }
 return false;
 });
-Clazz.defineMethod (c$, "readBinaryHeader", 
+$_M(c$, "readBinaryHeader", 
 function () {
 this.pmeshError = "could not read binary Pmesh file header";
 try {
@@ -100,11 +100,11 @@ throw e;
 this.pmeshError = null;
 return true;
 });
-Clazz.defineMethod (c$, "readVertices", 
+$_M(c$, "readVertices", 
 function () {
 return this.readVerticesPM ();
 });
-Clazz.defineMethod (c$, "readVerticesPM", 
+$_M(c$, "readVerticesPM", 
 function () {
 this.pmeshError = this.type + " ERROR: vertex count must be positive";
 if (!this.isBinary) this.nVertices = this.getInt ();
@@ -113,22 +113,23 @@ if (this.nVertices <= 0) {
 this.pmeshError += " (" + this.nVertices + ")";
 return false;
 }this.pmeshError = this.type + " ERROR: invalid vertex list";
+var pt =  new JU.P3 ();
 this.vertexMap =  Clazz.newIntArray (this.nVertices, 0);
 for (var i = 0; i < this.nVertices; i++) {
-var pt = JU.P3.new3 (this.getFloat (), this.getFloat (), this.getFloat ());
+pt.set (this.getFloat (), this.getFloat (), this.getFloat ());
 if (this.isAnisotropic) this.setVertexAnisotropy (pt);
-if (JU.Logger.debugging) JU.Logger.debug (i + ": " + pt);
-this.vertexMap[i] = this.addVertexCopy (pt, 0, i, false);
+if (J.util.Logger.debugging) J.util.Logger.debug (i + ": " + pt);
+this.vertexMap[i] = this.addVertexCopy (pt, 0, i);
 if (this.onePerLine) this.iToken = 2147483647;
 }
 this.pmeshError = null;
 return true;
 });
-Clazz.defineMethod (c$, "readPolygons", 
+$_M(c$, "readPolygons", 
 function () {
 return this.readPolygonsPM ();
 });
-Clazz.defineMethod (c$, "readPolygonsPM", 
+$_M(c$, "readPolygonsPM", 
 function () {
 this.pmeshError = this.type + " ERROR: polygon count must be zero or positive";
 if (!this.isBinary) this.nPolygons = this.getInt ();
@@ -165,21 +166,21 @@ this.addTriangleCheck (vertices[0], vertices[1], vertices[2], 7, 0, false, 0);
 if (this.isBinary) this.nBytes = this.binarydoc.getPosition ();
 return true;
 });
-Clazz.defineMethod (c$, "nextToken", 
- function () {
+$_M(c$, "nextToken", 
+($fz = function () {
 while (this.iToken >= this.tokens.length) {
 this.iToken = 0;
 this.readLine ();
 this.tokens = this.getTokens ();
 }
 return this.tokens[this.iToken++];
-});
-Clazz.defineMethod (c$, "getInt", 
- function () {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "getInt", 
+($fz = function () {
 return (this.isBinary ? this.binarydoc.readInt () : this.parseIntStr (this.nextToken ()));
-});
-Clazz.defineMethod (c$, "getFloat", 
- function () {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "getFloat", 
+($fz = function () {
 return (this.isBinary ? this.binarydoc.readFloat () : this.parseFloatStr (this.nextToken ()));
-});
+}, $fz.isPrivate = true, $fz));
 });

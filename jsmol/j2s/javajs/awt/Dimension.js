@@ -8,7 +8,7 @@ Clazz.makeConstructor (c$,
 function (w, h) {
 this.set (w, h);
 }, "~N,~N");
-Clazz.defineMethod (c$, "set", 
+$_M(c$, "set", 
 function (w, h) {
 this.width = w;
 this.height = h;

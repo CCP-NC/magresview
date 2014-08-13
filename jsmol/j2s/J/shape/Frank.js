@@ -13,50 +13,50 @@ this.dx = 0;
 this.dy = 0;
 Clazz.instantialize (this, arguments);
 }, J.shape, "Frank", J.shape.FontShape);
-Clazz.defineMethod (c$, "initShape", 
+$_M(c$, "initShape", 
 function () {
 Clazz.superCall (this, J.shape.Frank, "initShape", []);
 this.myType = "frank";
 this.baseFont3d = this.font3d = this.gdata.getFont3DFSS ("SansSerif", "Plain", 16);
 this.calcMetrics ();
 });
-Clazz.overrideMethod (c$, "setProperty", 
+$_V(c$, "setProperty", 
 function (propertyName, value, bs) {
 this.setPropFS (propertyName, value);
 }, "~S,~O,JU.BS");
-Clazz.overrideMethod (c$, "wasClicked", 
+$_V(c$, "wasClicked", 
 function (x, y) {
-var width = this.vwr.getScreenWidth ();
-var height = this.vwr.getScreenHeight ();
+var width = this.viewer.getScreenWidth ();
+var height = this.viewer.getScreenHeight ();
 return (width > 0 && height > 0 && x > width - this.frankWidth - 4 && y > height - this.frankAscent - 4);
 }, "~N,~N");
-Clazz.overrideMethod (c$, "checkObjectHovered", 
+$_V(c$, "checkObjectHovered", 
 function (x, y, bsVisible) {
-if (!this.vwr.getShowFrank () || !this.wasClicked (x, y) || !this.vwr.menuEnabled ()) return false;
-if (this.gdata.isDisplayAntialiased () && !this.vwr.isSingleThreaded) {
+if (!this.viewer.getShowFrank () || !this.wasClicked (x, y) || !this.viewer.menuEnabled ()) return false;
+if (this.gdata.isDisplayAntialiased () && !this.viewer.isSingleThreaded) {
 x <<= 1;
 y <<= 1;
-}this.vwr.hoverOnPt (x, y, J.i18n.GT._ ("Click for menu..."), null, null);
+}this.viewer.hoverOnPt (x, y, J.i18n.GT._ ("Click for menu..."), null, null);
 return true;
 }, "~N,~N,JU.BS");
-Clazz.defineMethod (c$, "calcMetrics", 
+$_M(c$, "calcMetrics", 
 function () {
-if (this.vwr.isJS) this.frankString = "JSmol";
- else if (this.vwr.isSignedApplet ()) this.frankString = "Jmol_S";
+if (this.viewer.isJS) this.frankString = "JSmol";
+ else if (this.viewer.isSignedApplet ()) this.frankString = "Jmol_S";
 if (this.font3d === this.currentMetricsFont3d) return;
 this.currentMetricsFont3d = this.font3d;
 this.frankWidth = this.font3d.stringWidth (this.frankString);
 this.frankDescent = this.font3d.getDescent ();
 this.frankAscent = this.font3d.getAscent ();
 });
-Clazz.defineMethod (c$, "getFont", 
+$_M(c$, "getFont", 
 function (imageFontScaling) {
 this.font3d = this.gdata.getFont3DScaled (this.baseFont3d, imageFontScaling);
 this.calcMetrics ();
 }, "~N");
-Clazz.overrideMethod (c$, "getShapeState", 
+$_V(c$, "getShapeState", 
 function () {
-return this.vwr.getFontState (this.myType, this.font3d);
+return this.viewer.getFontState (this.myType, this.font3d);
 });
 Clazz.defineStatics (c$,
 "defaultFontName", "SansSerif",

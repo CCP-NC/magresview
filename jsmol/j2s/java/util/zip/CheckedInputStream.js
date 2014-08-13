@@ -4,27 +4,26 @@ c$ = Clazz.decorateAsClass (function () {
 this.cksum = null;
 Clazz.instantialize (this, arguments);
 }, java.util.zip, "CheckedInputStream", java.io.FilterInputStream);
-Clazz.defineMethod (c$, "set", 
-function (cksum) {
-this.$in = this.$in;
+Clazz.makeConstructor (c$, 
+function ($in, cksum) {
+Clazz.superConstructor (this, java.util.zip.CheckedInputStream, [$in]);
 this.cksum = cksum;
-return this;
-}, "JU.Checksum");
-Clazz.overrideMethod (c$, "readByteAsInt", 
+}, "java.io.InputStream,JZ.Checksum");
+$_V(c$, "readByteAsInt", 
 function () {
 var b = this.$in.readByteAsInt ();
 if (b != -1) {
 this.cksum.updateByteAsInt (b);
 }return b;
 });
-Clazz.overrideMethod (c$, "read", 
+$_V(c$, "read", 
 function (buf, off, len) {
 len = this.$in.read (buf, off, len);
 if (len != -1) {
 this.cksum.update (buf, off, len);
 }return len;
 }, "~A,~N,~N");
-Clazz.overrideMethod (c$, "skip", 
+$_V(c$, "skip", 
 function (n) {
 var buf =  Clazz.newByteArray (512, 0);
 var total = 0;
@@ -37,7 +36,7 @@ return total;
 }
 return total;
 }, "~N");
-Clazz.defineMethod (c$, "getChecksum", 
+$_M(c$, "getChecksum", 
 function () {
 return this.cksum;
 });

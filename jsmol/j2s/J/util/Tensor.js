@@ -28,31 +28,13 @@ if (pt >= 0) type = type.substring (0, pt);
 pt = ";iso........;adp........;tls-u......;tls-r......;ms.........;efg........;isc........;charge.....;quadrupole.".indexOf (";" + type.toLowerCase () + ".");
 return (pt < 0 ? -1 : Clazz.doubleToInt (pt / 11));
 }, $fz.isPrivate = true, $fz), "~S");
-c$.getInfoIndex = $_M(c$, "getInfoIndex", 
-($fz = function (infoType) {
-if (infoType.charAt (0) != ';') infoType = ";" + infoType + ".";
-return Clazz.doubleToInt (";.............;eigenvalues..;eigenvectors.;asymmatrix...;symmatrix....;value........;isotropy.....;anisotropy...;asymmetry....;eulerzyz.....;eulerzxz.....;quaternion...;indices......;string.......;type.........;id...........;span.........;skew.........".indexOf (infoType) / 14);
-}, $fz.isPrivate = true, $fz), "~S");
-c$.isFloatInfo = $_M(c$, "isFloatInfo", 
-function (infoType) {
-switch (J.util.Tensor.getInfoIndex (infoType)) {
-default:
-return false;
-case 5:
-case 6:
-case 7:
-case 8:
-case 16:
-case 17:
-return true;
-}
-}, "~S");
 $_M(c$, "getInfo", 
 function (infoType) {
-switch (J.util.Tensor.getInfoIndex (infoType)) {
+if (infoType.charAt (0) != ';') infoType = ";" + infoType + ".";
+switch (Clazz.doubleToInt (";.............;eigenvalues..;eigenvectors.;asymmatrix...;symmatrix....;value........;isotropy.....;anisotropy...;asymmetry....;eulerzyz.....;eulerzxz.....;quaternion...;indices......;string.......;type.........;id...........;span.........;skew.........".indexOf (infoType) / 14)) {
 default:
 var info =  new java.util.Hashtable ();
-var s = JU.PT.getTokens (JU.PT.replaceWithCharacter (";.............;eigenvalues..;eigenvectors.;asymmatrix...;symmatrix....;value........;isotropy.....;anisotropy...;asymmetry....;eulerzyz.....;eulerzxz.....;quaternion...;indices......;string.......;type.........;id...........;span.........;skew.........", ";.", ' ').trim ());
+var s = JU.PT.getTokens (JU.PT.replaceAllCharacter (";.............;eigenvalues..;eigenvectors.;asymmatrix...;symmatrix....;value........;isotropy.....;anisotropy...;asymmetry....;eulerzyz.....;eulerzxz.....;quaternion...;indices......;string.......;type.........;id...........;span.........;skew.........", ";.", ' ').trim ());
 java.util.Arrays.sort (s);
 for (var i = 0; i < s.length; i++) {
 var o = this.getInfo (s[i]);
@@ -73,7 +55,7 @@ var pt = 0;
 for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) a[pt++] = this.asymMatrix[i][j];
 
 
-return JU.M3.newA9 (a);
+return JU.M3.newA (a);
 case 4:
 if (this.symMatrix == null) return null;
 var b =  Clazz.newFloatArray (9, 0);
@@ -81,7 +63,7 @@ var p2 = 0;
 for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) b[p2++] = this.symMatrix[i][j];
 
 
-return JU.M3.newA9 (b);
+return JU.M3.newA (b);
 case 5:
 return Float.$valueOf (this.eigenValues[2]);
 case 6:
@@ -177,7 +159,7 @@ var n =  new JU.V3 ();
 var cross =  new JU.V3 ();
 for (var i = 0; i < 3; i++) {
 n.setT (evec[i]);
-m.rotate (n);
+m.transform (n);
 cross.cross (n, evec[i]);
 n.setT (evec[i]);
 n.normalize ();

@@ -1,10 +1,9 @@
 Clazz.declarePackage ("J.render");
-Clazz.load (null, "J.render.ShapeRenderer", ["JV.JC"], function () {
+Clazz.load (null, "J.render.ShapeRenderer", ["J.viewer.JC"], function () {
 c$ = Clazz.decorateAsClass (function () {
-this.vwr = null;
-this.tm = null;
+this.viewer = null;
 this.g3d = null;
-this.ms = null;
+this.modelSet = null;
 this.shape = null;
 this.myVisibilityFlag = 0;
 this.shapeID = 0;
@@ -17,21 +16,20 @@ this.exportType = 0;
 this.isExport = false;
 Clazz.instantialize (this, arguments);
 }, J.render, "ShapeRenderer");
-Clazz.defineMethod (c$, "initRenderer", 
+$_M(c$, "initRenderer", 
 function () {
 });
-Clazz.defineMethod (c$, "setViewerG3dShapeID", 
-function (vwr, shapeID) {
-this.vwr = vwr;
-this.tm = vwr.tm;
+$_M(c$, "setViewerG3dShapeID", 
+function (viewer, shapeID) {
+this.viewer = viewer;
 this.shapeID = shapeID;
-this.myVisibilityFlag = JV.JC.getShapeVisibilityFlag (shapeID);
+this.myVisibilityFlag = J.viewer.JC.getShapeVisibilityFlag (shapeID);
 this.initRenderer ();
-}, "JV.Viewer,~N");
-Clazz.defineMethod (c$, "renderShape", 
+}, "J.viewer.Viewer,~N");
+$_M(c$, "renderShape", 
 function (g3d, modelSet, shape) {
 this.g3d = g3d;
-this.ms = modelSet;
+this.modelSet = modelSet;
 this.shape = shape;
 this.exportType = g3d.getExportType ();
 this.isExport = (this.exportType != 0);
@@ -39,9 +37,5 @@ var needsTranslucent = this.render ();
 this.exportType = 0;
 this.isExport = false;
 return needsTranslucent;
-}, "J.api.JmolRendererInterface,JM.ModelSet,J.shape.Shape");
-Clazz.defineMethod (c$, "isVisibleForMe", 
-function (a) {
-return a.isVisible (this.myVisibilityFlag | 9);
-}, "JM.Atom");
+}, "J.api.JmolRendererInterface,J.modelset.ModelSet,J.shape.Shape");
 });

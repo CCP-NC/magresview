@@ -1,27 +1,29 @@
 Clazz.declarePackage ("JSV.common");
 c$ = Clazz.decorateAsClass (function () {
 this.repaintPending = false;
-this.vwr = null;
+this.viewer = null;
+this.n = 0;
 Clazz.instantialize (this, arguments);
 }, JSV.common, "RepaintManager");
 Clazz.makeConstructor (c$, 
 function (viewer) {
-this.vwr = viewer;
+this.viewer = viewer;
 }, "JSV.common.JSViewer");
-Clazz.defineMethod (c$, "refresh", 
+$_M(c$, "refresh", 
 function () {
+this.n++;
 if (this.repaintPending) {
+System.out.println ("Repaint " + this.n + " skipped");
 return false;
 }this.repaintPending = true;
-this.vwr.pd ().taintedAll = true;
-var applet = this.vwr.html5Applet;
+this.viewer.selectedPanel.getPanelData ().taintedAll = true;
 {
-if (typeof Jmol != "undefined" && Jmol._repaint && applet)
-Jmol._repaint(applet, false);
+if (typeof Jmol != "undefined" && Jmol._repaint && this.viewer.applet)
+Jmol._repaint(this.viewer.applet, false);
 this.repaintDone();
 }return true;
 });
-Clazz.defineMethod (c$, "repaintDone", 
+$_M(c$, "repaintDone", 
 function () {
 this.repaintPending = false;
 this.notify ();

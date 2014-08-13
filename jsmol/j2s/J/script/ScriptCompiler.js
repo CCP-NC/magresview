@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.script");
-Clazz.load (["J.script.ScriptCompilationTokenParser", "JU.List"], "J.script.ScriptCompiler", ["java.lang.Boolean", "$.Character", "$.Float", "java.util.Hashtable", "JU.AU", "$.BS", "$.M34", "$.M4", "$.PT", "$.SB", "J.api.Interface", "J.i18n.GT", "J.io.JmolBinary", "J.modelset.BondSet", "$.Group", "J.script.ContextToken", "$.SV", "$.ScriptContext", "$.ScriptEvaluator", "$.ScriptFlowContext", "$.ScriptFunction", "$.ScriptManager", "$.T", "J.util.Escape", "$.Logger", "J.viewer.Viewer"], function () {
+Clazz.load (["J.script.ScriptCompilationTokenParser", "JU.List"], "J.script.ScriptCompiler", ["java.lang.Boolean", "$.Character", "$.Float", "java.util.Hashtable", "JU.AU", "$.BS", "$.M3", "$.M4", "$.PT", "$.SB", "J.api.Interface", "J.i18n.GT", "J.io.JmolBinary", "J.modelset.BondSet", "$.Group", "J.script.ContextToken", "$.SV", "$.ScriptContext", "$.ScriptEvaluator", "$.ScriptFlowContext", "$.ScriptFunction", "$.T", "J.util.Escape", "$.Logger", "$.Txt", "J.viewer.Viewer"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.filename = null;
 this.isSilent = false;
@@ -44,7 +44,6 @@ this.isComment = false;
 this.isUserToken = false;
 this.implicitString = false;
 this.tokInitialPlusPlus = 0;
-this.afterWhite = 0;
 this.vPush = null;
 this.pushCount = 0;
 this.chFirst = '\0';
@@ -127,7 +126,7 @@ return J.io.JmolBinary.getEmbeddedScript (script);
 }, $fz.isPrivate = true, $fz), "~S");
 $_M(c$, "addTokenToPrefix", 
 ($fz = function (token) {
-if (this.logMessages) J.util.Logger.info ("addTokenToPrefix" + token);
+if (this.logMessages) J.util.Logger.debug ("addTokenToPrefix" + token);
 this.ltoken.addLast (token);
 if (token.tok != 0) this.lastToken = token;
 }, $fz.isPrivate = true, $fz), "J.script.T");
@@ -140,7 +139,7 @@ this.ichToken = this.script.indexOf ("# Jmol state version ");
 this.isStateScript = (this.ichToken >= 0);
 if (this.isStateScript) {
 this.ptSemi = this.script.indexOf (";", this.ichToken);
-if (this.ptSemi >= this.ichToken) J.script.ScriptManager.setStateScriptVersion (this.viewer, this.script.substring (this.ichToken + "# Jmol state version ".length, this.ptSemi).trim ());
+if (this.ptSemi >= this.ichToken) this.viewer.setStateScriptVersion (this.script.substring (this.ichToken + "# Jmol state version ".length, this.ptSemi).trim ());
 }this.cchScript = this.script.length;
 this.contextVariables = null;
 this.lineNumbers = null;
@@ -271,9 +270,7 @@ while (J.script.ScriptCompiler.isSpaceOrTab (this.charAt (ichT))) ++ichT;
 
 if (this.isLineContinuation (ichT, true)) ichT += 1 + this.nCharNewLine (ichT + 1);
 this.cchToken = ichT - this.ichToken;
-if (this.cchToken == 0) return false;
-this.afterWhite = ichT;
-return true;
+return this.cchToken > 0;
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "isLineContinuation", 
 ($fz = function (ichT, checkMathop) {
@@ -386,8 +383,16 @@ this.isComment = true;
 this.addTokenToPrefix (J.script.T.o (0, this.comment));
 }} else if (this.setBraceCount > 0 && this.endOfLine && this.ichToken < this.cchScript) {
 return 2;
-}if (this.wasImpliedScript ()) return 2;
-if (this.isNewSet && this.nTokens > 2 && this.tokAt (2) == 1048584 && (this.tokAt (3) == 1276117011 || this.tokAt (3) == 1141899269 || this.tokAt (3) == 1276383749 || this.tokAt (3) == 1276383249)) {
+}if (this.tokCommand == 135271429 && this.checkImpliedScriptCmd) {
+var s = (this.nTokens == 2 ? this.lastToken.value.toString ().toUpperCase () : null);
+if (this.nTokens > 2 && !(this.tokAt (2) == 269484048 && this.ltoken.get (1).value.toString ().endsWith (".spt")) || s != null && (s.endsWith (".SORT") || s.endsWith (".REVERSE") || s.indexOf (".SORT(") >= 0 || s.indexOf (".REVERSE(") >= 0 || s.indexOf (".POP(") >= 0 || s.indexOf (".PUSH(") >= 0)) {
+this.ichToken = this.ichCurrentCommand;
+this.nTokens = 0;
+this.ltoken.clear ();
+this.cchToken = 0;
+this.tokCommand = 0;
+return 2;
+}}if (this.isNewSet && this.nTokens > 2 && this.tokAt (2) == 1048584 && (this.tokAt (3) == 1276117011 || this.tokAt (3) == 1141899269 || this.tokAt (3) == 1276383749 || this.tokAt (3) == 1276383249)) {
 this.ltoken.set (0, J.script.T.tokenSet);
 this.ltoken.add (1, this.tokAt (3) == 1276383249 ? J.script.T.tokenAll : this.ltoken.get (1));
 } else if (this.tokInitialPlusPlus != 0) {
@@ -480,19 +485,6 @@ this.ichToken = this.cchScript;
 return 0;
 }return 0;
 }, $fz.isPrivate = true, $fz), "~N,~B");
-$_M(c$, "wasImpliedScript", 
-($fz = function () {
-if (this.nTokens >= 2 && this.tokCommand == 135271429 && this.checkImpliedScriptCmd) {
-var s = (this.nTokens == 2 ? this.lastToken.value.toString ().toUpperCase () : null);
-if (this.nTokens > 2 ? !(this.tokAt (2) == 269484048 && this.ltoken.get (1).value.toString ().endsWith (".spt")) : s.endsWith (".SORT") || s.endsWith (".REVERSE") || s.endsWith (".POP") || s.indexOf (".SORT(") >= 0 || s.indexOf (".REVERSE(") >= 0 || s.indexOf (".POP(") >= 0 || s.indexOf (".PUSH(") >= 0) {
-this.ichToken = this.ichCurrentCommand;
-this.nTokens = 0;
-this.ltoken.clear ();
-this.cchToken = 0;
-this.tokCommand = 0;
-return true;
-}}return false;
-}, $fz.isPrivate = true, $fz));
 $_M(c$, "compileCommand", 
 ($fz = function () {
 switch (this.ltoken.size ()) {
@@ -590,7 +582,7 @@ if (this.lookingAtString (!this.implicitString)) {
 if (this.cchToken < 0) return this.ERROR (4);
 var str = this.getUnescapedStringLiteral (this.lastToken != null && !this.iHaveQuotedString && this.lastToken.tok != 1073741983 && (this.tokCommand == 1085443 && this.nTokens == 2 && this.lastToken.tok == 545259546 || this.tokCommand == 135271426 || this.tokCommand == 1610616835 || this.tokCommand == 135271429));
 this.iHaveQuotedString = true;
-if (this.tokCommand == 135271426 && this.lastToken.tok == 135270408 || this.tokCommand == 135270408 && str.indexOf ("@") < 0) {
+if (this.tokCommand == 135271426 && this.lastToken.tok == 135270407 || this.tokCommand == 135270407 && str.indexOf ("@") < 0) {
 if (!this.getData (str)) {
 return this.ERROR (11, "data");
 }} else {
@@ -641,7 +633,7 @@ return 2;
 }}}switch (this.tokCommand) {
 case 135271426:
 case 135271429:
-case 1276121098:
+case 135270410:
 if (this.script.charAt (this.ichToken) == '@') {
 this.iHaveQuotedString = true;
 return 0;
@@ -653,7 +645,7 @@ switch (token == null ? 0 : token.tok) {
 case 1073742015:
 case 1073741839:
 if (this.nTokens != 1) return 4;
-case 135270408:
+case 135270407:
 case 1229984263:
 case 1073741983:
 case 1095766030:
@@ -712,10 +704,9 @@ return 2;
 }this.cchToken = pt;
 }}break;
 }
-this.implicitString = new Boolean (this.implicitString & (this.nTokens == 1)).valueOf ();
 if (this.implicitString && !(this.tokCommand == 135271429 && this.iHaveQuotedString) && this.lookingAtImpliedString (true, true, true)) {
 var str = this.script.substring (this.ichToken, this.ichToken + this.cchToken);
-if (this.tokCommand == 1826248716 && JU.PT.isOneOf (str.toLowerCase (), "on;off;hide;display")) this.addTokenToPrefix (J.script.T.getTokenFromName (str.toLowerCase ()));
+if (this.tokCommand == 1826248715 && JU.PT.isOneOf (str.toLowerCase (), "on;off;hide;display")) this.addTokenToPrefix (J.script.T.getTokenFromName (str.toLowerCase ()));
  else this.addTokenToPrefix (J.script.T.o (4, str));
 return 2;
 }if (this.lookingAtObjectID ()) {
@@ -724,12 +715,12 @@ this.addTokenToPrefix (J.script.T.o (1073741824, this.script.substring (this.ich
 return 2;
 }var value;
 if (!Float.isNaN (value = this.lookingAtExponential ())) {
-this.addNumber (3, 2147483647, Float.$valueOf (value));
+this.addTokenToPrefix (J.script.T.o (3, Float.$valueOf (value)));
 return 2;
 }if (this.lookingAtDecimal ()) {
 value = JU.PT.fVal (this.script.substring (this.ichToken, this.ichToken + this.cchToken));
 var intValue = (J.script.ScriptEvaluator.getFloatEncodedInt (this.script.substring (this.ichToken, this.ichToken + this.cchToken)));
-this.addNumber (3, intValue, Float.$valueOf (value));
+this.addTokenToPrefix (J.script.T.tv (3, intValue, Float.$valueOf (value)));
 return 2;
 }if (this.lookingAtSeqcode ()) {
 ch = this.script.charAt (this.ichToken);
@@ -759,7 +750,7 @@ var f = (this.flowContext == null ? null : this.flowContext.getBreakableContext 
 if (f == null) return this.ERROR (1, this.tokenCommand.value);
 this.tokenAt (0).intValue = f.pt0;
 }if (val == 0 && intString.equals ("-0")) this.addTokenToPrefix (J.script.T.tokenMinus);
-this.addNumber (2, val, intString);
+this.addTokenToPrefix (J.script.T.tv (2, val, intString));
 return 2;
 }if (!this.isMathExpressionCommand && this.parenCount == 0 || this.lastToken.tok != 1073741824 && !J.script.ScriptCompilationTokenParser.tokenAttr (this.lastToken, 135266304)) {
 var isBondOrMatrix = (this.script.charAt (this.ichToken) == '[');
@@ -769,15 +760,11 @@ this.addTokenToPrefix (J.script.T.o (10, isBondOrMatrix ?  new J.modelset.BondSe
 return 2;
 }if (isBondOrMatrix) {
 var m = this.lookingAtMatrix ();
-if (Clazz.instanceOf (m, JU.M34)) {
-this.addTokenToPrefix (J.script.T.o ((Clazz.instanceOf (m, JU.M4) ? 12 : 11), m));
+if (Clazz.instanceOf (m, JU.M3) || Clazz.instanceOf (m, JU.M4)) {
+this.addTokenToPrefix (J.script.T.o ((Clazz.instanceOf (m, JU.M3) ? 11 : 12), m));
 return 2;
 }}}return 0;
 }, $fz.isPrivate = true, $fz));
-$_M(c$, "addNumber", 
-($fz = function (tok, i, v) {
-this.addTokenToPrefix (this.afterWhite == this.ichToken ? J.script.SV.newSV (tok, i, v) : J.script.T.tv (tok, i, v));
-}, $fz.isPrivate = true, $fz), "~N,~N,~O");
 $_M(c$, "lookingAtMatrix", 
 ($fz = function () {
 var ipt;
@@ -894,13 +881,12 @@ this.ichBrace = this.ichToken;
 if (this.nTokens == 0) {
 this.braceCount = this.parenCount = 1;
 } else {
-if (!this.wasImpliedScript ()) {
 this.braceCount = this.parenCount = this.nSemiSkip = 0;
 if (this.theToken.tok != 102411 && this.theToken.tok != 102413) this.vBraces.addLast (this.theToken);
 this.iBrace++;
 this.isEndOfCommand = true;
 this.ichEnd = this.ichToken;
-}return 2;
+return 2;
 }}this.braceCount--;
 case 269484049:
 this.parenCount--;
@@ -1422,7 +1408,7 @@ this.ichToken++;
 if (i < 0 || !this.script.substring (i, i + 4).equalsIgnoreCase ("END ")) return false;
 var str = this.script.substring (this.ichToken, i);
 this.incrementLineCount (str);
-this.addTokenToPrefix (J.script.T.o (135270408, str));
+this.addTokenToPrefix (J.script.T.o (135270407, str));
 this.addTokenToPrefix (J.script.T.o (1073741824, "end"));
 this.addTokenToPrefix (J.script.T.o (4, key));
 this.cchToken = i - this.ichToken + key.length + 6;
@@ -1558,11 +1544,13 @@ $_M(c$, "lookingAtImpliedString",
 var ichT = this.ichToken;
 var ch = this.script.charAt (ichT);
 var isID = (this.lastToken.tok == 1074790550);
-var passVariableToString = (J.script.T.tokAttr (this.tokCommand, 20480) && (this.tokCommand & 1) == 1);
+var parseVariables = (isID || !J.script.T.tokAttr (this.tokCommand, 20480) && (this.tokCommand & 1) == 1);
 var isVariable = (ch == '@');
 var isMath = (isVariable && ichT + 3 < this.cchScript && this.script.charAt (ichT + 1) == '{');
-if (isMath && (isID || !passVariableToString)) return false;
-var ptSpace = -1;
+if (isMath && parseVariables) {
+ichT = J.util.Txt.ichMathTerminator (this.script, this.ichToken + 1, this.cchScript);
+return (!isID && ichT != this.cchScript && (this.cchToken = ichT + 1 - this.ichToken) > 0);
+}var ptSpace = -1;
 var ptLastChar = -1;
 var isOK = true;
 var parenpt = 0;
@@ -1587,7 +1575,8 @@ parenpt--;
 if (parenpt < 0 && (this.braceCount > 0 || this.iBrace > 0)) {
 isOK = false;
 continue;
-}default:
+}break;
+default:
 if (Character.isWhitespace (ch)) {
 if (ptSpace < 0) ptSpace = ichT;
 } else {
@@ -1700,7 +1689,7 @@ this.cchToken = 8;
 return  new JU.BS ();
 }var ichT;
 if (this.ichToken + 4 > this.cchScript || this.script.charAt (this.ichToken + 1) != '{' || (ichT = this.script.indexOf ("}", this.ichToken)) < 0 || ichT + 1 == this.cchScript) return null;
-var bs = JU.BS.unescape (this.script.substring (this.ichToken, ichT + 2));
+var bs = J.util.Escape.uB (this.script.substring (this.ichToken, ichT + 2));
 if (bs != null) this.cchToken = ichT + 2 - this.ichToken;
 return bs;
 });

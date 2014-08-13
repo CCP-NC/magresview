@@ -8,12 +8,12 @@ Clazz.instantialize (this, arguments);
 Clazz.prepareFields (c$, function () {
 this.atomTypes =  new java.util.Properties ();
 });
-Clazz.defineMethod (c$, "setUserAtomTypes", 
+$_M(c$, "setUserAtomTypes", 
 function () {
 this.userAtomTypes = this.htParams.get ("atomTypes");
 if (this.userAtomTypes != null) this.userAtomTypes = ";" + this.userAtomTypes + ";";
 });
-Clazz.defineMethod (c$, "getElementSymbol", 
+$_M(c$, "getElementSymbol", 
 function (atom, atomType) {
 var elementSymbol = this.atomTypes.get (atomType);
 if (elementSymbol != null) {
@@ -62,7 +62,7 @@ haveSymbol = true;
 if (haveSymbol) this.atomTypes.put (atomType, elementSymbol);
 return haveSymbol;
 }, "J.adapter.smarter.Atom,~S");
-c$.deducePdbElementSymbol = Clazz.defineMethod (c$, "deducePdbElementSymbol", 
+c$.deducePdbElementSymbol = $_M(c$, "deducePdbElementSymbol", 
 function (isHetero, XX, group3) {
 var i = XX.indexOf ('\0');
 var atomType = null;

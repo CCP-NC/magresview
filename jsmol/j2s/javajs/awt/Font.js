@@ -18,7 +18,7 @@ this.isItalic = false;
 Clazz.instantialize (this, arguments);
 }, javajs.awt, "Font");
 Clazz.makeConstructor (c$, 
- function (manager, fid, idFontFace, idFontStyle, fontSize, fontSizeNominal, graphics) {
+($fz = function (manager, fid, idFontFace, idFontStyle, fontSize, fontSizeNominal, graphics) {
 this.manager = manager;
 this.fid = fid;
 this.fontFace = javajs.awt.Font.fontFaces[idFontFace];
@@ -33,12 +33,12 @@ this.font = manager.newFont (javajs.awt.Font.fontFaces[idFontFace], this.isBold,
 this.fontMetrics = manager.getFontMetrics (this, graphics);
 this.descent = manager.getFontDescent (this.fontMetrics);
 this.ascent = manager.getFontAscent (this.fontMetrics);
-}, "javajs.api.FontManager,~N,~N,~N,~N,~N,~O");
-c$.getFont3D = Clazz.defineMethod (c$, "getFont3D", 
+}, $fz.isPrivate = true, $fz), "javajs.api.FontManager,~N,~N,~N,~N,~N,~O");
+c$.getFont3D = $_M(c$, "getFont3D", 
 function (fontID) {
 return javajs.awt.Font.font3ds[fontID & 0xFF];
 }, "~N");
-c$.createFont3D = Clazz.defineMethod (c$, "createFont3D", 
+c$.createFont3D = $_M(c$, "createFont3D", 
 function (fontface, fontstyle, fontsize, fontsizeNominal, manager, graphicsForMetrics) {
 if (fontsize > 0xFF) fontsize = 0xFF;
 var fontsizeX16 = (Clazz.floatToInt (fontsize)) << 4;
@@ -53,37 +53,37 @@ javajs.awt.Font.font3ds[fontIndexNext] = font3d;
 javajs.awt.Font.fontkeys[fontIndexNext] = fontkey;
 return font3d;
 }, "~N,~N,~N,~N,javajs.api.FontManager,~O");
-c$.getFontFaceID = Clazz.defineMethod (c$, "getFontFaceID", 
+c$.getFontFaceID = $_M(c$, "getFontFaceID", 
 function (fontface) {
 return ("Monospaced".equalsIgnoreCase (fontface) ? 2 : "Serif".equalsIgnoreCase (fontface) ? 1 : 0);
 }, "~S");
-c$.getFontStyleID = Clazz.defineMethod (c$, "getFontStyleID", 
+c$.getFontStyleID = $_M(c$, "getFontStyleID", 
 function (fontstyle) {
 for (var i = 4; --i >= 0; ) if (javajs.awt.Font.fontStyles[i].equalsIgnoreCase (fontstyle)) return i;
 
 return -1;
 }, "~S");
-Clazz.defineMethod (c$, "getAscent", 
+$_M(c$, "getAscent", 
 function () {
 return this.ascent;
 });
-Clazz.defineMethod (c$, "getDescent", 
+$_M(c$, "getDescent", 
 function () {
 return this.descent;
 });
-Clazz.defineMethod (c$, "getHeight", 
+$_M(c$, "getHeight", 
 function () {
 return this.getAscent () + this.getDescent ();
 });
-Clazz.defineMethod (c$, "getFontMetrics", 
+$_M(c$, "getFontMetrics", 
 function () {
 return this.fontMetrics;
 });
-Clazz.defineMethod (c$, "stringWidth", 
+$_M(c$, "stringWidth", 
 function (text) {
 return this.manager.fontStringWidth (this, text);
 }, "~S");
-Clazz.defineMethod (c$, "getInfo", 
+$_M(c$, "getInfo", 
 function () {
 return this.fontSizeNominal + " " + this.fontFace + " " + this.fontStyle;
 });

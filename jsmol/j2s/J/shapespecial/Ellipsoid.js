@@ -20,16 +20,16 @@ Clazz.prepareFields (c$, function () {
 this.center = JU.P3.new3 (0, 0, 0);
 });
 Clazz.makeConstructor (c$, 
- function () {
-});
-c$.getEmptyEllipsoid = Clazz.defineMethod (c$, "getEmptyEllipsoid", 
+($fz = function () {
+}, $fz.isPrivate = true, $fz));
+c$.getEmptyEllipsoid = $_M(c$, "getEmptyEllipsoid", 
 function (id, modelIndex) {
 var e =  new J.shapespecial.Ellipsoid ();
 e.id = id;
 e.modelIndex = modelIndex;
 return e;
 }, "~S,~N");
-c$.getEllipsoidForAtomTensor = Clazz.defineMethod (c$, "getEllipsoidForAtomTensor", 
+c$.getEllipsoidForAtomTensor = $_M(c$, "getEllipsoidForAtomTensor", 
 function (t, center) {
 var e =  new J.shapespecial.Ellipsoid ();
 e.tensor = t;
@@ -37,25 +37,25 @@ e.modelIndex = t.modelIndex;
 e.colix = 0;
 e.center = center;
 return e;
-}, "JU.Tensor,JU.P3");
-Clazz.defineMethod (c$, "setCenter", 
+}, "J.util.Tensor,JU.P3");
+$_M(c$, "setCenter", 
 function (center) {
 this.center = center;
 this.validate (false);
 }, "JU.P3");
-Clazz.defineMethod (c$, "getLength", 
+$_M(c$, "getLength", 
 function (i) {
 if (this.lengths == null) this.setLengths ();
 return (this.lengths == null ? NaN : this.lengths[i]);
 }, "~N");
-Clazz.defineMethod (c$, "setLengths", 
+$_M(c$, "setLengths", 
 function () {
 if (this.tensor == null) return;
 if (this.lengths == null) this.lengths =  Clazz.newFloatArray (3, 0);
 for (var i = 0; i < this.lengths.length; i++) this.lengths[i] = this.tensor.getFactoredValue (i) * this.scale;
 
 });
-Clazz.defineMethod (c$, "setScale", 
+$_M(c$, "setScale", 
 function (scale, isPercent) {
 if (scale <= 0) {
 this.isValid = false;
@@ -67,35 +67,35 @@ scale = (this.tensor.forThermalEllipsoid ? J.shapespecial.Ellipsoid.getThermalRa
 }this.scale = scale;
 this.validate (true);
 }, "~N,~B");
-c$.getThermalRadius = Clazz.defineMethod (c$, "getThermalRadius", 
+c$.getThermalRadius = $_M(c$, "getThermalRadius", 
 function (prob) {
 return J.shapespecial.Ellipsoid.crtval[prob < 1 ? 0 : prob > 99 ? 98 : prob - 1];
 }, "~N");
-Clazz.defineMethod (c$, "setEquation", 
+$_M(c$, "setEquation", 
 function (coef) {
 this.isValid = false;
-this.tensor = (J.api.Interface.getUtil ("Tensor")).setFromThermalEquation (coef, null);
+this.tensor = (J.api.Interface.getOptionInterface ("util.Tensor")).setFromThermalEquation (coef, null);
 this.validate (true);
 }, "~A");
-Clazz.defineMethod (c$, "setAxes", 
+$_M(c$, "setAxes", 
 function (axes) {
 this.isValid = false;
-this.tensor = (J.api.Interface.getUtil ("Tensor")).setFromAxes (axes);
+this.tensor = (J.api.Interface.getOptionInterface ("util.Tensor")).setFromAxes (axes);
 this.validate ((this.tensor != null));
 }, "~A");
-Clazz.defineMethod (c$, "validate", 
- function (andSetLengths) {
+$_M(c$, "validate", 
+($fz = function (andSetLengths) {
 if (this.tensor == null) return;
 if (andSetLengths) this.setLengths ();
 this.isValid = true;
-}, "~B");
-c$.getEquationForQuadricWithCenter = Clazz.defineMethod (c$, "getEquationForQuadricWithCenter", 
+}, $fz.isPrivate = true, $fz), "~B");
+c$.getEquationForQuadricWithCenter = $_M(c$, "getEquationForQuadricWithCenter", 
 function (x, y, z, mToElliptical, vTemp, mTemp, coef, mDeriv) {
 vTemp.set (x, y, z);
-mToElliptical.rotate (vTemp);
+mToElliptical.transform (vTemp);
 var f = 1 - vTemp.dot (vTemp);
 mTemp.transposeM (mToElliptical);
-mTemp.rotate (vTemp);
+mTemp.transform (vTemp);
 mTemp.mul (mToElliptical);
 coef[0] = mTemp.m00 / f;
 coef[1] = mTemp.m11 / f;

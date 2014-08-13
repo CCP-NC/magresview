@@ -9,13 +9,13 @@ Clazz.makeConstructor (c$,
 function () {
 Clazz.superConstructor (this, J.jvxl.readers.CastepDensityReader, []);
 });
-Clazz.overrideMethod (c$, "init2", 
+$_V(c$, "init2", 
 function (sg, br) {
 this.init2VFR (sg, br);
 this.canDownsample = this.isProgressive = false;
 this.isAngstroms = true;
 }, "J.jvxl.readers.SurfaceGenerator,java.io.BufferedReader");
-Clazz.overrideMethod (c$, "readParameters", 
+$_V(c$, "readParameters", 
 function () {
 this.jvxlFileHeaderBuffer =  new JU.SB ();
 while (this.readLine () != null && this.line.indexOf (".") < 0) {
@@ -39,11 +39,11 @@ if (this.isAnisotropic) this.setVectorAnisotropy (this.volumetricVectors[i]);
 while (this.readLine ().trim ().length > 0) {
 }
 });
-Clazz.overrideMethod (c$, "gotoData", 
+$_V(c$, "gotoData", 
 function (n, nPoints) {
 this.nSkip = n;
 }, "~N,~N");
-Clazz.overrideMethod (c$, "readSurfaceData", 
+$_V(c$, "readSurfaceData", 
 function (isMapData) {
 this.initializeSurfaceData ();
 this.voxelData =  Clazz.newFloatArray (this.nPointsX, this.nPointsY, this.nPointsZ, 0);
@@ -89,8 +89,8 @@ this.voxelData = null;
 }this.volumeData.setVoxelDataAsArray (this.voxelData);
 if (this.dataMin > this.params.cutoff) this.params.cutoff = 2 * this.dataMin;
 }, "~B");
-Clazz.defineMethod (c$, "skipPoints", 
- function (n) {
+$_M(c$, "skipPoints", 
+($fz = function (n) {
 var pt = this.next[0];
 for (var i = 0; i < n; i++) {
 while (pt < this.line.length && Character.isWhitespace (this.line.charAt (pt++))) {
@@ -99,5 +99,5 @@ while (pt < this.line.length && !Character.isWhitespace (this.line.charAt (pt++)
 }
 }
 this.next[0] = pt;
-}, "~N");
+}, $fz.isPrivate = true, $fz), "~N");
 });

@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.jvxl.readers");
-Clazz.load (["JU.P3", "$.V3"], "J.jvxl.readers.SurfaceGenerator", ["java.lang.Float", "java.util.Map", "JU.AU", "$.BS", "$.Measure", "$.P4", "$.PT", "$.Rdr", "J.io.JmolBinary", "J.jvxl.data.JvxlCoder", "$.JvxlData", "$.MeshData", "$.VolumeData", "J.jvxl.readers.Parameters", "$.SurfaceReader", "JU.Logger"], function () {
+Clazz.load (["JU.P3", "$.V3"], "J.jvxl.readers.SurfaceGenerator", ["java.lang.Float", "java.util.Map", "JU.AU", "$.BS", "$.P4", "$.PT", "J.io.JmolBinary", "J.jvxl.data.JvxlCoder", "$.JvxlData", "$.MeshData", "$.VolumeData", "J.jvxl.readers.Parameters", "$.SurfaceReader", "J.util.Logger", "$.Measure"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.jvxlData = null;
 this.meshData = null;
@@ -28,15 +28,15 @@ this.vAB =  new JU.V3 ();
 this.vNorm =  new JU.V3 ();
 this.ptRef = JU.P3.new3 (0, 0, 1e15);
 });
-Clazz.defineMethod (c$, "isValid", 
+$_M(c$, "isValid", 
 function () {
 return this.$isValid;
 });
-Clazz.defineMethod (c$, "getFileType", 
+$_M(c$, "getFileType", 
 function () {
 return this.fileType;
 });
-Clazz.defineMethod (c$, "setVersion", 
+$_M(c$, "setVersion", 
 function (version) {
 this.version = version;
 }, "~S");
@@ -50,80 +50,80 @@ this.jvxlData = (jvxlData == null ?  new J.jvxl.data.JvxlData () : jvxlData);
 this.volumeData =  new J.jvxl.data.VolumeData ();
 this.initializeIsosurface ();
 }, "J.atomdata.AtomDataServer,J.jvxl.api.MeshDataServer,J.jvxl.data.MeshData,J.jvxl.data.JvxlData");
-Clazz.defineMethod (c$, "isStateDataRead", 
+$_M(c$, "isStateDataRead", 
 function () {
 return this.params.state == 2;
 });
-Clazz.defineMethod (c$, "getFileName", 
+$_M(c$, "getFileName", 
 function () {
 return this.params.fileName;
 });
-Clazz.defineMethod (c$, "getMeshDataServer", 
+$_M(c$, "getMeshDataServer", 
 function () {
 return this.meshDataServer;
 });
-Clazz.defineMethod (c$, "getAtomDataServer", 
+$_M(c$, "getAtomDataServer", 
 function () {
 return this.atomDataServer;
 });
-Clazz.defineMethod (c$, "getColorEncoder", 
+$_M(c$, "getColorEncoder", 
 function () {
 return this.params.colorEncoder;
 });
-Clazz.defineMethod (c$, "getVertexSource", 
+$_M(c$, "getVertexSource", 
 function () {
 return this.params.vertexSource;
 });
-Clazz.defineMethod (c$, "setJvxlData", 
+$_M(c$, "setJvxlData", 
 function (jvxlData) {
 this.jvxlData = jvxlData;
 if (jvxlData != null) jvxlData.version = this.version;
 }, "J.jvxl.data.JvxlData");
-Clazz.defineMethod (c$, "getJvxlData", 
+$_M(c$, "getJvxlData", 
 function () {
 return this.jvxlData;
 });
-Clazz.defineMethod (c$, "getMeshData", 
+$_M(c$, "getMeshData", 
 function () {
 return this.meshData;
 });
-Clazz.defineMethod (c$, "setMarchingSquares", 
+$_M(c$, "setMarchingSquares", 
 function (marchingSquares) {
 this.marchingSquares = marchingSquares;
 }, "J.jvxl.calc.MarchingSquares");
-Clazz.defineMethod (c$, "getMarchingSquares", 
+$_M(c$, "getMarchingSquares", 
 function () {
 return this.marchingSquares;
 });
-Clazz.defineMethod (c$, "getParams", 
+$_M(c$, "getParams", 
 function () {
 return this.params;
 });
-Clazz.defineMethod (c$, "getScript", 
+$_M(c$, "getScript", 
 function () {
 return this.params.script;
 });
-Clazz.defineMethod (c$, "getTitle", 
+$_M(c$, "getTitle", 
 function () {
 return this.params.title;
 });
-Clazz.defineMethod (c$, "getBsSelected", 
+$_M(c$, "getBsSelected", 
 function () {
 return this.params.bsSelected;
 });
-Clazz.defineMethod (c$, "getBsIgnore", 
+$_M(c$, "getBsIgnore", 
 function () {
 return this.params.bsIgnore;
 });
-Clazz.defineMethod (c$, "getVolumeData", 
+$_M(c$, "getVolumeData", 
 function () {
 return this.volumeData;
 });
-Clazz.defineMethod (c$, "getPlane", 
+$_M(c$, "getPlane", 
 function () {
 return this.params.thePlane;
 });
-Clazz.defineMethod (c$, "getColor", 
+$_M(c$, "getColor", 
 function (which) {
 switch (which) {
 case -1:
@@ -133,39 +133,39 @@ return this.params.colorPos;
 }
 return 0;
 }, "~N");
-Clazz.defineMethod (c$, "setModelIndex", 
+$_M(c$, "setModelIndex", 
 function (modelIndex) {
 this.params.modelIndex = modelIndex;
 }, "~N");
-Clazz.defineMethod (c$, "getIAddGridPoints", 
+$_M(c$, "getIAddGridPoints", 
 function () {
 return this.params.iAddGridPoints;
 });
-Clazz.defineMethod (c$, "getIsPositiveOnly", 
+$_M(c$, "getIsPositiveOnly", 
 function () {
 return this.params.isPositiveOnly;
 });
-Clazz.defineMethod (c$, "isInsideOut", 
+$_M(c$, "isInsideOut", 
 function () {
 return this.params.insideOut != this.params.dataXYReversed;
 });
-Clazz.defineMethod (c$, "getCutoff", 
+$_M(c$, "getCutoff", 
 function () {
 return this.params.cutoff;
 });
-Clazz.defineMethod (c$, "getMoData", 
+$_M(c$, "getMoData", 
 function () {
 return this.params.moData;
 });
-Clazz.defineMethod (c$, "isCubeData", 
+$_M(c$, "isCubeData", 
 function () {
 return this.jvxlData.wasCubic;
 });
-Clazz.defineMethod (c$, "setParameter", 
+$_M(c$, "setParameter", 
 function (propertyName, value) {
 return this.setProp (propertyName, value, null);
 }, "~S,~O");
-Clazz.defineMethod (c$, "setProp", 
+$_M(c$, "setProp", 
 function (propertyName, value, bs) {
 if ("debug" === propertyName) {
 var TF = (value).booleanValue ();
@@ -179,7 +179,7 @@ this.params = value;
 } else {
 this.params.script = value;
 if (this.params.script != null && this.params.script.indexOf (";#") >= 0) {
-this.params.script = JU.PT.rep (this.params.script, ";#", "; #");
+this.params.script = JU.PT.simpleReplace (this.params.script, ";#", "; #");
 }}return false;
 }if ("map" === propertyName) {
 this.params.resetForMapping ((value).booleanValue ());
@@ -236,7 +236,7 @@ this.params.title = null;
 return true;
 } else if (JU.PT.isAS (value)) {
 this.params.title = value;
-for (var i = 0; i < this.params.title.length; i++) if (this.params.title[i].length > 0) JU.Logger.info (this.params.title[i]);
+for (var i = 0; i < this.params.title.length; i++) if (this.params.title[i].length > 0) J.util.Logger.info (this.params.title[i]);
 
 }return true;
 }if ("sigma" === propertyName) {
@@ -375,7 +375,7 @@ this.params.colorBySign = true;
 this.params.colorByPhase = true;
 this.params.colorPhase = J.jvxl.readers.SurfaceReader.getColorPhaseIndex (color);
 if (this.params.colorPhase < 0) {
-JU.Logger.warn (" invalid color phase: " + color);
+J.util.Logger.warn (" invalid color phase: " + color);
 this.params.colorPhase = 0;
 }this.params.colorByPhase = this.params.colorPhase != 0;
 if (this.params.state >= 2) {
@@ -385,7 +385,7 @@ this.params.isBicolorMap = true;
 this.surfaceReader.applyColorScale ();
 }return true;
 }if ("radius" === propertyName) {
-JU.Logger.info ("solvent probe radius set to " + value);
+J.util.Logger.info ("solvent probe radius set to " + value);
 this.params.atomRadiusData = value;
 return true;
 }if ("envelopeRadius" === propertyName) {
@@ -529,7 +529,7 @@ if (this.params.center.x == 3.4028235E38) this.params.center.setT (value);
 return false;
 }if ("molecular" === propertyName || "solvent" === propertyName || "sasurface" === propertyName || "nomap" === propertyName) {
 this.params.setSolvent (propertyName, (value).floatValue ());
-JU.Logger.info (this.params.calculationType);
+J.util.Logger.info (this.params.calculationType);
 this.processState ();
 return true;
 }if ("moData" === propertyName) {
@@ -568,7 +568,7 @@ iMo = (value).intValue ();
 } else {
 linearCombination = value;
 }this.params.setMO (iMo, linearCombination);
-JU.Logger.info (this.params.calculationType);
+J.util.Logger.info (this.params.calculationType);
 this.processState ();
 return true;
 }if ("fileType" === propertyName) {
@@ -582,7 +582,7 @@ this.out = value;
 return true;
 }if ("readFile" === propertyName) {
 if ((this.surfaceReader = this.setFileData (value)) == null) {
-JU.Logger.error ("Could not set the surface data");
+J.util.Logger.error ("Could not set the surface data");
 return true;
 }this.surfaceReader.setOutputChannel (this.out);
 this.generateSurface ();
@@ -592,7 +592,7 @@ this.getSurfaceSets ();
 return true;
 }if ("mapColor" === propertyName) {
 if ((this.surfaceReader = this.setFileData (value)) == null) {
-JU.Logger.error ("Could not set the mapping data");
+J.util.Logger.error ("Could not set the mapping data");
 return true;
 }this.surfaceReader.setOutputChannel (this.out);
 this.mapSurface ();
@@ -601,51 +601,51 @@ return true;
 this.params.isPeriodic = true;
 }return false;
 }, "~S,~O,JU.BS");
-Clazz.defineMethod (c$, "newReader", 
- function (name) {
+$_M(c$, "newReader", 
+($fz = function (name) {
 var sr = J.jvxl.readers.SurfaceGenerator.getInterface (name);
 if (sr != null) sr.init (this);
 return sr;
-}, "~S");
-Clazz.defineMethod (c$, "newReaderBr", 
- function (name, br) {
+}, $fz.isPrivate = true, $fz), "~S");
+$_M(c$, "newReaderBr", 
+($fz = function (name, br) {
 var sr = J.jvxl.readers.SurfaceGenerator.getInterface (name);
 if (sr != null) sr.init2 (this, br);
 return sr;
-}, "~S,java.io.BufferedReader");
-c$.getInterface = Clazz.defineMethod (c$, "getInterface", 
- function (name) {
+}, $fz.isPrivate = true, $fz), "~S,java.io.BufferedReader");
+c$.getInterface = $_M(c$, "getInterface", 
+($fz = function (name) {
 try {
-var x = Clazz._4Name ("J.jvxl.readers." + name);
+var x = Class.forName ("J.jvxl.readers." + name);
 return (x == null ? null : x.newInstance ());
 } catch (e) {
 if (Clazz.exceptionOf (e, Exception)) {
-JU.Logger.error ("Interface.java Error creating instance for " + name + ": \n" + e.toString ());
+J.util.Logger.error ("Interface.java Error creating instance for " + name + ": \n" + e.toString ());
 return null;
 } else {
 throw e;
 }
 }
-}, "~S");
-Clazz.defineMethod (c$, "getSurfaceSets", 
- function () {
+}, $fz.isPrivate = true, $fz), "~S");
+$_M(c$, "getSurfaceSets", 
+($fz = function () {
 if (this.meshDataServer == null) {
 this.meshData.getSurfaceSet ();
 } else {
 this.meshDataServer.fillMeshData (this.meshData, 1, null);
 this.meshData.getSurfaceSet ();
 this.meshDataServer.fillMeshData (this.meshData, 3, null);
-}});
-Clazz.defineMethod (c$, "processState", 
- function () {
+}}, $fz.isPrivate = true, $fz));
+$_M(c$, "processState", 
+($fz = function () {
 if (this.params.state == 1 && this.params.thePlane != null) this.params.state++;
 if (this.params.state >= 2) {
 this.mapSurface ();
 } else {
 this.generateSurface ();
-}});
-Clazz.defineMethod (c$, "setReader", 
- function () {
+}}, $fz.isPrivate = true, $fz));
+$_M(c$, "setReader", 
+($fz = function () {
 this.readerData = null;
 if (this.surfaceReader != null) return !this.surfaceReader.vertexDataOnly;
 switch (this.params.dataType) {
@@ -682,20 +682,20 @@ case 9:
 this.surfaceReader = this.newReader ("IsoFxyzReader");
 break;
 }
-JU.Logger.info ("Using surface reader " + this.surfaceReader);
+J.util.Logger.info ("Using surface reader " + this.surfaceReader);
 return true;
-});
-Clazz.defineMethod (c$, "generateSurface", 
- function () {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "generateSurface", 
+($fz = function () {
 if (++this.params.state != 2) return;
 this.setReader ();
 var haveMeshDataServer = (this.meshDataServer != null);
 if (this.params.colorBySign) this.params.isBicolorMap = true;
 if (this.surfaceReader == null) {
-JU.Logger.error ("surfaceReader is null for " + this.params.dataType);
+J.util.Logger.error ("surfaceReader is null for " + this.params.dataType);
 return;
 }if (!this.surfaceReader.createIsosurface (false)) {
-JU.Logger.error ("Could not create isosurface");
+J.util.Logger.error ("Could not create isosurface");
 this.params.cutoff = NaN;
 this.surfaceReader.closeReader ();
 return;
@@ -725,9 +725,9 @@ if (this.params.state != 3 && (this.surfaceReader.hasColorData || this.params.co
 this.params.state = 3;
 this.colorIsosurface ();
 }this.surfaceReader = null;
-});
-Clazz.defineMethod (c$, "mapSurface", 
- function () {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "mapSurface", 
+($fz = function () {
 if (this.params.state == 1 && this.params.thePlane != null) this.params.state++;
 if (++this.params.state < 3) return;
 if (!this.setReader ()) return;
@@ -754,12 +754,12 @@ this.surfaceReader.readVolumeData (true);
 }this.colorIsosurface ();
 this.surfaceReader.closeReader ();
 this.surfaceReader = null;
-});
-Clazz.defineMethod (c$, "getSlabInfo", 
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "getSlabInfo", 
 function () {
 return this.params.slabInfo;
 });
-Clazz.defineMethod (c$, "colorIsosurface", 
+$_M(c$, "colorIsosurface", 
 function () {
 this.surfaceReader.colorIsosurface ();
 this.surfaceReader.jvxlUpdateInfo ();
@@ -767,14 +767,14 @@ this.surfaceReader.updateTriangles ();
 this.surfaceReader.discardTempData (true);
 if (this.meshDataServer != null) this.meshDataServer.notifySurfaceMappingCompleted ();
 });
-Clazz.defineMethod (c$, "getProperty", 
+$_M(c$, "getProperty", 
 function (property, index) {
 if (property === "jvxlFileData") return J.jvxl.data.JvxlCoder.jvxlGetFile (this.jvxlData, null, this.params.title, "", true, index, null, null);
 if (property === "jvxlFileInfo") return J.jvxl.data.JvxlCoder.jvxlGetInfo (this.jvxlData);
 return null;
 }, "~S,~N");
-Clazz.defineMethod (c$, "setFileData", 
- function (value) {
+$_M(c$, "setFileData", 
+($fz = function (value) {
 var fileType = this.fileType;
 this.fileType = null;
 if (Clazz.instanceOf (value, J.jvxl.data.VolumeData)) {
@@ -790,7 +790,7 @@ return this.newReader ("VolumeDataReader");
 }var data = null;
 if (Clazz.instanceOf (value, String)) {
 data = value;
-value = JU.Rdr.getBR (value);
+value = J.io.JmolBinary.getBR (value);
 }var br = value;
 if (fileType == null) fileType = J.io.JmolBinary.determineSurfaceFileType (br);
 if (fileType != null && fileType.startsWith ("UPPSALA")) {
@@ -800,10 +800,10 @@ fname += JU.PT.getQuotedStringAt (fileType, fileType.indexOf ("A HREF") + 1);
 this.params.fileName = fname;
 value = this.atomDataServer.getBufferedInputStream (fname);
 if (value == null) {
-JU.Logger.error ("Isosurface: could not open file " + fname);
+J.util.Logger.error ("Isosurface: could not open file " + fname);
 return null;
 }try {
-br = JU.Rdr.getBufferedReader (value, null);
+br = J.io.JmolBinary.getBufferedReader (value, null);
 } catch (e) {
 if (Clazz.exceptionOf (e, Exception)) {
 } else {
@@ -812,7 +812,7 @@ throw e;
 }
 fileType = J.io.JmolBinary.determineSurfaceFileType (br);
 }if (fileType == null) fileType = "UNKNOWN";
-JU.Logger.info ("data file type was determined to be " + fileType);
+J.util.Logger.info ("data file type was determined to be " + fileType);
 if (fileType.equals ("Jvxl+")) return this.newReaderBr ("JvxlReader", br);
 this.readerData = [this.params.fileName, data];
 if ("MRC DELPHI DSN6".indexOf (fileType.toUpperCase ()) >= 0) {
@@ -827,14 +827,14 @@ throw e;
 br = null;
 fileType += "Binary";
 }return this.newReaderBr (fileType + "Reader", br);
-}, "~O");
-Clazz.defineMethod (c$, "getReaderData", 
+}, $fz.isPrivate = true, $fz), "~O");
+$_M(c$, "getReaderData", 
 function () {
 var o = this.readerData;
 this.readerData = null;
 return o;
 });
-Clazz.defineMethod (c$, "initializeIsosurface", 
+$_M(c$, "initializeIsosurface", 
 function () {
 this.params.initialize ();
 this.colorPtr = 0;
@@ -842,19 +842,19 @@ this.surfaceReader = null;
 this.marchingSquares = null;
 this.initState ();
 });
-Clazz.defineMethod (c$, "initState", 
+$_M(c$, "initState", 
 function () {
 this.params.state = 1;
 this.params.dataType = this.params.surfaceType = 0;
 });
-Clazz.defineMethod (c$, "setLcao", 
+$_M(c$, "setLcao", 
 function () {
 this.params.colorPos = this.params.colorPosLCAO;
 this.params.colorNeg = this.params.colorNegLCAO;
 return this.params.lcaoType;
 });
-Clazz.defineMethod (c$, "getFunctionZfromXY", 
- function () {
+$_M(c$, "getFunctionZfromXY", 
+($fz = function () {
 var origin = this.params.functionInfo.get (1);
 var counts =  Clazz.newIntArray (3, 0);
 var nearest =  Clazz.newIntArray (3, 0);
@@ -888,14 +888,14 @@ pt.z = this.distanceVerticalToPlane (pt.x, pt.y, pta, ptb, ptc);
 }
 
 this.params.functionInfo.set (5, data2);
-});
-Clazz.defineMethod (c$, "distanceVerticalToPlane", 
- function (x, y, pta, ptb, ptc) {
-var d = JU.Measure.getDirectedNormalThroughPoints (pta, ptb, ptc, this.ptRef, this.vNorm, this.vAB, this.vAC);
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "distanceVerticalToPlane", 
+($fz = function (x, y, pta, ptb, ptc) {
+var d = J.util.Measure.getDirectedNormalThroughPoints (pta, ptb, ptc, this.ptRef, this.vNorm, this.vAB, this.vAC);
 return (this.vNorm.x * x + this.vNorm.y * y + d) / -this.vNorm.z;
-}, "~N,~N,JU.P3,JU.P3,JU.P3");
-c$.findNearestThreePoints = Clazz.defineMethod (c$, "findNearestThreePoints", 
- function (x, y, xyz, result) {
+}, $fz.isPrivate = true, $fz), "~N,~N,JU.P3,JU.P3,JU.P3");
+c$.findNearestThreePoints = $_M(c$, "findNearestThreePoints", 
+($fz = function (x, y, xyz, result) {
 var d;
 var dist1;
 var dist2;
@@ -927,38 +927,38 @@ result[0] = i1;
 result[1] = i2;
 result[2] = i3;
 return dist1;
-}, "~N,~N,~A,~A");
-Clazz.defineMethod (c$, "addRequiredFile", 
+}, $fz.isPrivate = true, $fz), "~N,~N,~A,~A");
+$_M(c$, "addRequiredFile", 
 function (fileName) {
 if (this.meshDataServer == null) return;
 this.meshDataServer.addRequiredFile (fileName);
 }, "~S");
-Clazz.defineMethod (c$, "log", 
+$_M(c$, "log", 
 function (msg) {
 if (this.atomDataServer == null) System.out.println (msg);
  else this.atomDataServer.log (msg);
 }, "~S");
-Clazz.defineMethod (c$, "setOutputChannel", 
+$_M(c$, "setOutputChannel", 
 function (binaryDoc, out) {
 if (this.meshDataServer == null) return;
 this.meshDataServer.setOutputChannel (binaryDoc, out);
-}, "javajs.api.GenericBinaryDocument,JU.OC");
-Clazz.defineMethod (c$, "isFullyLit", 
+}, "J.api.JmolDocument,JU.OC");
+$_M(c$, "isFullyLit", 
 function () {
 return (this.params.thePlane != null || this.params.fullyLit);
 });
-Clazz.defineMethod (c$, "geVdwBitSet", 
+$_M(c$, "geVdwBitSet", 
 function () {
 return this.bsVdw;
 });
-Clazz.defineMethod (c$, "fillAtomData", 
+$_M(c$, "fillAtomData", 
 function (atomData, mode) {
 if ((mode & 2) != 0 && atomData.bsSelected != null) {
 if (this.bsVdw == null) this.bsVdw =  new JU.BS ();
 this.bsVdw.or (atomData.bsSelected);
 }this.atomDataServer.fillAtomData (atomData, mode);
 }, "J.atomdata.AtomData,~N");
-Clazz.defineMethod (c$, "getSpanningVectors", 
+$_M(c$, "getSpanningVectors", 
 function () {
 return this.surfaceReader.getSpanningVectors ();
 });

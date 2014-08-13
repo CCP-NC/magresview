@@ -37,21 +37,19 @@ if (this.options == null) this.options =  new java.util.Hashtable ();
 this.getContentPane ().setBackground (javajs.awt.Color.get3 (230, 230, 230));
 this.setFront ();
 }, "JSV.dialog.DialogManager,JSV.dialog.JSVDialog,~S");
-Clazz.defineMethod (c$, "onFocus", 
+$_M(c$, "onFocus", 
 function () {
 this.setFront ();
 });
-Clazz.overrideMethod (c$, "setFocus", 
-function (tf) {
-if (tf) {
-this.setFront ();
-}}, "~B");
-Clazz.defineMethod (c$, "setFront", 
- function () {
+$_M(c$, "setFront", 
+($fz = function () {
 {
-SwingController.setFront(this);
-}});
-Clazz.overrideMethod (c$, "addButton", 
+if (this.zIndex != Jmol._z.dialog)
+this.zIndex = ++Jmol._z.dialog;
+if (this.container)
+this.container.style.zIndex = this.zIndex;
+}}, $fz.isPrivate = true, $fz));
+$_V(c$, "addButton", 
 function (name, text) {
 var btn =  new javajs.swing.JButton ();
 btn.setPreferredSize ( new javajs.awt.Dimension (120, 25));
@@ -61,7 +59,7 @@ btn.addActionListener (this.manager);
 this.thisPanel.add (btn,  new javajs.swing.GridBagConstraints (0, this.iRow++, 3, 1, 0.0, 0.0, 10, 0, this.buttonInsets, 0, 0));
 return btn;
 }, "~S,~S");
-Clazz.overrideMethod (c$, "addCheckBox", 
+$_V(c$, "addCheckBox", 
 function (name, title, level, isSelected) {
 if (name == null) {
 this.iRow = 0;
@@ -71,13 +69,12 @@ return null;
 cb.setSelected (isSelected);
 cb.setText (title);
 cb.setName (this.registryKey + "/" + name);
-cb.addActionListener (this.manager);
 var insets =  new javajs.swing.Insets (0, 20 * level, 2, 2);
 this.thisPanel.add (cb,  new javajs.swing.GridBagConstraints (0, this.iRow++, 1, 1, 0.0, 0.0, 17, 0, insets, 0, 0));
 return cb;
 }, "~S,~S,~N,~B");
-Clazz.defineMethod (c$, "addPanelLine", 
- function (name, label, obj, units) {
+$_M(c$, "addPanelLine", 
+($fz = function (name, label, obj, units) {
 this.thisPanel.add ( new javajs.swing.JLabel (label == null ? name : label),  new javajs.swing.GridBagConstraints (0, this.iRow, 1, 1, 0.0, 0.0, 13, 0, this.panelInsets, 0, 0));
 if (units == null) {
 this.thisPanel.add (obj,  new javajs.swing.GridBagConstraints (1, this.iRow, 2, 1, 0.0, 0.0, 17, 0, this.panelInsets, 0, 0));
@@ -85,8 +82,8 @@ this.thisPanel.add (obj,  new javajs.swing.GridBagConstraints (1, this.iRow, 2, 
 this.thisPanel.add (obj,  new javajs.swing.GridBagConstraints (1, this.iRow, 1, 1, 0.0, 0.0, 10, 0, this.panelInsets, 0, 0));
 this.thisPanel.add ( new javajs.swing.JLabel (units),  new javajs.swing.GridBagConstraints (2, this.iRow, 1, 1, 0.0, 0.0, 17, 0, this.panelInsets, 0, 0));
 }this.iRow++;
-}, "~S,~S,javajs.swing.JComponent,~S");
-Clazz.overrideMethod (c$, "addSelectOption", 
+}, $fz.isPrivate = true, $fz), "~S,~S,javajs.swing.JComponent,~S");
+$_V(c$, "addSelectOption", 
 function (name, label, info, iPt, visible) {
 var combo =  new javajs.swing.JComboBox (info);
 combo.setSelectedIndex (iPt);
@@ -96,7 +93,7 @@ combo.addActionListener (this.manager);
 this.addPanelLine (name, label, combo, null);
 }return combo;
 }, "~S,~S,~A,~N,~B");
-Clazz.overrideMethod (c$, "addTextField", 
+$_V(c$, "addTextField", 
 function (name, label, value, units, defaultValue, visible) {
 var key = this.optionKey + "_" + name;
 if (value == null) {
@@ -110,7 +107,7 @@ obj.addActionListener (this.manager);
 this.addPanelLine (name, label, obj, units);
 }return obj;
 }, "~S,~S,~S,~S,~S,~B");
-Clazz.overrideMethod (c$, "createTable", 
+$_V(c$, "createTable", 
 function (data, header, widths) {
 try {
 var scrollPane =  new javajs.swing.JScrollPane (this.dataTable = this.getDataTable (data, header, widths, (this.leftPanel == null ? this.$defaultHeight : this.leftPanel.getHeight () - 50)));
@@ -127,14 +124,14 @@ throw e;
 this.validate ();
 this.repaint ();
 }, "~A,~A,~A");
-Clazz.overrideMethod (c$, "endLayout", 
+$_V(c$, "endLayout", 
 function () {
 this.getContentPane ().removeAll ();
 this.getContentPane ().add (this.mainSplitPane);
 this.pack ();
 });
-Clazz.defineMethod (c$, "getDataTable", 
- function (data, columnNames, columnWidths, height) {
+$_M(c$, "getDataTable", 
+($fz = function (data, columnNames, columnWidths, height) {
 this.selectedRow = -1;
 var tableModel =  new JSV.js2d.DialogTableModel (columnNames, data, !this.haveColors, this.tableCellAlignLeft);
 var table =  new javajs.swing.JTable (tableModel);
@@ -150,24 +147,24 @@ table.getColumnModel ().getColumn (i).setPreferredWidth (columnWidths[i]);
 n += columnWidths[i];
 }
 return table;
-}, "~A,~A,~A,~N");
-Clazz.overrideMethod (c$, "getSelectedIndex", 
+}, $fz.isPrivate = true, $fz), "~A,~A,~A,~N");
+$_V(c$, "getSelectedIndex", 
 function (c) {
 return (c).getSelectedIndex ();
 }, "~O");
-Clazz.overrideMethod (c$, "getSelectedItem", 
+$_V(c$, "getSelectedItem", 
 function (combo) {
 return (combo).getSelectedItem ();
 }, "~O");
-Clazz.defineMethod (c$, "getText", 
+$_M(c$, "getText", 
 function (o) {
 return (o).getText ();
 }, "~O");
-Clazz.overrideMethod (c$, "isSelected", 
+$_V(c$, "isSelected", 
 function (chkbox) {
 return (chkbox).isSelected ();
 }, "~O");
-Clazz.overrideMethod (c$, "selectTableRow", 
+$_V(c$, "selectTableRow", 
 function (i) {
 this.selectedRow = i;
 this.dataTable.clearSelection ();
@@ -176,15 +173,15 @@ this.dataTable.setRowSelectionAllowed (true);
 this.dataTable.setRowSelectionInterval (this.selectedRow, this.selectedRow + 1);
 this.repaint ();
 }}, "~N");
-Clazz.overrideMethod (c$, "setCellSelectionEnabled", 
+$_V(c$, "setCellSelectionEnabled", 
 function (enabled) {
 this.dataTable.setCellSelectionEnabled (enabled);
 }, "~B");
-Clazz.defineMethod (c$, "setEnabled", 
+$_M(c$, "setEnabled", 
 function (btn, b) {
 (btn).setEnabled (b);
 }, "~O,~B");
-Clazz.overrideMethod (c$, "setIntLocation", 
+$_V(c$, "setIntLocation", 
 function (loc) {
 var d =  new javajs.awt.Dimension (0, 0);
 {
@@ -193,23 +190,23 @@ SwingController.getScreenDimensions(d);
 loc[1] = Math.min (d.height - 50, loc[1]);
 this.setLocation (loc);
 }, "~A");
-Clazz.defineMethod (c$, "setPreferredSize", 
+$_M(c$, "setPreferredSize", 
 function (width, height) {
 this.setPreferredSize ( new javajs.awt.Dimension (width, height));
 }, "~N,~N");
-Clazz.overrideMethod (c$, "setSelected", 
+$_V(c$, "setSelected", 
 function (chkbox, b) {
 (chkbox).setSelected (b);
 }, "~O,~B");
-Clazz.overrideMethod (c$, "setSelectedIndex", 
+$_V(c$, "setSelectedIndex", 
 function (combo, i) {
 (combo).setSelectedIndex (i);
 }, "~O,~N");
-Clazz.defineMethod (c$, "setText", 
+$_M(c$, "setText", 
 function (o, text) {
 (o).setText (text);
 }, "~O,~S");
-Clazz.overrideMethod (c$, "startLayout", 
+$_V(c$, "startLayout", 
 function () {
 this.setPreferredSize ( new javajs.awt.Dimension (600, 370));
 this.getContentPane ().removeAll ();
@@ -235,7 +232,7 @@ this.mainSplitPane =  new javajs.swing.JSplitPane (1);
 this.mainSplitPane.setLeftComponent (this.leftPanel);
 this.mainSplitPane.setRightComponent ( new javajs.swing.JScrollPane (this.rightPanel));
 }});
-Clazz.defineMethod (c$, "getColumnCentering", 
+$_M(c$, "getColumnCentering", 
 function (column) {
 return this.tableCellAlignLeft ? 2 : column == 0 ? 0 : 4;
 }, "~N");

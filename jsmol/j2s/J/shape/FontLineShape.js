@@ -8,7 +8,7 @@ Clazz.instantialize (this, arguments);
 Clazz.prepareFields (c$, function () {
 this.tickInfos =  new Array (4);
 });
-Clazz.defineMethod (c$, "setPropFLS", 
+$_M(c$, "setPropFLS", 
 function (propertyName, value) {
 if ("tickInfo" === propertyName) {
 var t = value;
@@ -20,9 +20,9 @@ return;
 return;
 }this.setPropFS (propertyName, value);
 }, "~S,~O");
-Clazz.overrideMethod (c$, "getShapeState", 
+$_V(c$, "getShapeState", 
 function () {
-var s = this.vwr.getFontState (this.myType, this.font3d);
-return (this.tickInfos == null ? s : this.vwr.getFontLineShapeState (s, this.myType, this.tickInfos));
+var s = this.viewer.getFontState (this.myType, this.font3d);
+return (this.tickInfos == null ? s : this.viewer.getFontLineShapeState (s, this.myType, this.tickInfos));
 });
 });

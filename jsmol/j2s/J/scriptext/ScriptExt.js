@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.scriptext");
-Clazz.load (["J.script.JmolScriptExtension"], "J.scriptext.ScriptExt", ["java.lang.Boolean", "$.Float", "$.Long", "$.Short", "java.util.Date", "$.Hashtable", "JU.AU", "$.BS", "$.CU", "$.List", "$.M3", "$.M4", "$.P3", "$.P4", "$.PT", "$.SB", "$.V3", "J.api.Interface", "J.atomdata.RadiusData", "J.constant.EnumAxesMode", "$.EnumStereoMode", "$.EnumVdw", "J.i18n.GT", "J.modelset.Atom", "$.AtomCollection", "$.BondSet", "$.LabelToken", "J.script.SV", "$.ScriptCompiler", "$.ScriptEvaluator", "$.ScriptInterruption", "$.ScriptMathProcessor", "$.T", "J.util.BSUtil", "$.BoxInfo", "$.C", "$.ColorEncoder", "$.Elements", "$.Escape", "$.JmolEdge", "$.JmolMolecule", "$.Logger", "$.Measure", "$.Parser", "$.Point3fi", "$.Quaternion", "$.TempArray", "$.Txt", "J.viewer.FileManager", "$.JC", "$.StateManager", "$.Viewer"], function () {
+Clazz.load (["J.script.JmolScriptExtension"], "J.scriptext.ScriptExt", ["java.lang.Boolean", "$.Float", "$.Long", "$.Short", "java.util.Date", "$.Hashtable", "JU.AU", "$.BS", "$.CU", "$.List", "$.M3", "$.M4", "$.P3", "$.P4", "$.PT", "$.SB", "$.V3", "J.api.Interface", "J.atomdata.RadiusData", "J.constant.EnumAxesMode", "$.EnumVdw", "J.i18n.GT", "J.modelset.Atom", "$.AtomCollection", "$.BondSet", "$.LabelToken", "J.script.SV", "$.ScriptCompiler", "$.ScriptEvaluator", "$.ScriptInterruption", "$.ScriptMathProcessor", "$.T", "J.util.BSUtil", "$.BoxInfo", "$.C", "$.ColorEncoder", "$.Elements", "$.Escape", "$.JmolMolecule", "$.Logger", "$.Measure", "$.Parser", "$.Point3fi", "$.Quaternion", "$.TempArray", "$.Txt", "J.viewer.FileManager", "$.JC", "$.StateManager", "$.Viewer"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.viewer = null;
 this.eval = null;
@@ -31,35 +31,17 @@ this.thisCommand = this.eval.thisCommand;
 this.slen = this.eval.slen;
 this.st = st;
 switch (iTok) {
-case 4098:
-this.assign ();
-break;
-case 135270423:
-this.cache ();
-break;
 case 4102:
 this.calculate ();
 break;
 case 4103:
 this.capture ();
 break;
-case 4105:
-this.centerAt ();
-break;
 case 135270405:
 this.compare ();
 break;
-case 528395:
-this.console ();
-break;
-case 4106:
-this.connect (1);
-break;
 case 1095766024:
 this.configuration ();
-break;
-case 1612189718:
-this.connect (0);
 break;
 case 1052700:
 this.mapProperty ();
@@ -75,13 +57,10 @@ case 135270418:
 case 1052714:
 this.plot (st);
 break;
-case 528443:
-this.stereo ();
-break;
 case 4131:
 this.navigate ();
 break;
-case 135270408:
+case 135270407:
 this.data ();
 break;
 case 4148:
@@ -558,7 +537,7 @@ break;
 case 1073742102:
 this.pointGroup ();
 return false;
-case 137363467:
+case 137363468:
 case 135270418:
 case 1052714:
 this.plot (this.st);
@@ -840,7 +819,7 @@ thisId = this.setShapeId (22, ++i, idSeen);
 isWild = (this.getShapeProperty (22, "ID") == null);
 i = eval.iToken;
 break;
-case 1073742027:
+case 1073742028:
 propertyName = "fixed";
 propertyValue = Boolean.FALSE;
 break;
@@ -1030,14 +1009,14 @@ break;
 case 1297090050:
 var ff = this.floatArraySet (i + 2, this.intParameter (i + 1), 16);
 symops =  new Array (ff.length);
-for (var j = symops.length; --j >= 0; ) symops[j] = JU.M4.newA16 (ff[j]);
+for (var j = symops.length; --j >= 0; ) symops[j] = JU.M4.newA (ff[j]);
 
 i = eval.iToken;
 break;
 case 1089470478:
 if (modelIndex < 0) modelIndex = Math.min (this.viewer.getCurrentModelIndex (), 0);
 var needIgnore = (bsIgnore == null);
-if (bsSelect == null) bsSelect = J.util.BSUtil.copy (this.viewer.getSelectedAtoms ());
+if (bsSelect == null) bsSelect = J.util.BSUtil.copy (this.viewer.getSelectionSet (false));
 bsSelect.and (this.viewer.getAtomBits (1297090050, Integer.$valueOf (1)));
 if (!needIgnore) bsSelect.andNot (bsIgnore);
 this.addShapeProperty (propertyList, "select", bsSelect);
@@ -1113,7 +1092,7 @@ i = eval.iToken;
 if (this.tokAt (i + 1) == 135368713) {
 i++;
 var f = this.getToken (++i).value;
-sbCommand.append (" function ").append (JU.PT.esc (f));
+sbCommand.append (" function ").append (J.util.Escape.eS (f));
 if (!this.chk) this.addShapeProperty (propertyList, "func", (f.equals ("a+b") || f.equals ("a-b") ? f : this.createFunction ("__iso__", "a,b", f)));
 } else {
 haveIntersection = true;
@@ -1166,12 +1145,12 @@ distance = this.floatParameter (++i);
 ptc = this.centerParameter (++i);
 }if (isDisplay) eval.checkLast (eval.iToken);
 i = eval.iToken;
-if (this.fullCommand.indexOf ("# WITHIN=") >= 0) bs = JU.BS.unescape (JU.PT.getQuotedAttribute (this.fullCommand, "# WITHIN"));
+if (this.fullCommand.indexOf ("# WITHIN=") >= 0) bs = J.util.Escape.uB (JU.PT.getQuotedAttribute (this.fullCommand, "# WITHIN"));
  else if (!havePt) bs = (Clazz.instanceOf (eval.expressionResult, JU.BS) ? eval.expressionResult : null);
 if (!this.chk) {
 if (bs != null && modelIndex >= 0) {
 bs.and (this.viewer.getModelUndeletedAtomsBitSet (modelIndex));
-}if (ptc == null) ptc = (bs == null ?  new JU.P3 () : this.viewer.getAtomSetCenter (bs));
+}if (ptc == null) ptc = this.viewer.getAtomSetCenter (bs);
 this.getWithinDistanceVector (propertyList, distance, ptc, bs, isDisplay);
 sbCommand.append (" within ").appendF (distance).append (" ").append (bs == null ? J.util.Escape.eP (ptc) : J.util.Escape.eBS (bs));
 }continue;
@@ -1409,7 +1388,7 @@ case 135182:
 surfaceObjectSeen = true;
 var lcaoType = this.parameterAsString (++i);
 this.addShapeProperty (propertyList, "lcaoType", lcaoType);
-sbCommand.append (" lcaocartoon ").append (JU.PT.esc (lcaoType));
+sbCommand.append (" lcaocartoon ").append (J.util.Escape.eS (lcaoType));
 switch (this.getToken (++i).tok) {
 case 10:
 case 1048577:
@@ -1438,7 +1417,7 @@ if (isNegOffset) i++;
 var linearCombination = null;
 switch (this.tokAt (++i)) {
 case 0:
-eval.bad ();
+this.error (2);
 break;
 case 1073741914:
 sbCommand.append ("mo [1] squared ");
@@ -1502,7 +1481,7 @@ sbCommand.append (" " + calcType);
 this.addShapeProperty (propertyList, "mepCalcType", Integer.$valueOf (calcType));
 }if (this.tokAt (i + 1) == 4) {
 fname = this.stringParameter (++i);
-sbCommand.append (" /*file*/" + JU.PT.esc (fname));
+sbCommand.append (" /*file*/" + J.util.Escape.eS (fname));
 } else if (this.tokAt (i + 1) == 1716520985) {
 mepOrMlp = propertyName;
 continue;
@@ -1692,7 +1671,7 @@ var name = this.parameterAsString (++i);
 if (name.equals ("=")) {
 sbCommand.append (" =");
 name = this.parameterAsString (++i);
-sbCommand.append (" ").append (JU.PT.esc (name));
+sbCommand.append (" ").append (J.util.Escape.eS (name));
 vxy.addLast (name);
 if (!this.chk) this.addShapeProperty (propertyList, "func", this.createFunction ("__iso__", "x,y,z", name));
 break;
@@ -1850,17 +1829,17 @@ propertyValue = this.getPoint4f (++i);
 i = eval.iToken;
 sbCommand.append (" radical ").append (J.util.Escape.eP4 (propertyValue));
 break;
-case 1073742027:
+case 1073742028:
 propertyName = "fixed";
 propertyValue = Boolean.FALSE;
 sbCommand.append (" modelBased");
 break;
-case 1073742028:
+case 1073742029:
 case 1073742136:
 case 1613758488:
 onlyOneModel = eval.theToken.value;
 var radius;
-if (eval.theTok == 1073742028) {
+if (eval.theTok == 1073742029) {
 propertyName = "molecular";
 sbCommand.append (" molecular");
 radius = (this.isFloatParameter (i + 1) ? this.floatParameter (++i) : 1.4);
@@ -1895,7 +1874,7 @@ if (surfaceObjectSeen) this.invArg ();
 propertyName = "phase";
 isPhased = true;
 propertyValue = (this.tokAt (i + 1) == 4 ? this.stringParameter (++i) : "_orb");
-sbCommand.append (" phase ").append (JU.PT.esc (propertyValue));
+sbCommand.append (" phase ").append (J.util.Escape.eS (propertyValue));
 break;
 case 1073742104:
 case 1073742122:
@@ -1934,11 +1913,11 @@ case 1073741983:
 propertyName = (!surfaceObjectSeen && !planeSeen && !isMapped ? "readFile" : "mapColor");
 str = this.stringParameter (++i);
 if (str == null) this.invArg ();
-if (isPmesh) str = JU.PT.replaceWithCharacter (str, "{,}|", ' ');
-if (eval.debugHigh) J.util.Logger.debug ("pmesh inline data:\n" + str);
+if (isPmesh) str = JU.PT.replaceAllCharacter (str, "{,}|", ' ');
+if (eval.logMessages) J.util.Logger.debug ("pmesh inline data:\n" + str);
 propertyValue = (this.chk ? null : str);
 this.addShapeProperty (propertyList, "fileName", "");
-sbCommand.append (" INLINE ").append (JU.PT.esc (str));
+sbCommand.append (" INLINE ").append (J.util.Escape.eS (str));
 surfaceObjectSeen = true;
 break;
 case 4:
@@ -2005,8 +1984,8 @@ this.addShapeProperty (propertyList, "calculationType", stype);
 this.addShapeProperty (propertyList, "fileName", filename);
 if (localName != null) filename = localName;
 if (fileIndex >= 0) sbCommand.append (" ").appendI (fileIndex);
-}sbCommand.append (" /*file*/").append (JU.PT.esc (filename));
-if (stype != null) sbCommand.append (" ").append (JU.PT.esc (stype));
+}sbCommand.append (" /*file*/").append (J.util.Escape.eS (filename));
+if (stype != null) sbCommand.append (" ").append (J.util.Escape.eS (stype));
 break;
 case 4106:
 propertyName = "connections";
@@ -2084,7 +2063,7 @@ this.addShapeProperty (propertyList, "remapColor", ce);
 }}if (surfaceObjectSeen && !isLcaoCartoon && sbCommand.indexOf (";") != 0) {
 propertyList.add (0, ["newObject", null]);
 var needSelect = (bsSelect == null);
-if (needSelect) bsSelect = J.util.BSUtil.copy (this.viewer.getSelectedAtoms ());
+if (needSelect) bsSelect = J.util.BSUtil.copy (this.viewer.getSelectionSet (false));
 if (modelIndex < 0) modelIndex = this.viewer.getCurrentModelIndex ();
 bsSelect.and (this.viewer.getModelUndeletedAtomsBitSet (modelIndex));
 if (onlyOneModel != null) {
@@ -2159,7 +2138,7 @@ if (doCalcVolume) s += "\n" + svol;
 }if (translucency != null) this.setShapeProperty (iShape, "translucency", translucency);
 this.setShapeProperty (iShape, "clear", null);
 if (toCache) this.setShapeProperty (iShape, "cache", null);
-if (iShape != 26) this.listIsosurface (iShape);
+this.listIsosurface (iShape);
 return true;
 }, $fz.isPrivate = true, $fz), "~N");
 $_M(c$, "getAtomicPotentials", 
@@ -2167,7 +2146,7 @@ $_M(c$, "getAtomicPotentials",
 var potentials =  Clazz.newFloatArray (this.viewer.getAtomCount (), 0);
 var m = J.api.Interface.getOptionInterface ("quantum.MlpCalculation");
 m.set (this.viewer);
-var data = (fileName == null ? null : this.viewer.getFileAsString (fileName, false));
+var data = (fileName == null ? null : this.viewer.getFileAsString (fileName));
 m.assignPotentials (this.viewer.modelSet.atoms, potentials, this.viewer.getSmartsMatch ("a", bsSelected), this.viewer.getSmartsMatch ("/noAromatic/[$(C=O),$(O=C),$(NC=O)]", bsSelected), bsIgnore, data);
 return potentials;
 }, $fz.isPrivate = true, $fz), "JU.BS,JU.BS,~S");
@@ -2278,7 +2257,7 @@ case 1073742112:
 case 1073742111:
 propertyName = "radical";
 break;
-case 1073742028:
+case 1073742029:
 propertyName = "molecular";
 break;
 case 1073741904:
@@ -2724,7 +2703,7 @@ var isRamachandranRelative = false;
 var propertyX = 0;
 var propertyY = 0;
 var propertyZ = 0;
-var bs = J.util.BSUtil.copy (this.viewer.getSelectedAtoms ());
+var bs = J.util.BSUtil.copy (this.viewer.getSelectionSet (false));
 var preSelected = "; select " + J.util.Escape.eBS (bs) + ";\n ";
 var type = this.eval.optParameterAsString (pt).toLowerCase ();
 var minXYZ = null;
@@ -2736,7 +2715,7 @@ default:
 this.eval.iToken = 1;
 this.invArg ();
 break;
-case 135270408:
+case 135270407:
 this.eval.iToken = 1;
 type = "data";
 preSelected = "";
@@ -2764,7 +2743,7 @@ type = this.eval.optParameterAsString (--pt).toLowerCase ();
 type = "ramachandran" + (isRamachandranRelative ? " r" : "") + (tokCmd == 135176 ? " draw" : "");
 break;
 case 135270418:
-case 137363467:
+case 137363468:
 qFrame = " \"" + this.viewer.getQuaternionFrame () + "\"";
 stateScript = "set quaternionFrame" + qFrame + ";\n  ";
 isQuaternion = true;
@@ -2866,7 +2845,7 @@ this.viewer.setFrameTitle (modelCount - 1, "ramachandran plot for model " + this
 script = "frame 0.0; frame last; reset;select visible; color structure; spacefill 3.0; wireframe 0;draw ramaAxisX" + modelCount + " {100 0 0} {-100 0 0} \"phi\";" + "draw ramaAxisY" + modelCount + " {0 100 0} {0 -100 0} \"psi\";";
 break;
 case 135270418:
-case 137363467:
+case 137363468:
 this.viewer.setFrameTitle (modelCount - 1, type.$replace ('w', ' ') + qFrame + " for model " + this.viewer.getModelNumberDotted (modelIndex));
 var color = (J.util.C.getHexCode (this.viewer.getColixBackgroundContrast ()));
 script = "frame 0.0; frame last; reset;select visible; wireframe 0; spacefill 3.0; isosurface quatSphere" + modelCount + " color " + color + " sphere 100.0 mesh nofill frontonly translucent 0.8;" + "draw quatAxis" + modelCount + "X {100 0 0} {-100 0 0} color red \"x\";" + "draw quatAxis" + modelCount + "Y {0 100 0} {0 -100 0} color green \"y\";" + "draw quatAxis" + modelCount + "Z {0 0 100} {0 0 -100} color blue \"z\";" + "color structure;" + "draw quatCenter" + modelCount + "{0 0 0} scale 0.02;";
@@ -2957,7 +2936,7 @@ break;
 case 10:
 case 1048577:
 if (typeSeen) this.invPO ();
-if (++nAtomSets > 2) eval.bad ();
+if (++nAtomSets > 2) this.error (2);
 if ("to".equals (setPropertyName)) needsGenerating = true;
 propertyName = setPropertyName;
 setPropertyName = "to";
@@ -3269,7 +3248,7 @@ dataLabel = dataLabel.substring (0, i).trim ();
 isOneValue = true;
 }break;
 default:
-eval.bad ();
+this.error (2);
 }
 var dataType = dataLabel + " ";
 dataType = dataType.substring (0, dataType.indexOf (" ")).toLowerCase ();
@@ -3313,7 +3292,7 @@ this.viewer.setData (dataLabel, this.$data, 0, 0, 0, 0, 0);
 return;
 }var tokens = JU.PT.getTokens (dataLabel);
 if (dataType.indexOf ("property_") == 0 && !(tokens.length == 2 && tokens[1].equals ("set"))) {
-var bs = this.viewer.getSelectedAtoms ();
+var bs = this.viewer.getSelectionSet (false);
 this.$data[0] = dataType;
 var atomNumberField = (isOneValue ? 0 : (this.viewer.getParameter ("propertyAtomNumberField")).intValue ());
 var atomNumberFieldColumnCount = (isOneValue ? 0 : (this.viewer.getParameter ("propertyAtomNumberColumnCount")).intValue ());
@@ -3334,7 +3313,7 @@ propertyFieldColumnCount = JU.PT.parseInt (tokens[4]);
 if (propertyField < 0) propertyField = 0;
 var atomCount = this.viewer.getAtomCount ();
 var atomMap = null;
-var bsTemp = JU.BS.newN (atomCount);
+var bsTemp = J.util.BSUtil.newBitSet (atomCount);
 if (atomNumberField > 0) {
 atomMap =  Clazz.newIntArray (atomCount + 2, 0);
 for (var j = 0; j <= atomCount; j++) atomMap[j] = -1;
@@ -3393,7 +3372,7 @@ this.invArg ();
 for (var i = 1; i < this.slen; i++) {
 var timeSec = (this.isFloatParameter (i) ? this.floatParameter (i++) : 2);
 if (timeSec < 0) this.invArg ();
-if (!this.chk && timeSec > 0) eval.refresh (false);
+if (!this.chk && timeSec > 0) eval.refresh ();
 switch (this.getToken (i).tok) {
 case 8:
 case 1048586:
@@ -3469,7 +3448,7 @@ if (this.tokAt (i + 1) == 10 || this.tokAt (i + 1) == 1048577) {
 bs = this.atomExpressionAt (++i);
 i = eval.iToken;
 } else {
-bs = this.viewer.getSelectedAtoms ();
+bs = this.viewer.getSelectionSet (false);
 }if (this.chk) return;
 this.viewer.getPolymerPointsAndVectors (bs, vp);
 var n;
@@ -3490,7 +3469,7 @@ var pathID = eval.objectNameParameter (++i);
 if (this.chk) return;
 this.setShapeProperty (22, "thisID", pathID);
 path = this.getShapeProperty (22, "vertices");
-eval.refresh (false);
+eval.refresh ();
 if (path == null) this.invArg ();
 var indexStart = Clazz.floatToInt (this.isFloatParameter (i + 1) ? this.floatParameter (++i) : 0);
 var indexEnd = Clazz.floatToInt (this.isFloatParameter (i + 1) ? this.floatParameter (++i) : 2147483647);
@@ -3588,12 +3567,7 @@ tok = this.tokAt (pt);
 default:
 type = J.script.SV.sValue (this.tokenAt (pt, args)).toUpperCase ();
 }
-if (isCommand && this.tokAt (this.slen - 2) == 1073741848) {
-type = this.parameterAsString (this.slen - 1).toUpperCase ();
-pt0 = argCount;
-argCount -= 2;
-tok = 0;
-}switch (tok) {
+switch (tok) {
 case 0:
 break;
 case 135270418:
@@ -3701,7 +3675,6 @@ height = J.script.SV.iValue (this.tokenAt (pt++, args));
 }break;
 }
 if (msg == null) {
-if (pt0 < argCount) {
 val = J.script.SV.sValue (this.tokenAt (pt, args));
 if (val.equalsIgnoreCase ("clipboard")) {
 if (this.chk) return "";
@@ -3716,7 +3689,7 @@ if (pt + 1 == argCount) pt++;
 }if (type.equals ("(image)") && JU.PT.isOneOf (val.toLowerCase (), ";jpg;jpeg;jpg64;jpeg64;gif;pdf;ppm;png;pngj;pngt;scene;")) {
 type = val.toUpperCase ();
 pt++;
-}}if (pt + 2 == argCount) {
+}if (pt + 2 == argCount) {
 var s = J.script.SV.sValue (this.tokenAt (++pt, args));
 if (s.length > 0 && s.charAt (0) != '.') type = val.toUpperCase ();
 }switch (J.scriptext.ScriptExt.tokAtArray (pt, args)) {
@@ -3864,7 +3837,7 @@ if (quality < 0) quality = -1;
 }if (data == null && !doDefer) data = "";
 if (len == 0 && !doDefer) len = (bytes == null ? data.length : Clazz.instanceOf (bytes, String) ? (bytes).length : (bytes).length);
 if (isImage) {
-this.eval.refresh (false);
+this.eval.refresh ();
 if (width < 0) width = this.viewer.getScreenWidth ();
 if (height < 0) height = this.viewer.getScreenHeight ();
 }}if (!isCommand) return data;
@@ -3948,15 +3921,7 @@ case 1073741929:
 case 1073741879:
 this.checkLength (tok == 1073741879 ? 3 : 2);
 if (this.chk) return;
-try {
-msg = this.viewer.getSmiles (null);
-} catch (e) {
-if (Clazz.exceptionOf (e, Exception)) {
-msg = e.getMessage ();
-} else {
-throw e;
-}
-}
+msg = this.viewer.getSmiles (0, 0, this.viewer.getSelectionSet (false), false, true, false, false);
 switch (tok) {
 case 1073741929:
 if (msg.length > 0) {
@@ -4055,8 +4020,8 @@ break;
 case 553648150:
 value = "" + J.util.Logger.getLogLevel ();
 break;
-case 603979825:
-value = "" + this.viewer.getBoolean (603979825);
+case 603979824:
+value = "" + this.viewer.getBoolean (603979824);
 break;
 case 553648178:
 msg = "set strandCountForStrands " + this.viewer.getStrandCount (12) + "; set strandCountForMeshRibbon " + this.viewer.getStrandCount (13);
@@ -4126,7 +4091,7 @@ if (!this.chk) msg = this.viewer.getUnitCellInfoText ();
 break;
 case 1048582:
 if ((len = this.slen) == 2) {
-if (!this.chk) msg = this.viewer.getCoordinateState (this.viewer.getSelectedAtoms ());
+if (!this.chk) msg = this.viewer.getCoordinateState (this.viewer.getSelectionSet (false));
 break;
 }var nameC = this.parameterAsString (2);
 if (!this.chk) msg = this.viewer.getSavedCoordinates (nameC);
@@ -4159,7 +4124,7 @@ break;
 }var shape = this.parameterAsString (2);
 if (!this.chk) msg = this.viewer.getSavedStructure (shape);
 break;
-case 135270408:
+case 135270407:
 var type = ((len = this.slen) == 3 ? this.parameterAsString (2) : null);
 if (!this.chk) {
 var data = (type == null ? this.$data : this.viewer.getData (type));
@@ -4172,7 +4137,7 @@ if (!this.chk) {
 info = this.viewer.getSpaceGroupInfo (null);
 }} else {
 var sg = this.parameterAsString (2);
-if (!this.chk) info = this.viewer.getSpaceGroupInfo (JU.PT.rep (sg, "''", "\""));
+if (!this.chk) info = this.viewer.getSpaceGroupInfo (JU.PT.simpleReplace (sg, "''", "\""));
 }if (info != null) msg = "" + info.get ("spaceGroupInfo") + info.get ("symmetryInfo");
 break;
 case 1048583:
@@ -4197,7 +4162,7 @@ if (msg == null) msg = "<unavailable>";
 break;
 }len = 3;
 value = this.parameterAsString (2);
-if (!this.chk) msg = this.viewer.getFileAsString (value, true);
+if (!this.chk) msg = this.viewer.getFileAsString (value);
 break;
 case 4115:
 if (this.tokAt (2) == 1048579 && (len = 3) > 0) msg = this.viewer.getModelFileInfoAll ();
@@ -4294,16 +4259,14 @@ case 20482:
 case 1613758488:
 value = "?";
 break;
-case 1073742031:
-var qualifiers = ((len = this.slen) == 2 ? null : this.parameterAsString (2));
-if (!this.chk) msg = this.viewer.getBindingInfo (qualifiers);
-break;
-case 1073742015:
-if (!this.chk) value = this.viewer.getMenu ("");
-break;
 case 1073741824:
 if (str.equalsIgnoreCase ("fileHeader")) {
 if (!this.chk) msg = this.viewer.getPDBHeader ();
+} else if (str.equalsIgnoreCase ("menu")) {
+if (!this.chk) value = this.viewer.getMenu ("");
+} else if (str.equalsIgnoreCase ("mouse")) {
+var qualifiers = ((len = this.slen) == 2 ? null : this.parameterAsString (2));
+if (!this.chk) msg = this.viewer.getBindingInfo (qualifiers);
 }break;
 }
 this.checkLength (len);
@@ -4355,7 +4318,7 @@ if (context.contextVariables != null) {
 sb.append (this.getScriptID (context));
 sb.append (J.viewer.StateManager.getVariableList (context.contextVariables, 80, true, false));
 }} else {
-sb.append (J.script.ScriptEvaluator.getErrorLineMessage (context.functionName, context.scriptFileName, this.eval.getLinenumber (context), context.pc, J.script.ScriptEvaluator.statementAsString (this.viewer, context.statement, -9999, this.eval.debugHigh)));
+sb.append (J.script.ScriptEvaluator.getErrorLineMessage (context.functionName, context.scriptFileName, this.eval.getLinenumber (context), context.pc, J.script.ScriptEvaluator.statementAsString (this.viewer, context.statement, -9999, this.eval.logMessages)));
 }context = context.parentContext;
 }
 if (withVariables) {
@@ -4384,99 +4347,6 @@ c$.tokAtArray = $_M(c$, "tokAtArray",
 ($fz = function (i, args) {
 return (i < args.length && args[i] != null ? args[i].tok : 0);
 }, $fz.isPrivate = true, $fz), "~N,~A");
-$_M(c$, "assign", 
-($fz = function () {
-var atomsOrBonds = this.tokAt (1);
-var index = this.atomExpressionAt (2).nextSetBit (0);
-var index2 = -1;
-var type = null;
-if (index < 0) return;
-if (atomsOrBonds == 4106) {
-index2 = this.atomExpressionAt (++this.eval.iToken).nextSetBit (0);
-} else {
-type = this.parameterAsString (++this.eval.iToken);
-}var pt = (++this.eval.iToken < this.slen ? this.centerParameter (this.eval.iToken) : null);
-if (this.chk) return;
-switch (atomsOrBonds) {
-case 1141899265:
-this.eval.clearDefinedVariableAtomSets ();
-this.assignAtom (index, pt, type);
-break;
-case 1678770178:
-this.assignBond (index, (type + "p").charAt (0));
-break;
-case 4106:
-this.assignConnect (index, index2);
-}
-}, $fz.isPrivate = true, $fz));
-$_M(c$, "assignAtom", 
-($fz = function (atomIndex, pt, type) {
-if (type.equals ("X")) this.viewer.setRotateBondIndex (-1);
-var modelSet = this.viewer.modelSet;
-if (modelSet.atoms[atomIndex].modelIndex != modelSet.modelCount - 1) return;
-this.viewer.clearModelDependentObjects ();
-var atomCount = modelSet.getAtomCount ();
-if (pt == null) {
-this.viewer.statusManager.modifySend (atomIndex, modelSet.atoms[atomIndex].modelIndex, 1, this.eval.fullCommand);
-modelSet.assignAtom (atomIndex, type, true);
-if (!JU.PT.isOneOf (type, ";Mi;Pl;X;")) modelSet.setAtomNamesAndNumbers (atomIndex, -atomCount, null);
-this.viewer.statusManager.modifySend (atomIndex, modelSet.atoms[atomIndex].modelIndex, -1, "OK");
-this.viewer.refresh (3, "assignAtom");
-return;
-}var atom = modelSet.atoms[atomIndex];
-var bs = J.util.BSUtil.newAndSetBit (atomIndex);
-var pts = [pt];
-var vConnections =  new JU.List ();
-vConnections.addLast (atom);
-var modelIndex = atom.modelIndex;
-this.viewer.statusManager.modifySend (atomIndex, modelIndex, 3, this.eval.fullCommand);
-try {
-bs = this.viewer.addHydrogensInline (bs, vConnections, pts);
-atomIndex = bs.nextSetBit (0);
-modelSet.assignAtom (atomIndex, type, false);
-} catch (e) {
-if (Clazz.exceptionOf (e, Exception)) {
-} else {
-throw e;
-}
-}
-modelSet.setAtomNamesAndNumbers (atomIndex, -atomCount, null);
-this.viewer.statusManager.modifySend (atomIndex, modelIndex, -3, "OK");
-}, $fz.isPrivate = true, $fz), "~N,JU.P3,~S");
-$_M(c$, "assignBond", 
-($fz = function (bondIndex, type) {
-var modelIndex = -1;
-try {
-var modelSet = this.viewer.modelSet;
-modelIndex = this.viewer.getAtomModelIndex (modelSet.bonds[bondIndex].getAtomIndex1 ());
-this.viewer.statusManager.modifySend (bondIndex, modelIndex, 2, this.eval.fullCommand);
-var bsAtoms = modelSet.setBondOrder (bondIndex, type);
-if (bsAtoms == null || type == '0') this.viewer.refresh (3, "setBondOrder");
- else this.viewer.addHydrogens (bsAtoms, false, true);
-this.viewer.statusManager.modifySend (bondIndex, modelIndex, -2, "" + type);
-} catch (e) {
-if (Clazz.exceptionOf (e, Exception)) {
-J.util.Logger.error ("assignBond failed");
-this.viewer.statusManager.modifySend (bondIndex, modelIndex, -2, "ERROR " + e);
-} else {
-throw e;
-}
-}
-}, $fz.isPrivate = true, $fz), "~N,~S");
-$_M(c$, "assignConnect", 
-($fz = function (index, index2) {
-this.viewer.clearModelDependentObjects ();
-var modelSet = this.viewer.modelSet;
-var connections = JU.AU.newFloat2 (1);
-connections[0] = [index, index2];
-var modelIndex = modelSet.atoms[index].modelIndex;
-this.viewer.statusManager.modifySend (index, modelIndex, 2, this.eval.fullCommand);
-modelSet.connect (connections);
-modelSet.assignAtom (index, ".", true);
-modelSet.assignAtom (index2, ".", true);
-this.viewer.statusManager.modifySend (index, modelIndex, -2, "OK");
-this.viewer.refresh (3, "assignConnect");
-}, $fz.isPrivate = true, $fz), "~N,~N");
 $_M(c$, "calculate", 
 ($fz = function () {
 var isSurface = false;
@@ -4503,7 +4373,7 @@ return;
 case 1612189718:
 if (this.eval.slen != 2) {
 asDSSP = (this.tokAt (++this.eval.iToken) == 1641025539);
-if (asDSSP) bs1 = this.viewer.getSelectedAtoms ();
+if (asDSSP) bs1 = this.viewer.getSelectionSet (false);
  else bs1 = this.atomExpressionAt (this.eval.iToken);
 if (!asDSSP && !(asDSSP = (this.tokAt (++this.eval.iToken) == 1641025539))) bs2 = this.atomExpressionAt (this.eval.iToken);
 }if (this.chk) return;
@@ -4539,7 +4409,7 @@ case 1073741915:
 asDSSP = true;
 break;
 case 0:
-asDSSP = this.viewer.getBoolean (603979826);
+asDSSP = this.viewer.getBoolean (603979825);
 break;
 default:
 this.invArg ();
@@ -4577,7 +4447,7 @@ break;
 default:
 isFrom = true;
 }
-bs1 = (this.eval.iToken + 1 < this.slen ? this.atomExpressionAt (++this.eval.iToken) : this.viewer.getSelectedAtoms ());
+bs1 = (this.eval.iToken + 1 < this.slen ? this.atomExpressionAt (++this.eval.iToken) : this.viewer.getSelectionSet (false));
 this.checkLength (++this.eval.iToken);
 if (!this.chk) this.viewer.calculateSurface (bs1, (isFrom ? 3.4028235E38 : -1));
 return;
@@ -4616,7 +4486,7 @@ var tokProp2 = 0;
 var tokKey = 0;
 while (true) {
 if (this.tokAt (1) == 1114638363) {
-bsFrom = this.viewer.getSelectedAtoms ();
+bsFrom = this.viewer.getSelectionSet (false);
 bsTo = this.atomExpressionAt (2);
 property1 = property2 = "selected";
 } else {
@@ -4672,7 +4542,7 @@ if (Clazz.exceptionOf (e$$, Exception)) {
 var e = e$$;
 {
 this.viewer.setSelectionSubset (bsSubset);
-this.eval.errorStr (-1, "Error: " + e.getMessage ());
+this.eval.errorStr (-1, "Error: " + e.toString ());
 }
 } else if (Clazz.exceptionOf (e$$, Error)) {
 var er = e$$;
@@ -4799,7 +4669,7 @@ break;
 case 1048586:
 case 8:
 qtOffset = this.eval.getPoint3f (1, false);
-isQ = (this.tokAt (this.eval.iToken + 1) == 1048589);
+isQ = (this.tokAt (this.eval.iToken) == 1048589);
 break;
 case 3:
 var t1 = this.floatParameter (1);
@@ -4887,10 +4757,7 @@ isFrames = true;
 break;
 case 135267336:
 isSmiles = true;
-if (this.tokAt (i + 1) != 4) {
-strSmiles = "*";
-break;
-}case 135267335:
+case 135267335:
 strSmiles = this.stringParameter (++i);
 break;
 case 1678770178:
@@ -4899,7 +4766,7 @@ doRotate = true;
 strSmiles = this.parameterAsString (++i);
 if (strSmiles.equalsIgnoreCase ("SMILES")) {
 isSmiles = true;
-strSmiles = "*";
+strSmiles = this.viewer.getSmiles (0, 0, bsFrom, false, false, false, false);
 }break;
 case 3:
 case 2:
@@ -5038,24 +4905,15 @@ this.showString ("RMSD = " + retStddev[0] + " degrees");
 } else {
 var m4 =  new JU.M4 ();
 center =  new JU.P3 ();
-if ("*".equals (strSmiles) && bsFrom != null) try {
-strSmiles = this.viewer.getSmiles (bsFrom);
-} catch (e) {
-if (Clazz.exceptionOf (e, Exception)) {
-this.eval.evalError (e.getMessage (), null);
-} else {
-throw e;
-}
-}
 if (isFlexFit) {
 var list;
 if (bsFrom == null || bsTo == null || (list = this.getFlexFitList (bsFrom, bsTo, strSmiles, !isSmiles)) == null) return;
 this.viewer.setDihedrals (list, null, 1);
-}var stddev = this.getSmilesCorrelation (bsFrom, bsTo, strSmiles, null, null, m4, null, !isSmiles, false, null, center, false, false);
+}var stddev = this.getSmilesCorrelation (bsFrom, bsTo, strSmiles, null, null, m4, null, !isSmiles, false, null, center);
 if (Float.isNaN (stddev)) this.invArg ();
 if (doTranslate) {
 translation =  new JU.V3 ();
-m4.getTranslation (translation);
+m4.get (translation);
 }if (doRotate) {
 var m3 =  new JU.M3 ();
 m4.getRotationScale (m3);
@@ -5092,7 +4950,7 @@ $_M(c$, "configuration",
 var bsAtoms;
 if (this.slen == 1) {
 bsAtoms = this.viewer.setConformation ();
-this.viewer.addStateScriptRet ("select", null, this.viewer.getSelectedAtoms (), null, "configuration", true, false);
+this.viewer.addStateScriptRet ("select", null, this.viewer.getSelectionSet (false), null, "configuration", true, false);
 } else {
 var n = this.intParameter (this.eval.checkLast (1));
 if (this.chk) return;
@@ -5126,16 +4984,7 @@ var smarts = this.stringParameter (this.slen == 3 ? 2 : 4);
 if (this.chk) return;
 var atoms = this.viewer.modelSet.atoms;
 var atomCount = this.viewer.getAtomCount ();
-var maps = null;
-try {
-maps = this.viewer.getSmilesMatcher ().getCorrelationMaps (smarts, atoms, atomCount, this.viewer.getSelectedAtoms (), true, false);
-} catch (e) {
-if (Clazz.exceptionOf (e, Exception)) {
-eval.evalError (e.getMessage (), null);
-} else {
-throw e;
-}
-}
+var maps = this.viewer.getSmilesMatcher ().getCorrelationMaps (smarts, atoms, atomCount, this.viewer.getSelectionSet (false), true, false);
 if (maps == null) return;
 this.setShapeProperty (6, "maps", maps);
 return;
@@ -5259,7 +5108,7 @@ rangeMinMax[ptFloat] = iParam;
 atomIndex = this.viewer.getAtomIndexFromAtomNumber (iParam);
 if (!this.chk && atomIndex < 0) return;
 if (value != null) this.invArg ();
-if ((countPlusIndexes[0] = ++nAtoms) > 4) eval.bad ();
+if ((countPlusIndexes[0] = ++nAtoms) > 4) this.error (2);
 countPlusIndexes[nAtoms] = atomIndex;
 }break;
 case 1095761935:
@@ -5317,7 +5166,7 @@ var v =  new J.util.Point3fi ();
 v.setT (value);
 v.modelIndex = modelIndex;
 value = v;
-}if ((nAtoms = ++expressionCount) > 4) eval.bad ();
+}if ((nAtoms = ++expressionCount) > 4) this.error (2);
 i = eval.iToken;
 points.addLast (value);
 break;
@@ -5331,7 +5180,7 @@ tokAction = 1060866;
 break;
 }
 }
-if (rd != null && (ptFloat >= 0 || nAtoms != 2) || nAtoms < 2 && id == null && (tickInfo == null || nAtoms == 1)) eval.bad ();
+if (rd != null && (ptFloat >= 0 || nAtoms != 2) || nAtoms < 2 && id == null && (tickInfo == null || nAtoms == 1)) this.error (2);
 if (strFormat != null && strFormat.indexOf (nAtoms + ":") != 0) strFormat = nAtoms + ":" + strFormat;
 if (isRange) {
 if (rangeMinMax[1] < rangeMinMax[0]) {
@@ -5366,7 +5215,7 @@ if (strFormat != null) this.setShapeProperty (6, "setFormats", strFormat);
 $_M(c$, "getFlexFitList", 
 ($fz = function (bs1, bs2, smiles1, isSmarts) {
 var mapSet = JU.AU.newInt2 (2);
-this.getSmilesCorrelation (bs1, bs2, smiles1, null, null, null, null, isSmarts, false, mapSet, null, false, false);
+this.getSmilesCorrelation (bs1, bs2, smiles1, null, null, null, null, isSmarts, false, mapSet, null);
 if (mapSet[0] == null) return null;
 var bondMap1 = this.viewer.getDihedralMap (mapSet[0]);
 var bondMap2 = (bondMap1 == null ? null : this.viewer.getDihedralMap (mapSet[1]));
@@ -5399,7 +5248,7 @@ if (v - diff[i][0] > 180) v -= 360;
 }
 }, $fz.isPrivate = true, $fz), "~A,~A,~A,~N");
 $_M(c$, "getSmilesCorrelation", 
-($fz = function (bsA, bsB, smiles, ptsA, ptsB, m4, vReturn, isSmarts, asMap, mapSet, center, firstMatchOnly, bestMap) {
+($fz = function (bsA, bsB, smiles, ptsA, ptsB, m4, vReturn, isSmarts, asMap, mapSet, center) {
 var tolerance = (mapSet == null ? 0.1 : 3.4028235E38);
 try {
 if (ptsA == null) {
@@ -5412,21 +5261,24 @@ var atomCount = this.viewer.getAtomCount ();
 var maps = this.viewer.getSmilesMatcher ().getCorrelationMaps (smiles, atoms, atomCount, bsA, isSmarts, true);
 if (maps == null) this.eval.evalError (this.viewer.getSmilesMatcher ().getLastException (), null);
 if (maps.length == 0) return NaN;
-var mapFirst = maps[0];
-for (var i = 0; i < mapFirst.length; i++) ptsA.addLast (atoms[mapFirst[i]]);
+var mapA = maps[0];
+for (var i = 0; i < mapA.length; i++) ptsA.addLast (atoms[mapA[i]]);
 
-maps = this.viewer.getSmilesMatcher ().getCorrelationMaps (smiles, atoms, atomCount, bsB, isSmarts, firstMatchOnly);
+maps = this.viewer.getSmilesMatcher ().getCorrelationMaps (smiles, atoms, atomCount, bsB, isSmarts, false);
 if (maps == null) this.eval.evalError (this.viewer.getSmilesMatcher ().getLastException (), null);
 if (maps.length == 0) return NaN;
-J.util.Logger.info (maps.length + " mappings found");
-if (bestMap || !asMap) {
-var lowestStdDev = 3.4028235E38;
-var mapBest = null;
+if (asMap) {
+for (var i = 0; i < maps.length; i++) for (var j = 0; j < maps[i].length; j++) ptsB.addLast (atoms[maps[i][j]]);
+
+
+return 0;
+}var lowestStdDev = 3.4028235E38;
+var mapB = null;
 for (var i = 0; i < maps.length; i++) {
 ptsB.clear ();
 for (var j = 0; j < maps[i].length; j++) ptsB.addLast (atoms[maps[i][j]]);
 
-var stddev = J.util.Measure.getTransformMatrix4 (ptsA, ptsB, m, c, false);
+var stddev = J.util.Measure.getTransformMatrix4 (ptsA, ptsB, m, c);
 J.util.Logger.info ("getSmilesCorrelation stddev=" + stddev);
 if (vReturn != null) {
 if (stddev < tolerance) {
@@ -5435,64 +5287,50 @@ for (var j = 0; j < maps[i].length; j++) bs.set (maps[i][j]);
 
 vReturn.addLast (bs);
 }}if (stddev < lowestStdDev) {
-mapBest = maps[i];
-if (m4 != null) m4.setM4 (m);
+mapB = maps[i];
+if (m4 != null) m4.setM (m);
 if (center != null) center.setT (c);
 lowestStdDev = stddev;
 }}
 if (mapSet != null) {
-mapSet[0] = mapFirst;
-mapSet[1] = mapBest;
+mapSet[0] = mapA;
+mapSet[1] = mapB;
 }ptsB.clear ();
-for (var i = 0; i < mapBest.length; i++) ptsB.addLast (atoms[mapBest[i]]);
+for (var i = 0; i < mapB.length; i++) ptsB.addLast (atoms[mapB[i]]);
 
 return lowestStdDev;
-}for (var i = 0; i < maps.length; i++) for (var j = 0; j < maps[i].length; j++) ptsB.addLast (atoms[maps[i][j]]);
-
-
 } catch (e) {
 if (Clazz.exceptionOf (e, Exception)) {
-this.eval.evalError (e.getMessage (), null);
+this.eval.evalError (e.toString (), null);
+return 0;
 } else {
 throw e;
 }
 }
-return 0;
-}, $fz.isPrivate = true, $fz), "JU.BS,JU.BS,~S,JU.List,JU.List,JU.M4,JU.List,~B,~B,~A,JU.P3,~B,~B");
+}, $fz.isPrivate = true, $fz), "JU.BS,JU.BS,~S,JU.List,JU.List,JU.M4,JU.List,~B,~B,~A,JU.P3");
 $_V(c$, "getSmilesMatches", 
 function (pattern, smiles, bsSelected, bsMatch3D, isSmarts, asOneBitset) {
 if (this.chk) {
 if (asOneBitset) return  new JU.BS ();
 return ["({})"];
-}if (pattern.length == 0 || pattern.equals ("H")) {
+}if (pattern.length == 0) {
 var isBioSmiles = (!asOneBitset);
-try {
-return this.viewer.getSmilesOpt (bsSelected, 0, 0, pattern.equals ("H"), isBioSmiles, false, true, true);
-} catch (e) {
-if (Clazz.exceptionOf (e, Exception)) {
-this.eval.evalError (e.getMessage (), null);
-} else {
-throw e;
-}
-}
+var ret = this.viewer.getSmiles (0, 0, bsSelected, isBioSmiles, false, true, true);
+if (ret == null) this.eval.evalError (this.viewer.getSmilesMatcher ().getLastException (), null);
+return ret;
 }var asAtoms = true;
 var b;
 if (bsMatch3D == null) {
 asAtoms = (smiles == null);
-try {
 if (asAtoms) b = this.viewer.getSmilesMatcher ().getSubstructureSetArray (pattern, this.viewer.modelSet.atoms, this.viewer.getAtomCount (), bsSelected, null, isSmarts, false);
  else b = this.viewer.getSmilesMatcher ().find (pattern, smiles, isSmarts, false);
-} catch (e) {
-if (Clazz.exceptionOf (e, Exception)) {
-this.eval.evalError (e.getMessage (), null);
-return null;
-} else {
-throw e;
-}
-}
-} else {
+if (b == null) {
+this.eval.showStringPrint (this.viewer.getSmilesMatcher ().getLastException (), false);
+if (!asAtoms && !isSmarts) return Integer.$valueOf (-1);
+return "?";
+}} else {
 var vReturn =  new JU.List ();
-var stddev = this.getSmilesCorrelation (bsMatch3D, bsSelected, pattern, null, null, null, vReturn, isSmarts, false, null, null, false, false);
+var stddev = this.getSmilesCorrelation (bsMatch3D, bsSelected, pattern, null, null, null, vReturn, isSmarts, false, null, null);
 if (Float.isNaN (stddev)) {
 if (asOneBitset) return  new JU.BS ();
 return [];
@@ -5551,7 +5389,7 @@ case 135266310:
 return this.evaluateConnected (mp, args);
 case 135267329:
 return this.evaluateCross (mp, args);
-case 135270408:
+case 135270407:
 return this.evaluateData (mp, args);
 case 1276118018:
 case 1276117505:
@@ -5566,12 +5404,12 @@ case 1276118531:
 return this.evaluateFind (mp, args);
 case 135368713:
 return this.evaluateUserFunction (mp, op.value, args, op.intValue, op.tok == 269484241);
-case 1288701959:
-case 1826248716:
+case 1288701960:
+case 1826248715:
 return this.evaluateLabel (mp, op.intValue, args);
-case 1276121098:
-return this.evaluateGetProperty (mp, args, op.tok == 269484241);
-case 137363467:
+case 135270410:
+return this.evaluateGetProperty (mp, args);
+case 137363468:
 return this.evaluateHelix (mp, args);
 case 135267841:
 case 135266319:
@@ -5680,19 +5518,10 @@ if (bs1 == null || bs2 == null) return false;
 if (args.length != 4) return false;
 smiles1 = J.script.SV.sValue (args[2]);
 isSmiles = smiles1.equalsIgnoreCase ("SMILES");
-try {
-if (isSmiles) smiles1 = this.viewer.getSmiles (bs1);
-} catch (e) {
-if (Clazz.exceptionOf (e, Exception)) {
-this.eval.evalError (e.getMessage (), null);
-} else {
-throw e;
-}
-}
+if (isSmiles) smiles1 = this.viewer.getSmiles (0, 0, bs1, false, false, false, false);
 var data = this.getFlexFitList (bs1, bs2, smiles1, !isSmiles);
 return (data == null ? mp.addXStr ("") : mp.addXAF (data));
-}try {
-if (isIsomer) {
+}if (isIsomer) {
 if (args.length != 3) return false;
 if (bs1 == null && bs2 == null) return mp.addXStr (this.viewer.getSmilesMatcher ().getRelationship (smiles1, smiles2).toUpperCase ());
 var mf1 = (bs1 == null ? this.viewer.getSmilesMatcher ().getMolecularFormula (smiles1, false) : J.util.JmolMolecule.getMolecularFormula (this.viewer.getModelSet ().atoms, bs1, false));
@@ -5722,7 +5551,7 @@ check = ((ret).nextSetBit (0) >= 0);
 }if (check) return mp.addXStr ("DIASTERIOMERS");
 }return mp.addXStr ("CONSTITUTIONAL ISOMERS");
 }if (bs1 == null || bs2 == null) return mp.addXStr ("IDENTICAL");
-stddev = this.getSmilesCorrelation (bs1, bs2, smiles1, null, null, null, null, false, false, null, null, false, false);
+stddev = this.getSmilesCorrelation (bs1, bs2, smiles1, null, null, null, null, false, false, null, null);
 return mp.addXStr (stddev < 0.2 ? "IDENTICAL" : "IDENTICAL or CONFORMATIONAL ISOMERS (RMSD=" + stddev + ")");
 } else if (isSmiles) {
 ptsA =  new JU.List ();
@@ -5732,17 +5561,8 @@ var isMap = sOpt.equalsIgnoreCase ("MAP");
 isSmiles = (sOpt.equalsIgnoreCase ("SMILES"));
 var isSearch = (isMap || sOpt.equalsIgnoreCase ("SMARTS"));
 if (isSmiles || isSearch) sOpt = (args.length > 3 ? J.script.SV.sValue (args[3]) : null);
-var hMaps = (("H".equals (sOpt) || "allH".equals (sOpt) || "bestH".equals (sOpt)));
-var allMaps = (("all".equals (sOpt) || "allH".equals (sOpt)));
-var bestMap = (("best".equals (sOpt) || "bestH".equals (sOpt)));
-if (sOpt == null || hMaps || allMaps || bestMap) {
-if (isMap || isSmiles) {
-sOpt = "/noaromatic" + (allMaps || bestMap ? "/" : " nostereo/") + this.getSmilesMatches ((hMaps ? "H" : ""), null, bs1, null, false, true);
-} else {
-return false;
-}} else {
-allMaps = true;
-}stddev = this.getSmilesCorrelation (bs1, bs2, sOpt, ptsA, ptsB, m, null, !isSmiles, isMap, null, null, !allMaps && !bestMap, bestMap);
+if (sOpt == null) return false;
+stddev = this.getSmilesCorrelation (bs1, bs2, sOpt, ptsA, ptsB, m, null, !isSmiles, isMap, null, null);
 if (isMap) {
 var nAtoms = ptsA.size ();
 if (nAtoms == 0) return mp.addXStr ("");
@@ -5754,21 +5574,12 @@ ret.addLast (a);
 for (var j = 0; j < nAtoms; j++, pt++) a[j] = [(ptsA.get (j)).index, (ptsB.get (pt)).index];
 
 }
-if (!allMaps) return (ret.size () > 0 ? mp.addXAII (ret.get (0)) : mp.addXStr (""));
 return mp.addXList (ret);
 }} else {
 ptsA = this.eval.getPointVector (args[0], 0);
 ptsB = this.eval.getPointVector (args[1], 0);
-if (ptsA != null && ptsB != null) stddev = J.util.Measure.getTransformMatrix4 (ptsA, ptsB, m, null, false);
+if (ptsA != null && ptsB != null) stddev = J.util.Measure.getTransformMatrix4 (ptsA, ptsB, m, null);
 }return (isStdDev || Float.isNaN (stddev) ? mp.addXFloat (stddev) : mp.addXM4 (m));
-} catch (e) {
-if (Clazz.exceptionOf (e, Exception)) {
-this.eval.evalError (e.getMessage () == null ? e.toString () : e.getMessage (), null);
-return false;
-} else {
-throw e;
-}
-}
 }, $fz.isPrivate = true, $fz), "J.script.ScriptMathProcessor,~A");
 $_M(c$, "evaluateContact", 
 ($fz = function (mp, args) {
@@ -5865,7 +5676,7 @@ tok = 12;
 } else if (desc.equalsIgnoreCase ("array") || desc.equalsIgnoreCase ("list")) {
 tok = 1073742001;
 } else if (desc.equalsIgnoreCase ("description")) {
-tok = 1826248716;
+tok = 1826248715;
 } else if (desc.equalsIgnoreCase ("xyz")) {
 tok = 1073741982;
 } else if (desc.equalsIgnoreCase ("translation")) {
@@ -5961,57 +5772,26 @@ return mp.addXAS (data);
 }, $fz.isPrivate = true, $fz), "J.script.ScriptMathProcessor,~A");
 $_M(c$, "evaluateDot", 
 ($fz = function (mp, args, tok, intValue) {
-switch (args.length) {
-case 1:
-if (tok == 1276117505) return false;
-case 2:
-break;
-default:
-return false;
-}
+if (args.length != 1) return false;
 var x1 = mp.getX ();
 var x2 = args[0];
 var pt2 = (x2.tok == 7 ? null : mp.ptValue (x2, false));
 var plane2 = mp.planeValue (x2);
 if (tok == 1276118018) {
 var minMax = intValue & 480;
-var isMinMax = (minMax == 32 || minMax == 64);
-var isAll = minMax == 480;
 switch (x1.tok) {
 case 10:
-var bs = J.script.SV.bsSelectVar (x1);
-var bs2 = null;
-var returnAtom = (isMinMax && args.length == 2 && args[1].asBoolean ());
 switch (x2.tok) {
 case 10:
-bs2 = (x2.tok == 10 ? J.script.SV.bsSelectVar (x2) : null);
-case 8:
+var bs = J.script.SV.bsSelectVar (x1);
+if (minMax == 32 || minMax == 64) {
+var bs2 = J.script.SV.bsSelectVar (x2);
+var data =  Clazz.newFloatArray (bs.cardinality (), 0);
 var atoms = this.viewer.modelSet.atoms;
-if (returnAtom) {
-var dMinMax = NaN;
-var iMinMax = 2147483647;
 for (var i = bs.nextSetBit (0); i >= 0; i = bs.nextSetBit (i + 1)) {
-var d = (bs2 == null ? atoms[i].distanceSquared (pt2) : (this.eval.getBitsetProperty (bs2, intValue, atoms[i], plane2, x1.value, null, false, x1.index, false)).floatValue ());
-if (minMax == 32 ? d >= dMinMax : d <= dMinMax) continue;
-dMinMax = d;
-iMinMax = i;
+pt2 = atoms[i];
+data[i] = (this.eval.getBitsetProperty (bs2, intValue, pt2, plane2, x1.value, null, false, x1.index, false)).floatValue ();
 }
-return mp.addXBs (iMinMax == 2147483647 ?  new JU.BS () : J.util.BSUtil.newAndSetBit (iMinMax));
-}if (isAll) {
-if (bs2 == null) {
-var data =  Clazz.newFloatArray (bs.cardinality (), 0);
-for (var p = 0, i = bs.nextSetBit (0); i >= 0; i = bs.nextSetBit (i + 1), p++) data[p] = atoms[i].distance (pt2);
-
-return mp.addXAF (data);
-}var data2 =  Clazz.newFloatArray (bs.cardinality (), bs2.cardinality (), 0);
-for (var p = 0, i = bs.nextSetBit (0); i >= 0; i = bs.nextSetBit (i + 1), p++) for (var q = 0, j = bs2.nextSetBit (0); j >= 0; j = bs2.nextSetBit (j + 1), q++) data2[p][q] = atoms[i].distance (atoms[j]);
-
-
-return mp.addXAFF (data2);
-}if (isMinMax) {
-var data =  Clazz.newFloatArray (bs.cardinality (), 0);
-for (var i = bs.nextSetBit (0), p = 0; i >= 0; i = bs.nextSetBit (i + 1)) data[p++] = (this.eval.getBitsetProperty (bs2, intValue, atoms[i], plane2, x1.value, null, false, x1.index, false)).floatValue ();
-
 return mp.addXAF (data);
 }return mp.addXObj (this.eval.getBitsetProperty (bs, intValue, pt2, plane2, x1.value, null, false, x1.index, false));
 }
@@ -6137,7 +5917,6 @@ var isSequence = sFind.equalsIgnoreCase ("SEQUENCE");
 var isSmiles = sFind.equalsIgnoreCase ("SMILES");
 var isSearch = sFind.equalsIgnoreCase ("SMARTS");
 var isMF = sFind.equalsIgnoreCase ("MF");
-try {
 if (isSmiles || isSearch || x1.tok == 10) {
 var iPt = (isSmiles || isSearch ? 2 : 1);
 var bs2 = (iPt < args.length && args[iPt].tok == 10 ? args[iPt++].value : null);
@@ -6150,12 +5929,13 @@ var smiles = J.script.SV.sValue (x1);
 if (bs2 != null) return false;
 if (flags.equalsIgnoreCase ("mf")) {
 ret = this.viewer.getSmilesMatcher ().getMolecularFormula (smiles, isSearch);
+if (ret == null) this.eval.evalError (this.viewer.getSmilesMatcher ().getLastException (), null);
 } else {
 ret = this.getSmilesMatches (flags, smiles, null, null, isSearch, !isAll);
 }break;
 case 10:
 if (isMF) return mp.addXStr (J.util.JmolMolecule.getMolecularFormula (this.viewer.getModelSet ().atoms, x1.value, false));
-if (isSequence) return mp.addXStr (this.viewer.getSmilesOpt (x1.value, -1, -1, false, true, isAll, isAll, false));
+if (isSequence) return mp.addXStr (this.viewer.getSmiles (-1, -1, x1.value, true, isAll, isAll, false));
 if (isSmiles || isSearch) sFind = flags;
 var bsMatch3D = bs2;
 if (asBonds) {
@@ -6167,14 +5947,7 @@ ret = this.getSmilesMatches (sFind, null, x1.value, bsMatch3D, !isSmiles, !isAll
 }
 if (ret == null) this.eval.error (22);
 return mp.addXObj (ret);
-}} catch (e) {
-if (Clazz.exceptionOf (e, Exception)) {
-this.eval.evalError (e.getMessage (), null);
-} else {
-throw e;
-}
-}
-var isReverse = (flags.indexOf ("v") >= 0);
+}var isReverse = (flags.indexOf ("v") >= 0);
 var isCaseInsensitive = (flags.indexOf ("i") >= 0);
 var asMatch = (flags.indexOf ("m") >= 0);
 var isList = (x1.tok == 7);
@@ -6224,7 +5997,7 @@ $_M(c$, "getPatternMatcher",
 return (this.pm == null ? this.pm = J.api.Interface.getOptionInterface ("util.PatternMatcher") : this.pm);
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "evaluateGetProperty", 
-($fz = function (mp, args, isAtomProperty) {
+($fz = function (mp, args) {
 var pt = 0;
 var propertyName = (args.length > pt ? J.script.SV.sValue (args[pt++]).toLowerCase () : "");
 var isJSON = false;
@@ -6232,8 +6005,7 @@ if (propertyName.equals ("json") && args.length > pt) {
 isJSON = true;
 propertyName = J.script.SV.sValue (args[pt++]);
 }if (propertyName.startsWith ("$")) {
-}if (isAtomProperty && !propertyName.equalsIgnoreCase ("bondInfo")) propertyName = "atomInfo." + propertyName;
-var propertyValue = "";
+}var propertyValue = "";
 if (propertyName.equalsIgnoreCase ("fileContents") && args.length > 2) {
 var s = J.script.SV.sValue (args[1]);
 for (var i = 2; i < args.length; i++) s += "|" + J.script.SV.sValue (args[i]);
@@ -6250,17 +6022,10 @@ case 4:
 if (this.viewer.checkPropertyParameter (propertyName)) propertyValue = args[pt++].value;
 break;
 }
-}if (isAtomProperty) {
-var x = mp.getX ();
-if (x.tok != 10) return false;
-var iAtom = J.script.SV.bsSelectVar (x).nextSetBit (0);
-if (iAtom < 0) return mp.addXStr ("");
-propertyValue = J.util.BSUtil.newAndSetBit (iAtom);
 }var property = this.viewer.getProperty (null, propertyName, propertyValue);
 if (pt < args.length) property = this.viewer.extractProperty (property, args, pt);
-if (isAtomProperty && Clazz.instanceOf (property, JU.List)) property = ((property).size () > 0 ? (property).get (0) : "");
-return mp.addXObj (isJSON ? "{" + JU.PT.toJSON ("value", property) + "}" : J.script.SV.isVariableType (property) ? property : J.util.Escape.toReadable (propertyName, property));
-}, $fz.isPrivate = true, $fz), "J.script.ScriptMathProcessor,~A,~B");
+return mp.addXObj (isJSON ? JU.PT.toJSON (null, property) : J.script.SV.isVariableType (property) ? property : J.util.Escape.toReadable (propertyName, property));
+}, $fz.isPrivate = true, $fz), "J.script.ScriptMathProcessor,~A");
 $_M(c$, "evaluatePlane", 
 ($fz = function (mp, args, tok) {
 if (tok == 135267841 && args.length != 3 || tok == 135267842 && args.length != 2 && args.length != 3 || args.length == 0 || args.length > 4) return false;
@@ -6333,10 +6098,10 @@ var phi = J.script.SV.fValue (args[2]);
 norm = JU.V3.new3 (0, 0, 1);
 pt2 = JU.P3.new3 (0, 1, 0);
 var q = J.util.Quaternion.newVA (pt2, phi);
-q.getMatrix ().rotate (norm);
+q.getMatrix ().transform (norm);
 pt2.set (0, 0, 1);
 q = J.util.Quaternion.newVA (pt2, theta);
-q.getMatrix ().rotate (norm);
+q.getMatrix ().transform (norm);
 pt2.setT (norm);
 pt2.scale (r);
 plane =  new JU.P4 ();
@@ -6410,9 +6175,9 @@ var x = mp.getX ();
 var sFind = J.script.SV.sValue (args[0]);
 var sReplace = J.script.SV.sValue (args[1]);
 var s = (x.tok == 7 ? null : J.script.SV.sValue (x));
-if (s != null) return mp.addXStr (JU.PT.rep (s, sFind, sReplace));
+if (s != null) return mp.addXStr (JU.PT.simpleReplace (s, sFind, sReplace));
 var list = J.script.SV.listValue (x);
-for (var i = list.length; --i >= 0; ) list[i] = JU.PT.rep (list[i], sFind, sReplace);
+for (var i = list.length; --i >= 0; ) list[i] = JU.PT.simpleReplace (list[i], sFind, sReplace);
 
 return mp.addXAS (list);
 }, $fz.isPrivate = true, $fz), "J.script.ScriptMathProcessor,~A");
@@ -6420,7 +6185,7 @@ $_M(c$, "evaluateString",
 ($fz = function (mp, tok, args) {
 if (args.length > 1) return false;
 var x = mp.getX ();
-if (x.tok == 7 && tok != 1276117510 && tok != 1276117512) {
+if (x.tok == 7) {
 mp.addXVar (x);
 return this.evaluateList (mp, tok, args);
 }var s = (tok == 1276117510 && x.tok == 10 || tok == 1276117512 && x.tok == 7 ? null : J.script.SV.sValue (x));
@@ -6441,7 +6206,7 @@ s += J.util.Escape.eBS (bs);
 }return mp.addXAS (JU.PT.split (s, sArg));
 case 1276117506:
 if (s.length > 0 && s.charAt (s.length - 1) == '\n') s = s.substring (0, s.length - 1);
-return mp.addXStr (JU.PT.rep (s, "\n", sArg));
+return mp.addXStr (JU.PT.simpleReplace (s, "\n", sArg));
 case 1276117512:
 if (s != null) return mp.addXStr (JU.PT.trim (s, sArg));
 var list = J.script.SV.listValue (x);
@@ -6483,16 +6248,13 @@ return mp.addXAS (sList3);
 }x2 = (len == 0 ? J.script.SV.newV (1048579, "all") : args[0]);
 var isAll = (x2.tok == 1048579);
 if (x1.tok != 7 && x1.tok != 4) return mp.binaryOp (this.opTokenFor (tok), x1, x2);
-var isScalar1 = J.script.SV.isScalar (x1);
-var isScalar2 = J.script.SV.isScalar (x2);
+var isScalar = J.script.SV.isScalar (x2);
 var list1 = null;
 var list2 = null;
 var alist1 = x1.getList ();
 var alist2 = x2.getList ();
 if (x1.tok == 7) {
 len = alist1.size ();
-} else if (isScalar1) {
-len = 2147483647;
 } else {
 sList1 = (JU.PT.split (J.script.SV.sValue (x1), "\n"));
 list1 =  Clazz.newFloatArray (len = sList1.length, 0);
@@ -6502,18 +6264,17 @@ var sum = 0;
 if (x1.tok == 7) {
 for (var i = len; --i >= 0; ) sum += J.script.SV.fValue (alist1.get (i));
 
-} else if (!isScalar1) {
+} else {
 for (var i = len; --i >= 0; ) sum += list1[i];
 
 }return mp.addXFloat (sum);
 }if (tok == 1276117506 && x2.tok == 4) {
 var sb =  new JU.SB ();
-if (isScalar1) sb.append (J.script.SV.sValue (x1));
- else for (var i = 0; i < len; i++) sb.appendO (i > 0 ? x2.value : null).append (J.script.SV.sValue (alist1.get (i)));
+for (var i = 0; i < len; i++) sb.appendO (i > 0 ? x2.value : null).append (J.script.SV.sValue (alist1.get (i)));
 
 return mp.addXStr (sb.toString ());
 }var scalar = null;
-if (isScalar2) {
+if (isScalar) {
 scalar = x2;
 } else if (x2.tok == 7) {
 len = Math.min (len, alist2.size ());
@@ -6521,21 +6282,20 @@ len = Math.min (len, alist2.size ());
 sList2 = JU.PT.split (J.script.SV.sValue (x2), "\n");
 list2 =  Clazz.newFloatArray (sList2.length, 0);
 JU.PT.parseFloatArrayData (sList2, list2);
-len = Math.min (len, list2.length);
+len = Math.min (list1.length, list2.length);
 }var token = this.opTokenFor (tok);
 var olist =  new Array (len);
-var a = (isScalar1 ? x1 : null);
+var a;
 var b;
 for (var i = 0; i < len; i++) {
-if (isScalar2) b = scalar;
- else if (x2.tok == 7) b = alist2.get (i);
- else if (Float.isNaN (list2[i])) b = J.script.SV.getVariable (J.script.SV.unescapePointOrBitsetAsVariable (sList2[i]));
- else b = J.script.SV.newV (3, Float.$valueOf (list2[i]));
-if (!isScalar1) {
 if (x1.tok == 7) a = alist1.get (i);
  else if (Float.isNaN (list1[i])) a = J.script.SV.getVariable (J.script.SV.unescapePointOrBitsetAsVariable (sList1[i]));
  else a = J.script.SV.newV (3, Float.$valueOf (list1[i]));
-}if (tok == 1276117506) {
+if (isScalar) b = scalar;
+ else if (x2.tok == 7) b = alist2.get (i);
+ else if (Float.isNaN (list2[i])) b = J.script.SV.getVariable (J.script.SV.unescapePointOrBitsetAsVariable (sList2[i]));
+ else b = J.script.SV.newV (3, Float.$valueOf (list2[i]));
+if (tok == 1276117506) {
 if (a.tok != 7) {
 var l =  new JU.List ();
 l.addLast (a);
@@ -6621,8 +6381,8 @@ break;
 }
 }
 if (isMatrix) {
-if (len == 3) return mp.addXM3 (JU.M3.newA9 (m));
-return mp.addXM4 (JU.M4.newA16 (m));
+if (len == 3) return mp.addXM3 (JU.M3.newA (m));
+return mp.addXM4 (JU.M4.newA (m));
 }}}var a =  new Array (args.length);
 for (var i = a.length; --i >= 0; ) a[i] = J.script.SV.newT (args[i]);
 
@@ -6850,17 +6610,8 @@ $_M(c$, "evaluateLabel",
 var x1 = (args.length < 2 ? mp.getX () : null);
 var format = (args.length == 0 ? "%U" : J.script.SV.sValue (args[0]));
 var asArray = J.script.T.tokAttr (intValue, 480);
-if (x1 == null) {
-if (args.length < 2 || args[1].tok != 7) return mp.addXStr (J.script.SV.sprintfArray (args));
-var a = args[1].getList ();
-var args2 = [args[0], null];
-var sa =  new Array (a.size ());
-for (var i = sa.length; --i >= 0; ) {
-args2[1] = a.get (i);
-sa[i] = J.script.SV.sprintfArray (args2);
-}
-return mp.addXAS (sa);
-}var bs = J.script.SV.getBitSet (x1, true);
+if (x1 == null) return mp.addXStr (J.script.SV.sprintfArray (args));
+var bs = J.script.SV.getBitSet (x1, true);
 if (bs == null) return mp.addXObj (J.script.SV.sprintf (J.util.Txt.formatCheck (format), x1));
 return mp.addXObj (this.getBitsetIdent (bs, format, x1.value, true, x1.index, asArray));
 }, $fz.isPrivate = true, $fz), "J.script.ScriptMathProcessor,~N,~A");
@@ -6937,7 +6688,7 @@ var plane = null;
 switch (i) {
 case 1:
 switch (tok) {
-case 137363467:
+case 137363468:
 case 3145760:
 case 1679429641:
 return mp.addXBs (this.viewer.getAtomBits (tok, null));
@@ -7103,10 +6854,10 @@ var bs =  new JU.BS ();
 var pattern = J.script.SV.sValue (args[0]);
 if (pattern.length > 0) try {
 var bsSelected = (args.length == 2 && args[1].tok == 10 ? J.script.SV.bsSelectVar (args[1]) : null);
-bs = this.viewer.getSmilesMatcher ().getSubstructureSet (pattern, this.viewer.getModelSet ().atoms, this.viewer.getAtomCount (), bsSelected, tok != 135267336, false);
+bs = this.viewer.getSmilesMatcher ().getSubstructureSet (pattern, this.viewer.getModelSet ().atoms, this.viewer.getAtomCount (), bsSelected, tok != 135267336 && tok != 1238369286, false);
 } catch (e) {
 if (Clazz.exceptionOf (e, Exception)) {
-this.eval.evalError (e.getMessage (), null);
+this.eval.evalError (e.toString (), null);
 } else {
 throw e;
 }
@@ -7328,7 +7079,7 @@ i = 3;
 axis = (this.tokAt (3) == 2 ? "y" : this.eval.optParameterAsString (i++).toLowerCase ());
 var n = (this.tokAt (i) == 0 ? 5 : this.intParameter (i++));
 s = "; rotate Y 10 10;delay 2.0; rotate Y -10 -10; delay 2.0;rotate Y -10 -10; delay 2.0;rotate Y 10 10;delay 2.0";
-s = JU.PT.rep (s, "10", "" + n);
+s = JU.PT.simpleReplace (s, "10", "" + n);
 break;
 case 1611141175:
 looping = true;
@@ -7348,8 +7099,8 @@ break;
 if (s != null) {
 if (!this.chk) this.viewer.setNavigationMode (false);
 if (axis === "" || "xyz".indexOf (axis) < 0) axis = "y";
-s = JU.PT.rep (s, "Y", axis);
-s = "capture " + JU.PT.esc (fileName) + sfps + s + ";capture;";
+s = JU.PT.simpleReplace (s, "Y", axis);
+s = "capture " + J.util.Escape.eS (fileName) + sfps + s + ";capture;";
 this.eval.script (0, null, s);
 return;
 }if (params != null) params =  new java.util.Hashtable ();
@@ -7377,297 +7128,6 @@ params.put ("captureMode", Integer.$valueOf (mode));
 params.put ("captureLooping", looping ? Boolean.TRUE : Boolean.FALSE);
 var msg = this.viewer.processWriteOrCapture (params);
 J.util.Logger.info (msg);
-}, $fz.isPrivate = true, $fz));
-$_M(c$, "console", 
-($fz = function () {
-switch (this.getToken (1).tok) {
-case 1048588:
-if (!this.chk) this.viewer.showConsole (false);
-break;
-case 1048589:
-if (!this.chk) this.viewer.showConsole (true);
-break;
-case 1073741882:
-if (!this.chk) this.viewer.clearConsole ();
-break;
-case 135270422:
-this.showString (this.stringParameter (2));
-break;
-default:
-this.invArg ();
-}
-}, $fz.isPrivate = true, $fz));
-$_M(c$, "centerAt", 
-($fz = function () {
-var tok = this.getToken (1).tok;
-switch (tok) {
-case 1073741826:
-case 96:
-case 1679429641:
-break;
-default:
-this.invArg ();
-}
-var pt = JU.P3.new3 (0, 0, 0);
-if (this.slen == 5) {
-pt.x = this.floatParameter (2);
-pt.y = this.floatParameter (3);
-pt.z = this.floatParameter (4);
-} else if (this.eval.isCenterParameter (2)) {
-pt = this.centerParameter (2);
-this.eval.checkLast (this.eval.iToken);
-} else {
-this.checkLength (2);
-}if (!this.chk) this.viewer.setCenterAt (tok, pt);
-}, $fz.isPrivate = true, $fz));
-$_M(c$, "stereo", 
-($fz = function () {
-var stereoMode = J.constant.EnumStereoMode.DOUBLE;
-var degrees = -5;
-var degreesSeen = false;
-var colors = null;
-var colorpt = 0;
-for (var i = 1; i < this.slen; ++i) {
-if (this.eval.isColorParam (i)) {
-if (colorpt > 1) this.eval.bad ();
-if (colorpt == 0) colors =  Clazz.newIntArray (2, 0);
-if (!degreesSeen) degrees = 3;
-colors[colorpt] = this.eval.getArgbParam (i);
-if (colorpt++ == 0) colors[1] = ~colors[0];
-i = this.eval.iToken;
-continue;
-}switch (this.getToken (i).tok) {
-case 1048589:
-this.eval.checkLast (this.eval.iToken = 1);
-this.eval.iToken = 1;
-break;
-case 1048588:
-this.eval.checkLast (this.eval.iToken = 1);
-stereoMode = J.constant.EnumStereoMode.NONE;
-break;
-case 2:
-case 3:
-degrees = this.floatParameter (i);
-degreesSeen = true;
-break;
-case 1073741824:
-if (!degreesSeen) degrees = 3;
-stereoMode = J.constant.EnumStereoMode.getStereoMode (this.parameterAsString (i));
-if (stereoMode != null) break;
-default:
-this.invArg ();
-}
-}
-if (this.chk) return;
-this.viewer.setStereoMode (colors, stereoMode, degrees);
-}, $fz.isPrivate = true, $fz));
-$_M(c$, "connect", 
-($fz = function (index) {
-var distances =  Clazz.newFloatArray (2, 0);
-var atomSets =  new Array (2);
-atomSets[0] = atomSets[1] = this.viewer.getSelectedAtoms ();
-var radius = NaN;
-this.eval.colorArgb[0] = -2147483648;
-var distanceCount = 0;
-var bondOrder = 131071;
-var bo;
-var operation = 1073742026;
-var isDelete = false;
-var haveType = false;
-var haveOperation = false;
-var translucentLevel = 3.4028235E38;
-var isColorOrRadius = false;
-var nAtomSets = 0;
-var nDistances = 0;
-var bsBonds =  new JU.BS ();
-var isBonds = false;
-var expression2 = 0;
-var ptColor = 0;
-var energy = 0;
-var addGroup = false;
-if (this.slen == 1) {
-if (!this.chk) this.viewer.rebondState (this.eval.isStateScript);
-return;
-}for (var i = index; i < this.slen; ++i) {
-switch (this.getToken (i).tok) {
-case 1048589:
-case 1048588:
-this.checkLength (2);
-if (!this.chk) this.viewer.rebondState (this.eval.isStateScript);
-return;
-case 2:
-case 3:
-if (nAtomSets > 0) {
-if (haveType || isColorOrRadius) this.eval.error (23);
-bo = J.util.JmolEdge.getBondOrderFromFloat (this.floatParameter (i));
-if (bo == 131071) this.invArg ();
-bondOrder = bo;
-haveType = true;
-break;
-}if (++nDistances > 2) this.eval.bad ();
-var dist = this.floatParameter (i);
-if (this.tokAt (i + 1) == 269484210) {
-dist = -dist / 100;
-i++;
-}distances[distanceCount++] = dist;
-break;
-case 10:
-case 1048577:
-if (nAtomSets > 2 || isBonds && nAtomSets > 0) this.eval.bad ();
-if (haveType || isColorOrRadius) this.invArg ();
-atomSets[nAtomSets++] = this.atomExpressionAt (i);
-isBonds = this.eval.isBondSet;
-if (nAtomSets == 2) {
-var pt = this.eval.iToken;
-for (var j = i; j < pt; j++) if (this.tokAt (j) == 1073741824 && this.parameterAsString (j).equals ("_1")) {
-expression2 = i;
-break;
-}
-this.eval.iToken = pt;
-}i = this.eval.iToken;
-break;
-case 1087373318:
-addGroup = true;
-break;
-case 1766856708:
-case 603979967:
-case 1073742074:
-isColorOrRadius = true;
-translucentLevel = this.eval.getColorTrans (i, false);
-i = this.eval.iToken;
-break;
-case 1074790662:
-var isAuto = (this.tokAt (2) == 1073741852);
-this.checkLength (isAuto ? 3 : 2);
-if (!this.chk) this.viewer.setPdbConectBonding (isAuto, this.eval.isStateScript);
-return;
-case 1073741830:
-case 1073741852:
-case 1073741904:
-case 1073742025:
-case 1073742026:
-haveOperation = true;
-if (++i != this.slen) this.invArg ();
-operation = this.eval.theTok;
-if (operation == 1073741852 && !(bondOrder == 131071 || bondOrder == 2048 || bondOrder == 515)) this.invArg ();
-break;
-case 1708058:
-if (!isColorOrRadius) {
-this.eval.colorArgb[0] = 0xFFFFFF;
-translucentLevel = 0.5;
-radius = this.viewer.getFloat (570425406);
-isColorOrRadius = true;
-}if (!haveOperation) operation = 1073742026;
-haveOperation = true;
-case 1073741824:
-if (this.eval.isColorParam (i)) {
-ptColor = -i;
-break;
-}case 1076887572:
-case 1612189718:
-var cmd = this.parameterAsString (i);
-if ((bo = J.script.ScriptEvaluator.getBondOrderFromString (cmd)) == 131071) {
-this.invArg ();
-}if (haveType) this.eval.error (18);
-haveType = true;
-switch (bo) {
-case 33:
-switch (this.tokAt (i + 1)) {
-case 3:
-bo = J.script.ScriptEvaluator.getPartialBondOrderFromFloatEncodedInt (this.st[++i].intValue);
-break;
-case 2:
-bo = this.intParameter (++i);
-break;
-}
-break;
-case 2048:
-if (this.tokAt (i + 1) == 2) {
-bo = (this.intParameter (++i) << 11);
-energy = this.floatParameter (++i);
-}break;
-}
-bondOrder = bo;
-break;
-case 1666189314:
-radius = this.floatParameter (++i);
-isColorOrRadius = true;
-break;
-case 1048587:
-case 12291:
-if (++i != this.slen) this.invArg ();
-operation = 12291;
-isDelete = true;
-isColorOrRadius = false;
-break;
-default:
-ptColor = i;
-break;
-}
-if (i > 0) {
-if (ptColor == -i || ptColor == i && this.eval.isColorParam (i)) {
-isColorOrRadius = true;
-this.eval.colorArgb[0] = this.eval.getArgbParam (i);
-i = this.eval.iToken;
-} else if (ptColor == i) {
-this.invArg ();
-}}}
-if (this.chk) return;
-if (distanceCount < 2) {
-if (distanceCount == 0) distances[0] = 1.0E8;
-distances[1] = distances[0];
-distances[0] = 0.1;
-}if (isColorOrRadius) {
-if (!haveType) bondOrder = 65535;
-if (!haveOperation) operation = 1073742025;
-}var nNew = 0;
-var nModified = 0;
-var result;
-if (expression2 > 0) {
-var bs =  new JU.BS ();
-this.eval.definedAtomSets.put ("_1", bs);
-var bs0 = atomSets[0];
-for (var atom1 = bs0.nextSetBit (0); atom1 >= 0; atom1 = bs0.nextSetBit (atom1 + 1)) {
-bs.set (atom1);
-result = this.viewer.makeConnections (distances[0], distances[1], bondOrder, operation, bs, this.atomExpressionAt (expression2), bsBonds, isBonds, false, 0);
-nNew += Math.abs (result[0]);
-nModified += result[1];
-bs.clear (atom1);
-}
-} else {
-result = this.viewer.makeConnections (distances[0], distances[1], bondOrder, operation, atomSets[0], atomSets[1], bsBonds, isBonds, addGroup, energy);
-nNew += Math.abs (result[0]);
-nModified += result[1];
-}var report = this.eval.doReport ();
-if (isDelete) {
-if (report) this.eval.scriptStatusOrBuffer (J.i18n.GT.i (J.i18n.GT._ ("{0} connections deleted"), nModified));
-return;
-}if (isColorOrRadius) {
-this.viewer.selectBonds (bsBonds);
-if (!Float.isNaN (radius)) this.eval.setShapeSizeBs (1, Math.round (radius * 2000), null);
-this.eval.finalizeObject (1, this.eval.colorArgb[0], translucentLevel, 0, false, null, 0, bsBonds);
-this.viewer.selectBonds (null);
-}if (report) this.eval.scriptStatusOrBuffer (J.i18n.GT.o (J.i18n.GT._ ("{0} new bonds; {1} modified"), [Integer.$valueOf (nNew), Integer.$valueOf (nModified)]));
-}, $fz.isPrivate = true, $fz), "~N");
-$_M(c$, "cache", 
-($fz = function () {
-var tok = this.tokAt (1);
-var fileName = null;
-var n = 2;
-switch (tok) {
-case 1276118017:
-case 1073742119:
-fileName = this.eval.optParameterAsString (n++);
-case 1073741882:
-this.checkLength (n);
-if (!this.chk) {
-if ("all".equals (fileName)) fileName = null;
-var nBytes = this.viewer.cacheFileByName (fileName, tok == 1276118017);
-this.showString (nBytes < 0 ? "cache cleared" : nBytes + " bytes " + (tok == 1276118017 ? " cached" : " removed"));
-}break;
-default:
-this.invArg ();
-}
 }, $fz.isPrivate = true, $fz));
 Clazz.defineStatics (c$,
 "ERROR_invalidArgument", 22);

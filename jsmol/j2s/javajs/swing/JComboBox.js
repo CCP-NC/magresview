@@ -1,30 +1,30 @@
 Clazz.declarePackage ("javajs.swing");
-Clazz.load (["javajs.swing.AbstractButton"], "javajs.swing.JComboBox", ["JU.SB"], function () {
+Clazz.load (["javajs.swing.JComponent"], "javajs.swing.JComboBox", ["JU.SB"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.info = null;
 this.selectedIndex = 0;
 Clazz.instantialize (this, arguments);
-}, javajs.swing, "JComboBox", javajs.swing.AbstractButton);
+}, javajs.swing, "JComboBox", javajs.swing.JComponent);
 Clazz.makeConstructor (c$, 
 function (info) {
 Clazz.superConstructor (this, javajs.swing.JComboBox, ["cmbJCB"]);
 this.info = info;
 }, "~A");
-Clazz.defineMethod (c$, "setSelectedIndex", 
+$_M(c$, "setSelectedIndex", 
 function (i) {
 this.selectedIndex = i;
 {
 SwingController.setSelectedIndex(this);
 }}, "~N");
-Clazz.defineMethod (c$, "getSelectedIndex", 
+$_M(c$, "getSelectedIndex", 
 function () {
 return this.selectedIndex;
 });
-Clazz.defineMethod (c$, "getSelectedItem", 
+$_M(c$, "getSelectedItem", 
 function () {
 return (this.selectedIndex < 0 ? null : this.info[this.selectedIndex]);
 });
-Clazz.overrideMethod (c$, "toHTML", 
+$_V(c$, "toHTML", 
 function () {
 var sb =  new JU.SB ();
 sb.append ("\n<select id='" + this.id + "' class='JComboBox' onchange='SwingController.click(this)'>\n");

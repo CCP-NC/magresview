@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.shape");
-Clazz.load (["J.shape.Shape", "java.util.Hashtable"], "J.shape.Object2dShape", ["JU.P3", "JU.Logger", "$.Txt"], function () {
+Clazz.load (["J.shape.Shape", "java.util.Hashtable"], "J.shape.Object2dShape", ["JU.P3", "J.util.Logger", "$.Txt"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.objects = null;
 this.currentObject = null;
@@ -16,7 +16,7 @@ Clazz.instantialize (this, arguments);
 Clazz.prepareFields (c$, function () {
 this.objects =  new java.util.Hashtable ();
 });
-Clazz.defineMethod (c$, "setPropOS", 
+$_M(c$, "setPropOS", 
 function (propertyName, value, bsSelected) {
 if ("allOff" === propertyName) {
 this.currentObject = null;
@@ -29,7 +29,7 @@ if (this.isAll || this.thisID != null) {
 var e = this.objects.values ().iterator ();
 while (e.hasNext ()) {
 var text = e.next ();
-if (this.isAll || JU.Txt.isMatch (text.target.toUpperCase (), this.thisID, true, true)) {
+if (this.isAll || J.util.Txt.isMatch (text.target.toUpperCase (), this.thisID, true, true)) {
 e.remove ();
 }}
 }return;
@@ -60,7 +60,7 @@ if (this.currentObject == null) {
 if (this.isAll) for (var obj, $obj = this.objects.values ().iterator (); $obj.hasNext () && ((obj = $obj.next ()) || true);) obj.setAlignmentLCR (align);
 
 return;
-}if (!this.currentObject.setAlignmentLCR (align)) JU.Logger.error ("unrecognized align:" + align);
+}if (!this.currentObject.setAlignmentLCR (align)) J.util.Logger.error ("unrecognized align:" + align);
 return;
 }if ("bgcolor" === propertyName) {
 this.currentBgColor = value;
@@ -80,7 +80,7 @@ if (this.isAll || this.thisID != null) {
 var e = this.objects.values ().iterator ();
 while (e.hasNext ()) {
 var text = e.next ();
-if (this.isAll || JU.Txt.isMatch (text.target.toUpperCase (), this.thisID, true, true)) {
+if (this.isAll || J.util.Txt.isMatch (text.target.toUpperCase (), this.thisID, true, true)) {
 text.setColixO (value);
 }}
 }return;
@@ -119,51 +119,51 @@ text.modelIndex--;
 return;
 }this.setPropS (propertyName, value, bsSelected);
 }, "~S,~O,JU.BS");
-Clazz.overrideMethod (c$, "initModelSet", 
+$_V(c$, "initModelSet", 
 function () {
 this.currentObject = null;
 this.isAll = false;
 });
-Clazz.overrideMethod (c$, "setVisibilityFlags", 
-function (bsModels) {
-if (!this.isHover) for (var t, $t = this.objects.values ().iterator (); $t.hasNext () && ((t = $t.next ()) || true);) t.setVisibility (t.modelIndex < 0 || bsModels.get (t.modelIndex));
+$_V(c$, "setVisibilityFlags", 
+function (bs) {
+if (!this.isHover) for (var t, $t = this.objects.values ().iterator (); $t.hasNext () && ((t = $t.next ()) || true);) t.setVisibility (t.modelIndex < 0 || bs.get (t.modelIndex));
 
 }, "JU.BS");
-Clazz.overrideMethod (c$, "checkObjectClicked", 
+$_V(c$, "checkObjectClicked", 
 function (x, y, modifiers, bsVisible, drawPicking) {
 if (this.isHover || modifiers == 0) return null;
-var isAntialiased = this.vwr.antialiased;
+var isAntialiased = this.viewer.isAntialiased ();
 for (var obj, $obj = this.objects.values ().iterator (); $obj.hasNext () && ((obj = $obj.next ()) || true);) {
 if (obj.checkObjectClicked (isAntialiased, x, y, bsVisible)) {
 var s = obj.getScript ();
 if (s != null) {
-this.vwr.evalStringQuiet (s);
+this.viewer.evalStringQuiet (s);
 }var map =  new java.util.Hashtable ();
 map.put ("pt", (obj.xyz == null ?  new JU.P3 () : obj.xyz));
 var modelIndex = obj.modelIndex;
 if (modelIndex < 0) modelIndex = 0;
 map.put ("modelIndex", Integer.$valueOf (modelIndex));
-map.put ("model", this.vwr.getModelNumberDotted (modelIndex));
+map.put ("model", this.viewer.getModelNumberDotted (modelIndex));
 map.put ("id", obj.target);
 map.put ("type", "echo");
 return map;
 }}
 return null;
 }, "~N,~N,~N,JU.BS,~B");
-Clazz.overrideMethod (c$, "checkObjectHovered", 
+$_V(c$, "checkObjectHovered", 
 function (x, y, bsVisible) {
 if (this.isHover) return false;
 var haveScripts = false;
-var isAntialiased = this.vwr.antialiased;
+var isAntialiased = this.viewer.isAntialiased ();
 for (var obj, $obj = this.objects.values ().iterator (); $obj.hasNext () && ((obj = $obj.next ()) || true);) {
 var s = obj.getScript ();
 if (s != null) {
 haveScripts = true;
 if (obj.checkObjectClicked (isAntialiased, x, y, bsVisible)) {
-this.vwr.setCursor (12);
+this.viewer.setCursor (12);
 return true;
 }}}
-if (haveScripts) this.vwr.setCursor (0);
+if (haveScripts) this.viewer.setCursor (0);
 return false;
 }, "~N,~N,JU.BS");
 });

@@ -1,11 +1,11 @@
 Clazz.declarePackage ("J.shape");
 Clazz.load (["J.shape.Object2dShape"], "J.shape.TextShape", null, function () {
 c$ = Clazz.declareType (J.shape, "TextShape", J.shape.Object2dShape);
-Clazz.overrideMethod (c$, "setProperty", 
+$_V(c$, "setProperty", 
 function (propertyName, value, bsSelected) {
 this.setPropTS (propertyName, value, bsSelected);
 }, "~S,~O,JU.BS");
-Clazz.defineMethod (c$, "setPropTS", 
+$_M(c$, "setPropTS", 
 function (propertyName, value, bsSelected) {
 if ("text" === propertyName) {
 var text = value;

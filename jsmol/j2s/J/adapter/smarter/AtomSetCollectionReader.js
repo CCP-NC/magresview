@@ -1,15 +1,13 @@
 Clazz.declarePackage ("J.adapter.smarter");
-Clazz.load (["javajs.api.GenericLineReader", "JU.SB"], "J.adapter.smarter.AtomSetCollectionReader", ["java.io.BufferedReader", "java.lang.Boolean", "$.Character", "$.Float", "javajs.api.GenericBinaryDocument", "JU.BS", "$.Lst", "$.M3", "$.P3", "$.PT", "$.Quat", "$.V3", "J.adapter.smarter.Atom", "$.AtomSetCollection", "J.api.Interface", "$.JmolAdapter", "JU.BSUtil", "$.Logger", "$.Parser"], function () {
+Clazz.load (["JU.SB"], "J.adapter.smarter.AtomSetCollectionReader", ["java.io.BufferedReader", "java.lang.Boolean", "$.Character", "$.Float", "JU.BS", "$.List", "$.M3", "$.P3", "$.PT", "$.V3", "J.adapter.smarter.Atom", "$.AtomSetCollection", "J.api.Interface", "$.JmolAdapter", "$.JmolDocument", "J.util.BSUtil", "$.Logger", "$.Parser", "$.Quaternion"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.isBinary = false;
-this.asc = null;
+this.atomSetCollection = null;
 this.reader = null;
-this.binaryDoc = null;
+this.doc = null;
 this.readerName = null;
 this.htParams = null;
 this.trajectorySteps = null;
-this.annotations = null;
-this.validation = null;
 this.line = null;
 this.prevline = null;
 this.next = null;
@@ -19,7 +17,7 @@ this.doProcessLines = false;
 this.iHaveUnitCell = false;
 this.iHaveSymmetryOperators = false;
 this.continuing = true;
-this.vwr = null;
+this.viewer = null;
 this.doApplySymmetry = false;
 this.ignoreFileSymmetryOperators = false;
 this.isTrajectory = false;
@@ -34,7 +32,7 @@ this.desiredVibrationNumber = -2147483648;
 this.bsModels = null;
 this.havePartialChargeFilter = false;
 this.calculationType = "?";
-this.sgName = null;
+this.spaceGroup = null;
 this.ignoreFileUnitCell = false;
 this.ignoreFileSpaceGroupName = false;
 this.notionalUnitCell = null;
@@ -47,7 +45,6 @@ this.strSupercell = null;
 this.ptSupercell = null;
 this.mustFinalizeModelSet = false;
 this.forcePacked = false;
-this.packingError = 0.02;
 this.loadNote = null;
 this.doConvertToFractional = false;
 this.fileCoordinatesAreFractional = false;
@@ -61,11 +58,9 @@ this.fileOffset = null;
 this.fileOffsetFractional = null;
 this.unitCellOffset = null;
 this.unitCellOffsetFractional = false;
-this.moreUnitCellInfo = null;
 this.filePath = null;
 this.fileName = null;
 this.stateScriptVersionInt = 2147483647;
-this.baseAtomIndex = 0;
 this.haveModel = false;
 this.previousSpaceGroup = null;
 this.previousUnitCell = null;
@@ -84,38 +79,33 @@ this.filterAtomNameTerminator = ";";
 this.filterElement = false;
 this.filterHetero = false;
 this.filterEveryNth = false;
-this.filterSymop = null;
 this.filterN = 0;
 this.nFiltered = 0;
 this.doSetOrientation = false;
 this.doCentralize = false;
 this.addVibrations = false;
 this.useAltNames = false;
-this.allowPDBFilter = false;
 this.doReadMolecularOrbitals = false;
 this.reverseModels = false;
 this.nameRequired = null;
 this.doCentroidUnitCell = false;
 this.centroidPacked = false;
-this.altCell = null;
 this.filter1 = null;
 this.filter2 = null;
-this.matRot = null;
-this.ms = null;
-this.vibsFractional = false;
+this.matrixRotate = null;
 this.previousScript = null;
 this.siteScript = null;
 Clazz.instantialize (this, arguments);
-}, J.adapter.smarter, "AtomSetCollectionReader", null, javajs.api.GenericLineReader);
+}, J.adapter.smarter, "AtomSetCollectionReader");
 Clazz.prepareFields (c$, function () {
 this.next =  Clazz.newIntArray (1, 0);
 this.loadNote =  new JU.SB ();
 });
-Clazz.defineMethod (c$, "setup", 
+$_M(c$, "setup", 
 function (fullPath, htParams, reader) {
 this.setupASCR (fullPath, htParams, reader);
 }, "~S,java.util.Map,~O");
-Clazz.defineMethod (c$, "setupASCR", 
+$_M(c$, "setupASCR", 
 function (fullPath, htParams, reader) {
 if (fullPath == null) return;
 this.htParams = htParams;
@@ -123,38 +113,39 @@ this.filePath = fullPath.$replace ('\\', '/');
 var i = this.filePath.lastIndexOf ('/');
 this.fileName = this.filePath.substring (i + 1);
 if (Clazz.instanceOf (reader, java.io.BufferedReader)) this.reader = reader;
- else if (Clazz.instanceOf (reader, javajs.api.GenericBinaryDocument)) this.binaryDoc = reader;
+ else if (Clazz.instanceOf (reader, J.api.JmolDocument)) this.doc = reader;
 }, "~S,java.util.Map,~O");
-Clazz.defineMethod (c$, "readData", 
+$_M(c$, "readData", 
 function () {
 this.initialize ();
-this.asc =  new J.adapter.smarter.AtomSetCollection (this.readerName, this, null, null);
+this.atomSetCollection =  new J.adapter.smarter.AtomSetCollection (this.readerName, this, null, null);
 try {
 this.initializeReader ();
-if (this.binaryDoc == null) {
-if (this.line == null && this.continuing) this.rd ();
-while (this.line != null && this.continuing) if (this.checkLine ()) this.rd ();
+if (this.doc == null) {
+if (this.line == null && this.continuing) this.readLine ();
+while (this.line != null && this.continuing) if (this.checkLine ()) this.readLine ();
 
 } else {
-this.binaryDoc.setOutputChannel (this.out);
-this.processBinaryDocument ();
+this.doc.setOutputChannel (this.out);
+this.processBinaryDocument (this.doc);
 }this.finalizeReader ();
 } catch (e) {
-JU.Logger.info ("Reader error: " + e);
-if (!this.vwr.isJS) e.printStackTrace ();
+J.util.Logger.info ("Reader error: " + e);
+if (!this.viewer.isJS) e.printStackTrace ();
 this.setError (e);
 }
 if (this.reader != null) this.reader.close ();
-if (this.binaryDoc != null) this.binaryDoc.close ();
+if (this.doc != null) this.doc.close ();
 return this.finish ();
 });
-Clazz.defineMethod (c$, "fixBaseIndices", 
- function () {
+$_M(c$, "fixBaseIndices", 
+($fz = function () {
 try {
+var baseAtomIndex = (this.htParams.get ("baseAtomIndex")).intValue ();
 var baseModelIndex = (this.htParams.get ("baseModelIndex")).intValue ();
-this.baseAtomIndex += this.asc.ac;
-baseModelIndex += this.asc.atomSetCount;
-this.htParams.put ("baseAtomIndex", Integer.$valueOf (this.baseAtomIndex));
+baseAtomIndex += this.atomSetCollection.getAtomCount ();
+baseModelIndex += this.atomSetCollection.getAtomSetCount ();
+this.htParams.put ("baseAtomIndex", Integer.$valueOf (baseAtomIndex));
 this.htParams.put ("baseModelIndex", Integer.$valueOf (baseModelIndex));
 } catch (e) {
 if (Clazz.exceptionOf (e, Exception)) {
@@ -162,136 +153,115 @@ if (Clazz.exceptionOf (e, Exception)) {
 throw e;
 }
 }
-});
-Clazz.defineMethod (c$, "readDataObject", 
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "readDataObject", 
 function (node) {
 this.initialize ();
-this.asc =  new J.adapter.smarter.AtomSetCollection (this.readerName, this, null, null);
+this.atomSetCollection =  new J.adapter.smarter.AtomSetCollection (this.readerName, this, null, null);
 this.initializeReader ();
 this.processDOM (node);
 return this.finish ();
 }, "~O");
-Clazz.defineMethod (c$, "processDOM", 
+$_M(c$, "processDOM", 
 function (DOMNode) {
 }, "~O");
-Clazz.defineMethod (c$, "processBinaryDocument", 
+$_M(c$, "processBinaryDocument", 
+function (doc) {
+}, "J.api.JmolDocument");
+$_M(c$, "initializeReader", 
 function () {
 });
-Clazz.defineMethod (c$, "initializeReader", 
-function () {
-});
-Clazz.defineMethod (c$, "checkLine", 
+$_M(c$, "checkLine", 
 function () {
 return true;
 });
-Clazz.defineMethod (c$, "checkLastModel", 
+$_M(c$, "checkLastModel", 
 function () {
-if (this.isLastModel (this.modelNumber) && this.doProcessLines) return (this.continuing = this.doProcessLines = false);
-this.doProcessLines = false;
+if (this.isLastModel (this.modelNumber) && this.doProcessLines) {
+this.continuing = false;
+return false;
+}this.doProcessLines = false;
 return true;
 });
-Clazz.defineMethod (c$, "isLastModel", 
+$_M(c$, "isLastModel", 
 function (modelNumber) {
 return (this.desiredModelNumber > 0 || modelNumber >= this.lastModelNumber);
 }, "~N");
-Clazz.defineMethod (c$, "appendLoadNote", 
+$_M(c$, "appendLoadNote", 
 function (info) {
-if (info == null) {
-this.loadNote =  new JU.SB ();
-return;
-}this.loadNote.append (info).append ("\n");
-JU.Logger.info (info);
+this.loadNote.append (info).append ("\n");
+J.util.Logger.info (info);
+return info;
 }, "~S");
-Clazz.defineMethod (c$, "initializeTrajectoryFile", 
+$_M(c$, "initializeTrajectoryFile", 
 function () {
-this.asc.addAtom ( new J.adapter.smarter.Atom ());
+this.atomSetCollection.addAtom ( new J.adapter.smarter.Atom ());
 this.trajectorySteps = this.htParams.get ("trajectorySteps");
-if (this.trajectorySteps == null) this.htParams.put ("trajectorySteps", this.trajectorySteps =  new JU.Lst ());
+if (this.trajectorySteps == null) this.htParams.put ("trajectorySteps", this.trajectorySteps =  new JU.List ());
 });
-Clazz.defineMethod (c$, "finalizeReader", 
+$_M(c$, "finalizeReader", 
 function () {
 this.finalizeReaderASCR ();
 });
-Clazz.defineMethod (c$, "finalizeReaderASCR", 
+$_M(c$, "finalizeReaderASCR", 
 function () {
 this.applySymmetryAndSetTrajectory ();
-this.asc.finalizeStructures ();
-if (this.doCentralize) this.asc.centralize ();
-var info = this.asc.getAtomSetAuxiliaryInfo (0);
-if (this.annotations != null && info != null) {
-this.asc.setGlobalBoolean (5);
-var s = (this.annotations).getMapKeys (2, true);
-var pt = s.indexOf ("{ ", 2);
-if (pt >= 0) s = s.substring (pt + 2);
-s = JU.PT.rep (JU.PT.replaceAllCharacters (s, "{}", "").trim (), "\n", "\n  ") + "\nUse SHOW ANNOTATIONS for details.";
-this.appendLoadNote ("\nAnnotations loaded:\n   " + s);
-for (var i = this.asc.atomSetCount; --i >= 0; ) {
-info = this.asc.getAtomSetAuxiliaryInfo (i);
-info.put ("annotations", this.annotations);
-}
-}if (this.validation != null && info != null) {
-for (var i = this.asc.atomSetCount; --i >= 0; ) {
-info = this.asc.getAtomSetAuxiliaryInfo (i);
-info.put ("validation", this.validation);
-}
-}this.setLoadNote ();
+this.setLoadNote ();
+this.atomSetCollection.finalizeStructures ();
+if (this.doCentralize) this.atomSetCollection.centralize ();
 });
-Clazz.defineMethod (c$, "setLoadNote", 
+$_M(c$, "setLoadNote", 
 function () {
-var s = this.loadNote.toString ();
-if (this.loadNote.length () > 0) this.asc.setInfo ("modelLoadNote", s);
-return s;
+if (this.loadNote.length () > 0) this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("modelLoadNote", this.loadNote.toString ());
 });
-Clazz.defineMethod (c$, "setIsPDB", 
+$_M(c$, "setIsPDB", 
 function () {
-this.asc.setGlobalBoolean (4);
-this.asc.setAtomSetAuxiliaryInfo ("isPDB", Boolean.TRUE);
-if (this.htParams.get ("pdbNoHydrogens") != null) this.asc.setInfo ("pdbNoHydrogens", this.htParams.get ("pdbNoHydrogens"));
-if (this.checkFilterKey ("ADDHYDROGENS")) this.asc.setInfo ("pdbAddHydrogens", Boolean.TRUE);
+this.atomSetCollection.setGlobalBoolean (4);
+this.atomSetCollection.setAtomSetAuxiliaryInfo ("isPDB", Boolean.TRUE);
+if (this.htParams.get ("pdbNoHydrogens") != null) this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("pdbNoHydrogens", this.htParams.get ("pdbNoHydrogens"));
+if (this.checkFilterKey ("ADDHYDROGENS")) this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("pdbAddHydrogens", Boolean.TRUE);
 });
-Clazz.defineMethod (c$, "finish", 
- function () {
+$_M(c$, "finish", 
+($fz = function () {
 var s = this.htParams.get ("loadState");
-this.asc.setInfo ("loadState", s == null ? "" : s);
+this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("loadState", s == null ? "" : s);
 s = this.htParams.get ("smilesString");
-if (s != null) this.asc.setInfo ("smilesString", s);
-if (!this.htParams.containsKey ("templateAtomCount")) this.htParams.put ("templateAtomCount", Integer.$valueOf (this.asc.ac));
-if (this.htParams.containsKey ("bsFilter")) this.htParams.put ("filteredAtomCount", Integer.$valueOf (JU.BSUtil.cardinalityOf (this.htParams.get ("bsFilter"))));
-if (!this.calculationType.equals ("?")) this.asc.setInfo ("calculationType", this.calculationType);
-var name = this.asc.fileTypeName;
+if (s != null) this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("smilesString", s);
+if (!this.htParams.containsKey ("templateAtomCount")) this.htParams.put ("templateAtomCount", Integer.$valueOf (this.atomSetCollection.getAtomCount ()));
+if (this.htParams.containsKey ("bsFilter")) this.htParams.put ("filteredAtomCount", Integer.$valueOf (J.util.BSUtil.cardinalityOf (this.htParams.get ("bsFilter"))));
+if (!this.calculationType.equals ("?")) this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("calculationType", this.calculationType);
+var name = this.atomSetCollection.getFileTypeName ();
 var fileType = name;
 if (fileType.indexOf ("(") >= 0) fileType = fileType.substring (0, fileType.indexOf ("("));
-for (var i = this.asc.atomSetCount; --i >= 0; ) {
-this.asc.setAtomSetAuxiliaryInfoForSet ("fileName", this.filePath, i);
-this.asc.setAtomSetAuxiliaryInfoForSet ("fileType", fileType, i);
+for (var i = this.atomSetCollection.getAtomSetCount (); --i >= 0; ) {
+this.atomSetCollection.setAtomSetAuxiliaryInfoForSet ("fileName", this.filePath, i);
+this.atomSetCollection.setAtomSetAuxiliaryInfoForSet ("fileType", fileType, i);
 }
-this.asc.freeze (this.reverseModels);
-if (this.asc.errorMessage != null) return this.asc.errorMessage + "\nfor file " + this.filePath + "\ntype " + name;
-if ((this.asc.bsAtoms == null ? this.asc.ac : this.asc.bsAtoms.cardinality ()) == 0 && fileType.indexOf ("DataOnly") < 0 && this.asc.getAtomSetCollectionAuxiliaryInfo ("dataOnly") == null) return "No atoms found\nfor file " + this.filePath + "\ntype " + name;
+this.atomSetCollection.freeze (this.reverseModels);
+if (this.atomSetCollection.errorMessage != null) return this.atomSetCollection.errorMessage + "\nfor file " + this.filePath + "\ntype " + name;
+if ((this.atomSetCollection.bsAtoms == null ? this.atomSetCollection.getAtomCount () : this.atomSetCollection.bsAtoms.cardinality ()) == 0 && fileType.indexOf ("DataOnly") < 0 && this.atomSetCollection.getAtomSetCollectionAuxiliaryInfo ("dataOnly") == null) return "No atoms found\nfor file " + this.filePath + "\ntype " + name;
 this.fixBaseIndices ();
-return this.asc;
-});
-Clazz.defineMethod (c$, "setError", 
- function (e) {
+return this.atomSetCollection;
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "setError", 
+($fz = function (e) {
 var s;
 {
 if (e.getMessage)
 s = e.getMessage()
 else
 s = e.toString();
-}if (this.line == null) this.asc.errorMessage = "Error reading file at end of file \n" + s;
- else this.asc.errorMessage = "Error reading file at line " + this.ptLine + ":\n" + this.line + "\n" + s;
-if (!this.vwr.isJS) e.printStackTrace ();
-}, "Throwable");
-Clazz.defineMethod (c$, "initialize", 
- function () {
-this.baseAtomIndex = (this.htParams.get ("baseAtomIndex")).intValue ();
+}if (this.line == null) this.atomSetCollection.errorMessage = "Error reading file at end of file \n" + s;
+ else this.atomSetCollection.errorMessage = "Error reading file at line " + this.ptLine + ":\n" + this.line + "\n" + s;
+if (!this.viewer.isJS) e.printStackTrace ();
+}, $fz.isPrivate = true, $fz), "Throwable");
+$_M(c$, "initialize", 
+($fz = function () {
 var o = this.htParams.get ("supercell");
 if (Clazz.instanceOf (o, String)) this.strSupercell = o;
  else this.ptSupercell = o;
-if ((o = this.htParams.get ("packingError")) != null) this.packingError = (o).floatValue ();
 this.initializeSymmetry ();
-this.vwr = this.htParams.remove ("vwr");
+this.viewer = this.htParams.remove ("viewer");
 if (this.htParams.containsKey ("stateScriptVersionInt")) this.stateScriptVersionInt = (this.htParams.get ("stateScriptVersionInt")).intValue ();
 this.merging = this.htParams.containsKey ("merging");
 this.getHeader = this.htParams.containsKey ("getHeader");
@@ -303,9 +273,7 @@ if (this.htParams.containsKey ("vibrationNumber")) this.desiredVibrationNumber =
 this.applySymmetryToBonds = this.htParams.containsKey ("applySymmetryToBonds");
 this.bsFilter = this.htParams.get ("bsFilter");
 this.setFilter (null);
-if (this.altCell != null) {
-if (!this.checkFilterKey ("NOPACK")) this.forcePacked = true;
-}var ptFile = (this.htParams.containsKey ("ptFile") ? (this.htParams.get ("ptFile")).intValue () : -1);
+var ptFile = (this.htParams.containsKey ("ptFile") ? (this.htParams.get ("ptFile")).intValue () : -1);
 this.isTrajectory = this.htParams.containsKey ("isTrajectory");
 if (ptFile > 0 && this.htParams.containsKey ("firstLastSteps")) {
 var val = (this.htParams.get ("firstLastSteps")).get (ptFile - 1);
@@ -323,7 +291,7 @@ if (this.bsModels == null && this.firstLastStep != null) {
 if (this.firstLastStep[0] < 0) this.firstLastStep[0] = 0;
 if (this.firstLastStep[2] == 0 || this.firstLastStep[1] < this.firstLastStep[0]) this.firstLastStep[1] = -1;
 if (this.firstLastStep[2] < 1) this.firstLastStep[2] = 1;
-this.bsModels = JU.BSUtil.newAndSetBit (this.firstLastStep[0]);
+this.bsModels = J.util.BSUtil.newAndSetBit (this.firstLastStep[0]);
 if (this.firstLastStep[1] > this.firstLastStep[0]) {
 for (var i = this.firstLastStep[0]; i <= this.firstLastStep[1]; i += this.firstLastStep[2]) this.bsModels.set (i);
 
@@ -332,7 +300,7 @@ this.symmetryRange = (this.htParams.containsKey ("symmetryRange") ? (this.htPara
 this.initializeSymmetryOptions ();
 if (this.htParams.containsKey ("spaceGroupIndex")) {
 this.desiredSpaceGroupIndex = (this.htParams.get ("spaceGroupIndex")).intValue ();
-if (this.desiredSpaceGroupIndex == -2) this.sgName = this.htParams.get ("spaceGroupName");
+if (this.desiredSpaceGroupIndex == -2) this.spaceGroup = this.htParams.get ("spaceGroupName");
 this.ignoreFileSpaceGroupName = (this.desiredSpaceGroupIndex == -2 || this.desiredSpaceGroupIndex >= 0);
 this.ignoreFileSymmetryOperators = (this.desiredSpaceGroupIndex != -1);
 }if (this.htParams.containsKey ("unitCellOffset")) {
@@ -351,18 +319,14 @@ this.addPrimitiveLatticeVector (2, fParams, 6);
 this.setUnitCell (fParams[0], fParams[1], fParams[2], fParams[3], fParams[4], fParams[5]);
 }this.ignoreFileUnitCell = this.iHaveUnitCell;
 if (this.merging && !this.iHaveUnitCell) this.setFractionalCoordinates (false);
-}this.annotations = this.htParams.get ("annotations");
-this.validation = this.htParams.get ("validations");
-});
-Clazz.defineMethod (c$, "initializeSymmetryOptions", 
+}}, $fz.isPrivate = true, $fz));
+$_M(c$, "initializeSymmetryOptions", 
 function () {
 this.latticeCells =  Clazz.newIntArray (3, 0);
-this.doApplySymmetry = false;
-var pt = this.htParams.get ("lattice");
-if (pt == null || pt.length () == 0) {
-if (!this.forcePacked) return;
-pt = JU.P3.new3 (1, 1, 1);
-}this.latticeCells[0] = Clazz.floatToInt (pt.x);
+var pt = (this.htParams.get ("lattice"));
+if (this.forcePacked && pt == null) pt = JU.P3.new3 (1, 1, 1);
+if (pt != null) {
+this.latticeCells[0] = Clazz.floatToInt (pt.x);
 this.latticeCells[1] = Clazz.floatToInt (pt.y);
 this.latticeCells[2] = Clazz.floatToInt (pt.z);
 this.doCentroidUnitCell = (this.htParams.containsKey ("centroid"));
@@ -370,21 +334,24 @@ if (this.doCentroidUnitCell && (this.latticeCells[2] == -1 || this.latticeCells[
 var isPacked = this.forcePacked || this.htParams.containsKey ("packed");
 this.centroidPacked = this.doCentroidUnitCell && isPacked;
 this.doPackUnitCell = !this.doCentroidUnitCell && (isPacked || this.latticeCells[2] < 0);
-this.doApplySymmetry = (this.latticeCells[0] > 0 && this.latticeCells[1] > 0);
-if (!this.doApplySymmetry) this.latticeCells =  Clazz.newIntArray (3, 0);
-});
-Clazz.defineMethod (c$, "doGetModel", 
+}this.doApplySymmetry = (this.latticeCells[0] > 0 && this.latticeCells[1] > 0);
+if (!this.doApplySymmetry) {
+this.latticeCells[0] = 0;
+this.latticeCells[1] = 0;
+this.latticeCells[2] = 0;
+}});
+$_M(c$, "doGetModel", 
 function (modelNumber, title) {
 if (title != null && this.nameRequired != null && this.nameRequired.length > 0 && title.toUpperCase ().indexOf (this.nameRequired) < 0) return false;
 var isOK = (this.bsModels == null ? this.desiredModelNumber < 1 || modelNumber == this.desiredModelNumber : modelNumber > this.lastModelNumber ? false : modelNumber > 0 && this.bsModels.get (modelNumber - 1) || this.haveModel && this.firstLastStep != null && this.firstLastStep[1] < 0 && (this.firstLastStep[2] < 2 || (modelNumber - 1 - this.firstLastStep[0]) % this.firstLastStep[2] == 0));
-if (isOK && this.desiredModelNumber == 0) this.asc.discardPreviousAtoms ();
+if (isOK && this.desiredModelNumber == 0) this.atomSetCollection.discardPreviousAtoms ();
 this.haveModel = new Boolean (this.haveModel | isOK).valueOf ();
 if (isOK) this.doProcessLines = true;
 return isOK;
 }, "~N,~S");
-Clazz.defineMethod (c$, "initializeSymmetry", 
+$_M(c$, "initializeSymmetry", 
 function () {
-this.previousSpaceGroup = this.sgName;
+this.previousSpaceGroup = this.spaceGroup;
 this.previousUnitCell = this.notionalUnitCell;
 this.iHaveUnitCell = this.ignoreFileUnitCell;
 if (!this.ignoreFileUnitCell) {
@@ -396,70 +363,71 @@ this.notionalUnitCell[22] = Math.max (1, Clazz.floatToInt (this.ptSupercell.x));
 this.notionalUnitCell[23] = Math.max (1, Clazz.floatToInt (this.ptSupercell.y));
 this.notionalUnitCell[24] = Math.max (1, Clazz.floatToInt (this.ptSupercell.z));
 }this.symmetry = null;
-}if (!this.ignoreFileSpaceGroupName) this.sgName = "unspecified!";
+}if (!this.ignoreFileSpaceGroupName) this.spaceGroup = "unspecified!";
 this.doCheckUnitCell = false;
 });
-Clazz.defineMethod (c$, "newAtomSet", 
+$_M(c$, "newAtomSet", 
 function (name) {
-if (this.asc.iSet >= 0) {
-this.asc.newAtomSet ();
-this.asc.setCollectionName ("<collection of " + (this.asc.iSet + 1) + " models>");
+if (this.atomSetCollection.getCurrentAtomSetIndex () >= 0) {
+this.atomSetCollection.newAtomSet ();
+this.atomSetCollection.setCollectionName ("<collection of " + (this.atomSetCollection.getCurrentAtomSetIndex () + 1) + " models>");
 } else {
-this.asc.setCollectionName (name);
-}this.asc.setAtomSetAuxiliaryInfoForSet ("name", name, Math.max (0, this.asc.iSet));
+this.atomSetCollection.setCollectionName (name);
+}this.atomSetCollection.setAtomSetAuxiliaryInfoForSet ("name", name, Math.max (0, this.atomSetCollection.getCurrentAtomSetIndex ()));
 }, "~S");
-Clazz.defineMethod (c$, "cloneLastAtomSet", 
-function (ac, pts) {
-var lastAtomCount = this.asc.getLastAtomSetAtomCount ();
-this.asc.cloneLastAtomSetFromPoints (ac, pts);
-if (this.asc.haveUnitCell) {
+$_M(c$, "cloneLastAtomSet", 
+function (atomCount, pts) {
+var lastAtomCount = this.atomSetCollection.getLastAtomSetAtomCount ();
+this.atomSetCollection.cloneLastAtomSetFromPoints (atomCount, pts);
+if (this.atomSetCollection.haveUnitCell) {
 this.iHaveUnitCell = true;
 this.doCheckUnitCell = true;
-this.sgName = this.previousSpaceGroup;
+this.spaceGroup = this.previousSpaceGroup;
 this.notionalUnitCell = this.previousUnitCell;
 }return lastAtomCount;
 }, "~N,~A");
-Clazz.defineMethod (c$, "setSpaceGroupName", 
+$_M(c$, "setSpaceGroupName", 
 function (name) {
 if (this.ignoreFileSpaceGroupName) return;
-this.sgName = name.trim ();
-JU.Logger.info ("Setting space group name to " + this.sgName);
+this.spaceGroup = name.trim ();
+J.util.Logger.info ("Setting space group name to " + this.spaceGroup);
 }, "~S");
-Clazz.defineMethod (c$, "setSymmetryOperator", 
+$_M(c$, "setSymmetryOperator", 
 function (xyz) {
 if (this.ignoreFileSymmetryOperators) return -1;
-var isym = this.asc.getXSymmetry ().addSpaceGroupOperation (this, xyz);
-if (isym < 0) JU.Logger.warn ("Skippings symmetry operation " + xyz);
+this.setLatticeCells (false);
+var isym = this.atomSetCollection.addSpaceGroupOperation (xyz);
+if (isym < 0) J.util.Logger.warn ("Skipping symmetry operation " + xyz);
 this.iHaveSymmetryOperators = true;
 return isym;
 }, "~S");
-Clazz.defineMethod (c$, "initializeCartesianToFractional", 
- function () {
+$_M(c$, "initializeCartesianToFractional", 
+($fz = function () {
 for (var i = 0; i < 16; i++) if (!Float.isNaN (this.notionalUnitCell[6 + i])) return;
 
 for (var i = 0; i < 16; i++) this.notionalUnitCell[6 + i] = ((i % 5 == 0 ? 1 : 0));
 
 this.nMatrixElements = 0;
-});
-Clazz.defineMethod (c$, "clearUnitCell", 
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "clearUnitCell", 
 function () {
 if (this.ignoreFileUnitCell) return;
 for (var i = 6; i < 22; i++) this.notionalUnitCell[i] = NaN;
 
 this.checkUnitCell (6);
 });
-Clazz.defineMethod (c$, "setUnitCellItem", 
+$_M(c$, "setUnitCellItem", 
 function (i, x) {
 if (this.ignoreFileUnitCell) return;
 if (i == 0 && x == 1 || i == 3 && x == 0) return;
 if (!Float.isNaN (x) && i >= 6 && Float.isNaN (this.notionalUnitCell[6])) this.initializeCartesianToFractional ();
 this.notionalUnitCell[i] = x;
-if (JU.Logger.debugging) {
-JU.Logger.debug ("setunitcellitem " + i + " " + x);
+if (J.util.Logger.debugging) {
+J.util.Logger.debug ("setunitcellitem " + i + " " + x);
 }if (i < 6 || Float.isNaN (x)) this.iHaveUnitCell = this.checkUnitCell (6);
  else if (++this.nMatrixElements == 12) this.checkUnitCell (22);
 }, "~N,~N");
-Clazz.defineMethod (c$, "setUnitCell", 
+$_M(c$, "setUnitCell", 
 function (a, b, c, alpha, beta, gamma) {
 if (this.ignoreFileUnitCell) return;
 this.clearUnitCell ();
@@ -471,7 +439,7 @@ if (beta != 0) this.notionalUnitCell[4] = beta;
 if (gamma != 0) this.notionalUnitCell[5] = gamma;
 this.iHaveUnitCell = this.checkUnitCell (6);
 }, "~N,~N,~N,~N,~N,~N");
-Clazz.defineMethod (c$, "addPrimitiveLatticeVector", 
+$_M(c$, "addPrimitiveLatticeVector", 
 function (i, xyz, i0) {
 if (this.ignoreFileUnitCell) return;
 if (i == 0) for (var j = 0; j < 6; j++) this.notionalUnitCell[j] = 0;
@@ -485,46 +453,39 @@ for (i = 0; i < 6; i++) this.notionalUnitCell[i] = -1;
 
 }this.iHaveUnitCell = this.checkUnitCell (15);
 }, "~N,~A,~N");
-Clazz.defineMethod (c$, "checkUnitCell", 
- function (n) {
+$_M(c$, "checkUnitCell", 
+($fz = function (n) {
 for (var i = 0; i < n; i++) if (Float.isNaN (this.notionalUnitCell[i])) return false;
 
-if (this.doApplySymmetry) {
-this.getSymmetry ();
-this.doConvertToFractional = !this.fileCoordinatesAreFractional;
-}return true;
-}, "~N");
-Clazz.defineMethod (c$, "getSymmetry", 
-function () {
-if (!this.iHaveUnitCell) return null;
-if (this.symmetry == null) {
-this.getNewSymmetry ().setUnitCell (this.notionalUnitCell, false);
+this.getSymmetry ().setUnitCell (this.notionalUnitCell);
+if (this.doApplySymmetry) this.doConvertToFractional = !this.fileCoordinatesAreFractional;
 this.checkUnitCellOffset ();
-}return this.symmetry;
-});
-Clazz.defineMethod (c$, "checkUnitCellOffset", 
- function () {
-if (this.fileOffsetFractional == null || this.symmetry == null) return;
+return true;
+}, $fz.isPrivate = true, $fz), "~N");
+$_M(c$, "checkUnitCellOffset", 
+($fz = function () {
+if (this.symmetry == null || this.fileOffsetFractional == null) return;
 this.fileOffset.setT (this.fileOffsetFractional);
 if (this.unitCellOffsetFractional != this.fileCoordinatesAreFractional) {
 if (this.unitCellOffsetFractional) this.symmetry.toCartesian (this.fileOffset, false);
  else this.symmetry.toFractional (this.fileOffset, false);
-}});
-Clazz.defineMethod (c$, "getNewSymmetry", 
+}}, $fz.isPrivate = true, $fz));
+$_M(c$, "getSymmetry", 
 function () {
-return (this.symmetry = J.api.Interface.getSymmetry ());
+this.symmetry = J.api.Interface.getOptionInterface ("symmetry.Symmetry");
+return this.symmetry;
 });
-Clazz.defineMethod (c$, "setFractionalCoordinates", 
+$_M(c$, "setFractionalCoordinates", 
 function (TF) {
 this.iHaveFractionalCoordinates = this.fileCoordinatesAreFractional = TF;
 this.checkUnitCellOffset ();
 }, "~B");
-Clazz.defineMethod (c$, "setFilterAtomTypeStr", 
+$_M(c$, "setFilterAtomTypeStr", 
 function (s) {
 this.filterAtomTypeStr = s;
 this.filterAtomNameTerminator = "\0";
 }, "~S");
-Clazz.defineMethod (c$, "setFilter", 
+$_M(c$, "setFilter", 
 function (filter0) {
 if (filter0 == null) {
 filter0 = this.htParams.get ("filter");
@@ -538,22 +499,16 @@ this.addVibrations = !this.checkFilterKey ("NOVIB");
 this.doReadMolecularOrbitals = !this.checkFilterKey ("NOMO");
 this.useAltNames = this.checkFilterKey ("ALTNAME");
 this.reverseModels = this.checkFilterKey ("REVERSEMODELS");
-if (this.filter == null) return;
-if (this.checkFilterKey ("HETATM")) {
-this.filterHetero = true;
-this.filter = JU.PT.rep (this.filter, "HETATM", "HETATM-Y");
-}if (this.checkFilterKey ("ATOM")) {
-this.filterHetero = true;
-this.filter = JU.PT.rep (this.filter, "ATOM", "HETATM-N");
-}if (this.checkFilterKey ("CELL=")) this.altCell = this.filter.substring (this.filter.indexOf ("CELL=") + 5).toLowerCase ();
-this.nameRequired = JU.PT.getQuotedAttribute (this.filter, "NAME");
-if (this.nameRequired != null) {
+if (this.checkFilterKey ("NAME=")) {
+this.nameRequired = this.filter.substring (this.filter.indexOf ("NAME=") + 5);
 if (this.nameRequired.startsWith ("'")) this.nameRequired = JU.PT.split (this.nameRequired, "'")[1];
  else if (this.nameRequired.startsWith ("\"")) this.nameRequired = JU.PT.split (this.nameRequired, "\"")[1];
-filter0 = this.filter = JU.PT.rep (this.filter, this.nameRequired, "");
-filter0 = this.filter = JU.PT.rep (this.filter, "NAME=", "");
-}this.filterAtomName = this.checkFilterKey ("*.") || this.checkFilterKey ("!.");
+filter0 = this.filter = JU.PT.simpleReplace (this.filter, this.nameRequired, "");
+filter0 = this.filter = JU.PT.simpleReplace (this.filter, "NAME=", "");
+}if (this.filter == null) return;
+this.filterAtomName = this.checkFilterKey ("*.") || this.checkFilterKey ("!.");
 this.filterElement = this.checkFilterKey ("_");
+this.filterHetero = this.checkFilterKey ("HETATM");
 this.filterGroup3 = this.checkFilterKey ("[");
 this.filterChain = this.checkFilterKey (":");
 this.filterAltLoc = this.checkFilterKey ("%");
@@ -566,9 +521,7 @@ if (this.bsFilter == null) {
 this.bsFilter =  new JU.BS ();
 this.htParams.put ("bsFilter", this.bsFilter);
 this.filter = (";" + this.filter + ";").$replace (',', ';');
-var s = this.getFilter ("SYMOP=");
-if (s != null) this.filterSymop = " " + s + " ";
-JU.Logger.info ("filtering with " + this.filter);
+J.util.Logger.info ("filtering with " + this.filter);
 if (this.haveAtomFilter) {
 var ipt;
 this.filter1 = this.filter;
@@ -576,105 +529,87 @@ if ((ipt = this.filter.indexOf ("|")) >= 0) {
 this.filter1 = this.filter.substring (0, ipt).trim () + ";";
 this.filter2 = ";" + this.filter.substring (ipt).trim ();
 }}}}, "~S");
-Clazz.defineMethod (c$, "getFilter", 
+$_M(c$, "getFilter", 
 function (key) {
 var pt = (this.filter == null ? -1 : this.filter.indexOf (key));
 return (pt < 0 ? null : this.filter.substring (pt + key.length, this.filter.indexOf (";", pt)));
 }, "~S");
-Clazz.defineMethod (c$, "checkFilterKey", 
+$_M(c$, "checkFilterKey", 
 function (key) {
 return (this.filter != null && this.filter.indexOf (key) >= 0);
 }, "~S");
-Clazz.defineMethod (c$, "filterAtom", 
+$_M(c$, "filterAtom", 
 function (atom, iAtom) {
 if (!this.haveAtomFilter) return true;
 var isOK = this.checkFilter (atom, this.filter1);
 if (this.filter2 != null) isOK = new Boolean (isOK | this.checkFilter (atom, this.filter2)).valueOf ();
 if (isOK && this.filterEveryNth) isOK = (((this.nFiltered++) % this.filterN) == 0);
-this.bsFilter.setBitTo (iAtom >= 0 ? iAtom : this.asc.ac, isOK);
+this.bsFilter.setBitTo (iAtom >= 0 ? iAtom : this.atomSetCollection.getAtomCount (), isOK);
 return isOK;
 }, "J.adapter.smarter.Atom,~N");
-Clazz.defineMethod (c$, "checkFilter", 
- function (atom, f) {
-return (!this.filterGroup3 || atom.group3 == null || !this.filterReject (f, "[", atom.group3.toUpperCase () + "]")) && (!this.filterAtomName || this.allowAtomName (atom.atomName, f)) && (this.filterAtomTypeStr == null || atom.atomName == null || atom.atomName.toUpperCase ().indexOf ("\0" + this.filterAtomTypeStr) >= 0) && (!this.filterElement || atom.elementSymbol == null || !this.filterReject (f, "_", atom.elementSymbol.toUpperCase () + ";")) && (!this.filterChain || atom.chainID == 0 || !this.filterReject (f, ":", "" + this.vwr.getChainIDStr (atom.chainID))) && (!this.filterAltLoc || atom.altLoc == '\0' || !this.filterReject (f, "%", "" + atom.altLoc)) && (!this.filterHetero || !this.allowPDBFilter || !this.filterReject (f, "HETATM", atom.isHetero ? "-Y" : "-N"));
-}, "J.adapter.smarter.Atom,~S");
-Clazz.defineMethod (c$, "rejectAtomName", 
+$_M(c$, "checkFilter", 
+($fz = function (atom, f) {
+return (!this.filterGroup3 || atom.group3 == null || !this.filterReject (f, "[", atom.group3.toUpperCase () + "]")) && (!this.filterAtomName || this.allowAtomName (atom.atomName, f)) && (this.filterAtomTypeStr == null || atom.atomName == null || atom.atomName.toUpperCase ().indexOf ("\0" + this.filterAtomTypeStr) >= 0) && (!this.filterElement || atom.elementSymbol == null || !this.filterReject (f, "_", atom.elementSymbol.toUpperCase () + ";")) && (!this.filterChain || atom.chainID == 0 || !this.filterReject (f, ":", "" + this.viewer.getChainIDStr (atom.chainID))) && (!this.filterAltLoc || atom.alternateLocationID == '\0' || !this.filterReject (f, "%", "" + atom.alternateLocationID)) && (!this.filterHetero || !this.filterReject (f, "HETATM", atom.isHetero ? "HETATM" : "ATOM"));
+}, $fz.isPrivate = true, $fz), "J.adapter.smarter.Atom,~S");
+$_M(c$, "rejectAtomName", 
 function (name) {
 return this.filterAtomName && !this.allowAtomName (name, this.filter);
 }, "~S");
-Clazz.defineMethod (c$, "allowAtomName", 
- function (atomName, f) {
+$_M(c$, "allowAtomName", 
+($fz = function (atomName, f) {
 return (atomName == null || !this.filterReject (f, ".", atomName.toUpperCase () + this.filterAtomNameTerminator));
-}, "~S,~S");
-Clazz.defineMethod (c$, "filterReject", 
+}, $fz.isPrivate = true, $fz), "~S,~S");
+$_M(c$, "filterReject", 
 function (f, code, atomCode) {
-return (f.indexOf (code) >= 0 && (f.indexOf ("!" + code) >= 0) == (f.indexOf (code + atomCode) >= 0));
+return (f.indexOf (code) >= 0 && (f.indexOf ("!" + code) >= 0 ? f.indexOf (code + atomCode) >= 0 : f.indexOf (code + atomCode) < 0));
 }, "~S,~S,~S");
-Clazz.defineMethod (c$, "set2D", 
+$_M(c$, "set2D", 
 function () {
-this.asc.setInfo ("is2D", Boolean.TRUE);
-if (!this.checkFilterKey ("NOMIN")) this.asc.setInfo ("doMinimize", Boolean.TRUE);
+this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("is2D", Boolean.TRUE);
+if (!this.checkFilterKey ("NOMIN")) this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("doMinimize", Boolean.TRUE);
 });
-Clazz.defineMethod (c$, "doGetVibration", 
+$_M(c$, "doGetVibration", 
 function (vibrationNumber) {
 return this.addVibrations && (this.desiredVibrationNumber <= 0 || vibrationNumber == this.desiredVibrationNumber);
 }, "~N");
-Clazz.defineMethod (c$, "setTransform", 
+$_M(c$, "setTransform", 
 function (x1, y1, z1, x2, y2, z2, x3, y3, z3) {
-if (this.matRot != null || !this.doSetOrientation) return;
-this.matRot =  new JU.M3 ();
+if (this.matrixRotate != null || !this.doSetOrientation) return;
+this.matrixRotate =  new JU.M3 ();
 var v = JU.V3.new3 (x1, y1, z1);
 v.normalize ();
-this.matRot.setColumnV (0, v);
+this.matrixRotate.setColumnV (0, v);
 v.set (x2, y2, z2);
 v.normalize ();
-this.matRot.setColumnV (1, v);
+this.matrixRotate.setColumnV (1, v);
 v.set (x3, y3, z3);
 v.normalize ();
-this.matRot.setColumnV (2, v);
-this.asc.setInfo ("defaultOrientationMatrix", JU.M3.newM3 (this.matRot));
-var q = JU.Quat.newM (this.matRot);
-this.asc.setInfo ("defaultOrientationQuaternion", q);
-JU.Logger.info ("defaultOrientationMatrix = " + this.matRot);
+this.matrixRotate.setColumnV (2, v);
+this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("defaultOrientationMatrix", JU.M3.newM (this.matrixRotate));
+var q = J.util.Quaternion.newM (this.matrixRotate);
+this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("defaultOrientationQuaternion", q);
+J.util.Logger.info ("defaultOrientationMatrix = " + this.matrixRotate);
 }, "~N,~N,~N,~N,~N,~N,~N,~N,~N");
-Clazz.defineMethod (c$, "setAtomCoordXYZ", 
+$_M(c$, "setAtomCoordXYZ", 
 function (atom, x, y, z) {
 atom.set (x, y, z);
 this.setAtomCoord (atom);
 }, "J.adapter.smarter.Atom,~N,~N,~N");
-Clazz.defineMethod (c$, "setAtomCoordScaled", 
-function (atom, tokens, i, f) {
-if (atom == null) atom = this.asc.addNewAtom ();
-this.setAtomCoordXYZ (atom, this.parseFloatStr (tokens[i]) * f, this.parseFloatStr (tokens[i + 1]) * f, this.parseFloatStr (tokens[i + 2]) * f);
-return atom;
-}, "J.adapter.smarter.Atom,~A,~N,~N");
-Clazz.defineMethod (c$, "setAtomCoordTokens", 
-function (atom, tokens, i) {
-this.setAtomCoordXYZ (atom, this.parseFloatStr (tokens[i]), this.parseFloatStr (tokens[i + 1]), this.parseFloatStr (tokens[i + 2]));
-}, "J.adapter.smarter.Atom,~A,~N");
-Clazz.defineMethod (c$, "addAtomXYZSymName", 
-function (tokens, i, sym, name) {
-var atom = this.asc.addNewAtom ();
-if (sym != null) atom.elementSymbol = sym;
-if (name != null) atom.atomName = name;
-this.setAtomCoordTokens (atom, tokens, i);
-return atom;
-}, "~A,~N,~S,~S");
-Clazz.defineMethod (c$, "setAtomCoord", 
+$_M(c$, "setAtomCoord", 
 function (atom) {
 if (this.fileScaling != null) {
 atom.x = atom.x * this.fileScaling.x + this.fileOffset.x;
 atom.y = atom.y * this.fileScaling.y + this.fileOffset.y;
 atom.z = atom.z * this.fileScaling.z + this.fileOffset.z;
-}if (this.doConvertToFractional && !this.fileCoordinatesAreFractional && this.getSymmetry () != null) {
-if (!this.symmetry.haveUnitCell ()) this.symmetry.setUnitCell (this.notionalUnitCell, false);
+}if (this.doConvertToFractional && !this.fileCoordinatesAreFractional && this.symmetry != null) {
+if (!this.symmetry.haveUnitCell ()) this.symmetry.setUnitCell (this.notionalUnitCell);
 this.symmetry.toFractional (atom, false);
 this.iHaveFractionalCoordinates = true;
 }this.doCheckUnitCell = true;
 }, "J.adapter.smarter.Atom");
-Clazz.defineMethod (c$, "addSites", 
+$_M(c$, "addSites", 
 function (htSites) {
-this.asc.setAtomSetAuxiliaryInfo ("pdbSites", htSites);
+this.atomSetCollection.setAtomSetAuxiliaryInfo ("pdbSites", htSites);
 var sites = "";
 for (var entry, $entry = htSites.entrySet ().iterator (); $entry.hasNext () && ((entry = $entry.next ()) || true);) {
 var name = entry.getKey ();
@@ -685,42 +620,54 @@ for (var i = name.length; --i >= 0; ) if (!Character.isLetterOrDigit (ch = name.
 var groups = htSite.get ("groups");
 if (groups.length == 0) continue;
 this.addSiteScript ("@site_" + name + " " + groups);
-this.addSiteScript ("site_" + name + " = [\"" + JU.PT.rep (groups, ",", "\",\"") + "\"]");
-sites += ",\"site_" + name + "\"";
+this.addSiteScript ("site_" + name + " = \"" + groups + "\".split(\",\")");
+sites += (sites === "" ? "" : ",") + "site_" + name;
 }
-if (sites.length > 0) this.addSiteScript ("site_list = [" + sites.substring (1) + "]");
+this.addSiteScript ("site_list = \"" + sites + "\".split(\",\")");
 }, "java.util.Map");
-Clazz.defineMethod (c$, "applySymmetryAndSetTrajectory", 
+$_M(c$, "applySymmetryAndSetTrajectory", 
 function () {
 this.applySymTrajASCR ();
 });
-Clazz.defineMethod (c$, "applySymTrajASCR", 
+$_M(c$, "applySymTrajASCR", 
 function () {
 if (this.forcePacked) this.initializeSymmetryOptions ();
-var sym = (this.iHaveUnitCell && this.doCheckUnitCell ? this.asc.getXSymmetry ().applySymmetryFromReader (this, this.getSymmetry ()) : null);
-if (sym == null) this.asc.setTensors ();
-if (this.isTrajectory) this.asc.setTrajectory ();
-if (this.moreUnitCellInfo != null) {
-this.asc.setAtomSetAuxiliaryInfo ("moreUnitCellInfo", this.moreUnitCellInfo);
-this.moreUnitCellInfo = null;
-}this.initializeSymmetry ();
+var sym = null;
+if (this.iHaveUnitCell && this.doCheckUnitCell) {
+this.atomSetCollection.setCoordinatesAreFractional (this.iHaveFractionalCoordinates);
+this.atomSetCollection.setNotionalUnitCell (this.notionalUnitCell, this.matUnitCellOrientation, this.unitCellOffset);
+sym = this.atomSetCollection.symmetry;
+this.atomSetCollection.setAtomSetSpaceGroupName (this.spaceGroup);
+this.atomSetCollection.setSymmetryRange (this.symmetryRange);
+if (this.doConvertToFractional || this.fileCoordinatesAreFractional) {
+this.setLatticeCells (false);
+if (this.ignoreFileSpaceGroupName || !this.iHaveSymmetryOperators) {
+if (!this.merging || this.symmetry == null) this.getSymmetry ();
+if (this.symmetry.createSpaceGroup (this.desiredSpaceGroupIndex, (this.spaceGroup.indexOf ("!") >= 0 ? "P1" : this.spaceGroup), this.notionalUnitCell)) {
+this.atomSetCollection.applySymmetry (this.symmetry);
+this.atomSetCollection.setAtomSetSpaceGroupName (this.symmetry.getSpaceGroupName ());
+}} else {
+this.atomSetCollection.applySymmetry (null);
+}}if (this.iHaveFractionalCoordinates && this.merging && this.symmetry != null) {
+this.atomSetCollection.toCartesian (this.symmetry);
+this.atomSetCollection.setCoordinatesAreFractional (false);
+this.addVibrations = false;
+}}if (this.isTrajectory) this.atomSetCollection.setTrajectory ();
+this.initializeSymmetry ();
 return sym;
 });
-Clazz.defineMethod (c$, "doPreSymmetry", 
-function () {
-});
-Clazz.defineMethod (c$, "finalizeMOData", 
+$_M(c$, "finalizeMOData", 
 function (moData) {
-this.asc.setAtomSetAuxiliaryInfo ("moData", moData);
+this.atomSetCollection.setAtomSetAuxiliaryInfo ("moData", moData);
 if (moData == null) return;
 var orbitals = moData.get ("mos");
-if (orbitals != null) JU.Logger.info (orbitals.size () + " molecular orbitals read in model " + this.asc.atomSetCount);
+if (orbitals != null) J.util.Logger.info (orbitals.size () + " molecular orbitals read in model " + this.atomSetCollection.getAtomSetCount ());
 }, "java.util.Map");
-c$.getElementSymbol = Clazz.defineMethod (c$, "getElementSymbol", 
+c$.getElementSymbol = $_M(c$, "getElementSymbol", 
 function (elementNumber) {
 return J.api.JmolAdapter.getElementSymbol (elementNumber);
 }, "~N");
-Clazz.defineMethod (c$, "fillDataBlockFixed", 
+$_M(c$, "fillDataBlockFixed", 
 function (data, col0, colWidth, minLineLen) {
 if (colWidth == 0) {
 this.fillDataBlock (data, minLineLen);
@@ -734,7 +681,7 @@ for (var j = 0, start = col0; j < nFields; j++, start += colWidth) data[i][j] = 
 
 }
 }, "~A,~N,~N,~N");
-Clazz.defineMethod (c$, "fillDataBlock", 
+$_M(c$, "fillDataBlock", 
 function (data, minLineLen) {
 var nLines = data.length;
 for (var i = 0; i < nLines; i++) {
@@ -742,13 +689,13 @@ data[i] = J.adapter.smarter.AtomSetCollectionReader.getTokensStr (this.discardLi
 if (data[i].length < minLineLen) --i;
 }
 }, "~A,~N");
-Clazz.defineMethod (c$, "fillFloatArray", 
+$_M(c$, "fillFloatArray", 
 function (s, width, data) {
 var tokens =  new Array (0);
 var pt = 0;
 for (var i = 0; i < data.length; i++) {
 while (tokens != null && pt >= tokens.length) {
-if (s == null) s = this.rd ();
+if (s == null) s = this.readLine ();
 if (width == 0) {
 tokens = J.adapter.smarter.AtomSetCollectionReader.getTokensStr (s);
 } else {
@@ -763,11 +710,11 @@ data[i] = this.parseFloatStr (tokens[pt++]);
 }
 return data;
 }, "~S,~N,~A");
-Clazz.defineMethod (c$, "fillFrequencyData", 
-function (iAtom0, ac, modelAtomCount, ignore, isWide, col0, colWidth, atomIndexes, minLineLen) {
-var withSymmetry = (modelAtomCount != ac);
-if (atomIndexes != null) ac = atomIndexes.length;
-var nLines = (isWide ? ac : ac * 3);
+$_M(c$, "fillFrequencyData", 
+function (iAtom0, atomCount, modelAtomCount, ignore, isWide, col0, colWidth, atomIndexes, minLineLen) {
+var withSymmetry = (modelAtomCount != atomCount);
+if (atomIndexes != null) atomCount = atomIndexes.length;
+var nLines = (isWide ? atomCount : atomCount * 3);
 var nFreq = ignore.length;
 var data =  new Array (nLines);
 this.fillDataBlockFixed (data, col0, colWidth, minLineLen);
@@ -786,60 +733,59 @@ var vz = this.parseFloatStr (isWide ? values[++dataPt] : valuesZ[dataPt]);
 if (ignore[jj]) continue;
 var iAtom = (atomIndexes == null ? atomPt : atomIndexes[atomPt]);
 if (iAtom < 0) continue;
-if (JU.Logger.debugging) JU.Logger.debug ("atom " + iAtom + " vib" + j + ": " + vx + " " + vy + " " + vz);
-this.asc.addVibrationVectorWithSymmetry (iAtom0 + modelAtomCount * j++ + iAtom, vx, vy, vz, withSymmetry);
+if (J.util.Logger.debugging) J.util.Logger.debug ("atom " + iAtom + " vib" + j + ": " + vx + " " + vy + " " + vz);
+this.atomSetCollection.addVibrationVectorWithSymmetry (iAtom0 + modelAtomCount * j++ + iAtom, vx, vy, vz, withSymmetry);
 }
 }
 }, "~N,~N,~N,~A,~B,~N,~N,~A,~N");
-Clazz.defineMethod (c$, "readLines", 
+$_M(c$, "readLines", 
 function (nLines) {
-for (var i = nLines; --i >= 0; ) this.rd ();
+for (var i = nLines; --i >= 0; ) this.readLine ();
 
 return this.line;
 }, "~N");
-Clazz.defineMethod (c$, "discardLinesUntilStartsWith", 
+$_M(c$, "discardLinesUntilStartsWith", 
 function (startsWith) {
-while (this.rd () != null && !this.line.startsWith (startsWith)) {
+while (this.readLine () != null && !this.line.startsWith (startsWith)) {
 }
 return this.line;
 }, "~S");
-Clazz.defineMethod (c$, "discardLinesUntilContains", 
+$_M(c$, "discardLinesUntilContains", 
 function (containsMatch) {
-while (this.rd () != null && this.line.indexOf (containsMatch) < 0) {
+while (this.readLine () != null && this.line.indexOf (containsMatch) < 0) {
 }
 return this.line;
 }, "~S");
-Clazz.defineMethod (c$, "discardLinesUntilContains2", 
+$_M(c$, "discardLinesUntilContains2", 
 function (s1, s2) {
-while (this.rd () != null && this.line.indexOf (s1) < 0 && this.line.indexOf (s2) < 0) {
+while (this.readLine () != null && this.line.indexOf (s1) < 0 && this.line.indexOf (s2) < 0) {
 }
 return this.line;
 }, "~S,~S");
-Clazz.defineMethod (c$, "discardLinesUntilBlank", 
+$_M(c$, "discardLinesUntilBlank", 
 function () {
-while (this.rd () != null && this.line.trim ().length != 0) {
+while (this.readLine () != null && this.line.trim ().length != 0) {
+}
+});
+$_M(c$, "discardLinesUntilNonBlank", 
+function () {
+while (this.readLine () != null && this.line.trim ().length == 0) {
 }
 return this.line;
 });
-Clazz.defineMethod (c$, "discardLinesUntilNonBlank", 
-function () {
-while (this.rd () != null && this.line.trim ().length == 0) {
-}
-return this.line;
-});
-Clazz.defineMethod (c$, "checkLineForScript", 
+$_M(c$, "checkLineForScript", 
 function (line) {
 this.line = line;
 this.checkCurrentLineForScript ();
 }, "~S");
-Clazz.defineMethod (c$, "checkCurrentLineForScript", 
+$_M(c$, "checkCurrentLineForScript", 
 function () {
 if (this.line.indexOf ("Jmol") >= 0) {
 if (this.line.indexOf ("Jmol PDB-encoded data") >= 0) {
-this.asc.setInfo ("jmolData", this.line);
+this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("jmolData", this.line);
 if (!this.line.endsWith ("#noautobond")) this.line += "#noautobond";
 }if (this.line.indexOf ("Jmol data min") >= 0) {
-JU.Logger.info (this.line);
+J.util.Logger.info (this.line);
 var data =  Clazz.newFloatArray (15, 0);
 this.parseStringInfestedFloatArray (this.line.substring (10).$replace ('=', ' ').$replace ('{', ' ').$replace ('}', ' '), data);
 var minXYZ = JU.P3.new3 (data[0], data[1], data[2]);
@@ -854,19 +800,17 @@ if (this.fileScaling.y == 0) this.fileScaling.y = 1;
 if (this.fileScaling.z == 0) this.fileScaling.z = 1;
 this.setFractionalCoordinates (true);
 this.latticeCells =  Clazz.newIntArray (3, 0);
-this.asc.xtalSymmetry = null;
+this.setLatticeCells (true);
 this.setUnitCell (plotScale.x * 2 / (maxXYZ.x - minXYZ.x), plotScale.y * 2 / (maxXYZ.y - minXYZ.y), plotScale.z * 2 / (maxXYZ.z == minXYZ.z ? 1 : maxXYZ.z - minXYZ.z), 90, 90, 90);
 this.unitCellOffset = JU.P3.newP (plotScale);
 this.unitCellOffset.scale (-1);
-this.getSymmetry ();
 this.symmetry.toFractional (this.unitCellOffset, false);
 this.unitCellOffset.scaleAdd2 (-1.0, minXYZ, this.unitCellOffset);
 this.symmetry.setOffsetPt (this.unitCellOffset);
-this.asc.setInfo ("jmolDataScaling", [minXYZ, maxXYZ, plotScale]);
-this.doApplySymmetry = true;
+this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("jmolDataScaling", [minXYZ, maxXYZ, plotScale]);
 }}if (this.line.endsWith ("#noautobond")) {
 this.line = this.line.substring (0, this.line.lastIndexOf ('#')).trim ();
-this.asc.setNoAutoBond ();
+this.atomSetCollection.setNoAutoBond ();
 }var pt = this.line.indexOf ("jmolscript:");
 if (pt >= 0) {
 var script = this.line.substring (pt + 11, this.line.length);
@@ -875,125 +819,133 @@ script = script.substring (0, script.indexOf ("#"));
 }this.addJmolScript (script);
 this.line = this.line.substring (0, pt).trim ();
 }});
-Clazz.defineMethod (c$, "addJmolScript", 
+$_M(c$, "setLatticeCells", 
+($fz = function (isReset) {
+if (isReset) this.atomSetCollection.setLatticeCells (this.latticeCells, true, false, false, false, null, null);
+ else this.atomSetCollection.setLatticeCells (this.latticeCells, this.applySymmetryToBonds, this.doPackUnitCell, this.doCentroidUnitCell, this.centroidPacked, this.strSupercell, this.ptSupercell);
+}, $fz.isPrivate = true, $fz), "~B");
+$_M(c$, "addJmolScript", 
 function (script) {
-JU.Logger.info ("#jmolScript: " + script);
+J.util.Logger.info ("#jmolScript: " + script);
 if (this.previousScript == null) this.previousScript = "";
  else if (!this.previousScript.endsWith (";")) this.previousScript += ";";
 this.previousScript += script;
-this.asc.setInfo ("jmolscript", this.previousScript);
+this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("jmolscript", this.previousScript);
 }, "~S");
-Clazz.defineMethod (c$, "addSiteScript", 
+$_M(c$, "addSiteScript", 
 function (script) {
 if (this.siteScript == null) this.siteScript = "";
  else if (!this.siteScript.endsWith (";")) this.siteScript += ";";
 this.siteScript += script;
-this.asc.setInfo ("sitescript", this.siteScript);
+this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("sitescript", this.siteScript);
 }, "~S");
-Clazz.defineMethod (c$, "rd", 
+$_M(c$, "readLine", 
 function () {
 return this.RL ();
 });
-Clazz.defineMethod (c$, "RL", 
+$_M(c$, "RL", 
 function () {
 this.prevline = this.line;
 this.line = this.reader.readLine ();
-if (this.out != null && this.line != null) this.out.append (this.line).append ("\n");
-this.ptLine++;
-if (JU.Logger.debugging) JU.Logger.debug (this.line);
+if (this.out != null && this.line != null) {
+var b = this.line.getBytes ();
+this.out.write (b, 0, b.length);
+this.out.writeByteAsInt (0x0A);
+}this.ptLine++;
+if (J.util.Logger.debugging) J.util.Logger.debug (this.line);
 return this.line;
 });
-c$.getStrings = Clazz.defineMethod (c$, "getStrings", 
+c$.getStrings = $_M(c$, "getStrings", 
 function (sinfo, nFields, width) {
 var fields =  new Array (nFields);
 for (var i = 0, pt = 0; i < nFields; i++, pt += width) fields[i] = sinfo.substring (pt, pt + width);
 
 return fields;
 }, "~S,~N,~N");
-Clazz.defineMethod (c$, "getTokens", 
+$_M(c$, "getTokens", 
 function () {
 return JU.PT.getTokens (this.line);
 });
-Clazz.defineMethod (c$, "parseStringInfestedFloatArray", 
+$_M(c$, "parseStringInfestedFloatArray", 
 function (s, data) {
-JU.Parser.parseStringInfestedFloatArray (s, null, data);
+J.util.Parser.parseStringInfestedFloatArray (s, null, data);
 }, "~S,~A");
-c$.getTokensFloat = Clazz.defineMethod (c$, "getTokensFloat", 
+c$.getTokensFloat = $_M(c$, "getTokensFloat", 
 function (s, f, n) {
 if (f == null) f =  Clazz.newFloatArray (n, 0);
 JU.PT.parseFloatArrayDataN (J.adapter.smarter.AtomSetCollectionReader.getTokensStr (s), f, n);
 return f;
 }, "~S,~A,~N");
-c$.getTokensStr = Clazz.defineMethod (c$, "getTokensStr", 
+c$.getTokensStr = $_M(c$, "getTokensStr", 
 function (s) {
 return JU.PT.getTokens (s);
 }, "~S");
-c$.getTokensAt = Clazz.defineMethod (c$, "getTokensAt", 
+c$.getTokensAt = $_M(c$, "getTokensAt", 
 function (s, iStart) {
 return JU.PT.getTokensAt (s, iStart);
 }, "~S,~N");
-Clazz.defineMethod (c$, "parseFloat", 
+$_M(c$, "parseFloat", 
 function () {
 return JU.PT.parseFloatNext (this.line, this.next);
 });
-Clazz.defineMethod (c$, "parseFloatStr", 
+$_M(c$, "parseFloatStr", 
 function (s) {
 this.next[0] = 0;
 return JU.PT.parseFloatNext (s, this.next);
 }, "~S");
-Clazz.defineMethod (c$, "parseFloatRange", 
+$_M(c$, "parseFloatRange", 
 function (s, iStart, iEnd) {
 this.next[0] = iStart;
 return JU.PT.parseFloatRange (s, iEnd, this.next);
 }, "~S,~N,~N");
-Clazz.defineMethod (c$, "parseInt", 
+$_M(c$, "parseInt", 
 function () {
 return JU.PT.parseIntNext (this.line, this.next);
 });
-Clazz.defineMethod (c$, "parseIntStr", 
+$_M(c$, "parseIntStr", 
 function (s) {
 this.next[0] = 0;
 return JU.PT.parseIntNext (s, this.next);
 }, "~S");
-Clazz.defineMethod (c$, "parseIntAt", 
+$_M(c$, "parseIntAt", 
 function (s, iStart) {
 this.next[0] = iStart;
 return JU.PT.parseIntNext (s, this.next);
 }, "~S,~N");
-Clazz.defineMethod (c$, "parseIntRange", 
+$_M(c$, "parseIntRange", 
 function (s, iStart, iEnd) {
 this.next[0] = iStart;
 return JU.PT.parseIntRange (s, iEnd, this.next);
 }, "~S,~N,~N");
-Clazz.defineMethod (c$, "parseToken", 
+$_M(c$, "parseToken", 
 function () {
 return JU.PT.parseTokenNext (this.line, this.next);
 });
-Clazz.defineMethod (c$, "parseTokenStr", 
+$_M(c$, "parseTokenStr", 
 function (s) {
 this.next[0] = 0;
 return JU.PT.parseTokenNext (s, this.next);
 }, "~S");
-Clazz.defineMethod (c$, "parseTokenNext", 
+$_M(c$, "parseTokenNext", 
 function (s) {
 return JU.PT.parseTokenNext (s, this.next);
 }, "~S");
-Clazz.defineMethod (c$, "parseTokenRange", 
+$_M(c$, "parseTokenRange", 
 function (s, iStart, iEnd) {
 this.next[0] = iStart;
 return JU.PT.parseTokenRange (s, iEnd, this.next);
 }, "~S,~N,~N");
-c$.parseTrimmedAt = Clazz.defineMethod (c$, "parseTrimmedAt", 
+c$.parseTrimmedAt = $_M(c$, "parseTrimmedAt", 
 function (s, iStart) {
 return JU.PT.parseTrimmedAt (s, iStart);
 }, "~S,~N");
-c$.parseTrimmedRange = Clazz.defineMethod (c$, "parseTrimmedRange", 
+c$.parseTrimmedRange = $_M(c$, "parseTrimmedRange", 
 function (s, iStart, iEnd) {
 return JU.PT.parseTrimmedRange (s, iStart, iEnd);
 }, "~S,~N,~N");
-c$.getFortranFormatLengths = Clazz.defineMethod (c$, "getFortranFormatLengths", 
+c$.getFortranFormatLengths = $_M(c$, "getFortranFormatLengths", 
 function (s) {
-var vdata =  new JU.Lst ();
+var vdata =  new JU.List ();
 var n = 0;
 var c = 0;
 var factor = 1;
@@ -1033,13 +985,13 @@ inN = false;
 }}
 return vdata;
 }, "~S");
-Clazz.defineMethod (c$, "read3Vectors", 
+$_M(c$, "read3Vectors", 
 function (isBohr) {
 var vectors =  new Array (3);
 var f =  Clazz.newFloatArray (3, 0);
 for (var i = 0; i < 3; i++) {
 if (i > 0 || Float.isNaN (this.parseFloatStr (this.line))) {
-this.rd ();
+this.readLine ();
 if (i == 0 && this.line != null) {
 i = -1;
 continue;
@@ -1050,7 +1002,7 @@ if (isBohr) vectors[i].scale (0.5291772);
 }
 return vectors;
 }, "~B");
-Clazz.defineMethod (c$, "setElementAndIsotope", 
+$_M(c$, "setElementAndIsotope", 
 function (atom, str) {
 var isotope = this.parseIntStr (str);
 if (isotope == -2147483648) {
@@ -1059,29 +1011,19 @@ atom.elementSymbol = str;
 str = str.substring (("" + isotope).length);
 atom.elementNumber = (str.length == 0 ? isotope : ((isotope << 7) + J.api.JmolAdapter.getElementNumber (str)));
 }}, "J.adapter.smarter.Atom,~S");
-Clazz.defineMethod (c$, "finalizeModelSet", 
+$_M(c$, "finalizeModelSet", 
 function () {
 });
-Clazz.defineMethod (c$, "setChainID", 
+$_M(c$, "setChainID", 
 function (atom, ch) {
-atom.chainID = this.vwr.getChainID ("" + ch);
+atom.chainID = this.viewer.getChainID ("" + ch);
 }, "J.adapter.smarter.Atom,~S");
-Clazz.overrideMethod (c$, "readNextLine", 
-function () {
-if (this.rd () != null && this.line.indexOf ("#jmolscript:") >= 0) this.checkCurrentLineForScript ();
-return this.line;
-});
-Clazz.defineMethod (c$, "processDSSR", 
-function (reader, htGroup1) {
-var s = this.vwr.getAnnotationParser ().processDSSR (this.asc.getAtomSetAuxiliaryInfo (2147483647), reader, this.line, htGroup1);
-this.appendLoadNote (s);
-}, "javajs.api.GenericLineReader,java.util.Map");
-Clazz.defineMethod (c$, "appendUunitCellInfo", 
-function (info) {
-if (this.moreUnitCellInfo == null) this.moreUnitCellInfo =  new JU.Lst ();
-this.moreUnitCellInfo.addLast (info);
-this.appendLoadNote (info);
-}, "~S");
+$_M(c$, "setU", 
+function (atom, i, val) {
+var data = this.atomSetCollection.getAnisoBorU (atom);
+if (data == null) this.atomSetCollection.setAnisoBorU (atom, data =  Clazz.newFloatArray (8, 0), 8);
+data[i] = val;
+}, "J.adapter.smarter.Atom,~N,~N");
 Clazz.defineStatics (c$,
 "ANGSTROMS_PER_BOHR", 0.5291772);
 });

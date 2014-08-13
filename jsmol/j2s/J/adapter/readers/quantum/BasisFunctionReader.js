@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.adapter.readers.quantum");
-Clazz.load (["J.adapter.smarter.AtomSetCollectionReader", "java.util.Hashtable", "JU.Lst"], "J.adapter.readers.quantum.BasisFunctionReader", ["java.lang.Character", "java.util.Arrays", "J.api.JmolAdapter", "JU.Logger"], function () {
+Clazz.load (["J.adapter.smarter.AtomSetCollectionReader", "java.util.Hashtable", "JU.List"], "J.adapter.readers.quantum.BasisFunctionReader", ["java.lang.Character", "java.util.Arrays", "J.api.JmolAdapter", "J.util.Logger"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.shells = null;
 this.moData = null;
@@ -18,9 +18,9 @@ Clazz.instantialize (this, arguments);
 }, J.adapter.readers.quantum, "BasisFunctionReader", J.adapter.smarter.AtomSetCollectionReader);
 Clazz.prepareFields (c$, function () {
 this.moData =  new java.util.Hashtable ();
-this.orbitals =  new JU.Lst ();
+this.orbitals =  new JU.List ();
 });
-Clazz.defineMethod (c$, "filterMO", 
+$_M(c$, "filterMO", 
 function () {
 var isHeader = (this.line.indexOf ('\n') == 0);
 if (!isHeader && !this.doReadMolecularOrbitals) return false;
@@ -40,19 +40,19 @@ break;
 nOK++;
 }
 isOK = (nOK == this.filterTokens.length);
-if (!isHeader) JU.Logger.info ("filter MOs: " + isOK + " for \"" + this.line + "\"");
+if (!isHeader) J.util.Logger.info ("filter MOs: " + isOK + " for \"" + this.line + "\"");
 return isOK;
 });
-Clazz.defineMethod (c$, "setMO", 
+$_M(c$, "setMO", 
 function (mo) {
 if (this.dfCoefMaps != null) mo.put ("dfCoefMaps", this.dfCoefMaps);
 this.orbitals.addLast (mo);
 }, "java.util.Map");
-Clazz.defineMethod (c$, "isQuantumBasisSupported", 
+$_M(c$, "isQuantumBasisSupported", 
 function (ch) {
 return ("SPLDF".indexOf (Character.toUpperCase (ch)) >= 0);
 }, "~S");
-Clazz.defineMethod (c$, "getDFMap", 
+$_M(c$, "getDFMap", 
 function (fileList, shellType, jmolList, minLength) {
 if (fileList.equals (jmolList)) return true;
 this.getDfCoefMaps ();
@@ -69,16 +69,16 @@ continue;
 }}isOK = false;
 }
 if (!isOK) {
-JU.Logger.error ("Disabling orbitals of type " + shellType + " -- Cannot read orbital order for: " + fileList + "\n expecting: " + jmolList);
+J.util.Logger.error ("Disabling orbitals of type " + shellType + " -- Cannot read orbital order for: " + fileList + "\n expecting: " + jmolList);
 this.dfCoefMaps[shellType][0] = -2147483648;
 }return isOK;
 }, "~S,~N,~S,~N");
-Clazz.defineMethod (c$, "getDfCoefMaps", 
+$_M(c$, "getDfCoefMaps", 
 function () {
 if (this.dfCoefMaps == null) this.dfCoefMaps = J.api.JmolAdapter.getNewDfCoefMap ();
 return this.dfCoefMaps;
 });
-c$.canonicalizeQuantumSubshellTag = Clazz.defineMethod (c$, "canonicalizeQuantumSubshellTag", 
+c$.canonicalizeQuantumSubshellTag = $_M(c$, "canonicalizeQuantumSubshellTag", 
 function (tag) {
 var firstChar = tag.charAt (0);
 if (firstChar == 'X' || firstChar == 'Y' || firstChar == 'Z') {
@@ -87,7 +87,7 @@ java.util.Arrays.sort (sorted);
 return  String.instantialize (sorted);
 }return tag;
 }, "~S");
-Clazz.defineMethod (c$, "fixSlaterTypes", 
+$_M(c$, "fixSlaterTypes", 
 function (typeOld, typeNew) {
 if (this.shells == null) return 0;
 this.nCoef = 0;
@@ -100,12 +100,12 @@ this.nCoef += m;
 return this.nCoef;
 }, "~N,~N");
 c$.$BasisFunctionReader$MOEnergySorter$ = function () {
-Clazz.pu$h(self.c$);
+Clazz.pu$h ();
 c$ = Clazz.decorateAsClass (function () {
 Clazz.prepareCallback (this, arguments);
 Clazz.instantialize (this, arguments);
 }, J.adapter.readers.quantum.BasisFunctionReader, "MOEnergySorter", null, java.util.Comparator);
-Clazz.overrideMethod (c$, "compare", 
+$_V(c$, "compare", 
 function (a, b) {
 var c = ((a).get ("energy")).floatValue ();
 var d = ((b).get ("energy")).floatValue ();

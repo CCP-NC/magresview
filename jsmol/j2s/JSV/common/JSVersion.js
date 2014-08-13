@@ -1,3 +1,6 @@
+___date="$Date: 2013-12-05 10:37:03 -0600 (Thu, 05 Dec 2013) $"
+___svnRev="$LastChangedRevision: 1461 $"
+___version="2.1.0"
 Clazz.declarePackage ("JSV.common");
 c$ = Clazz.declareType (JSV.common, "JSVersion");
 Clazz.defineStatics (c$,

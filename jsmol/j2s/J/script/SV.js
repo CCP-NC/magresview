@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.script");
-Clazz.load (["javajs.api.JSONEncodable", "J.script.T", "JU.P3"], "J.script.SV", ["java.lang.Boolean", "$.Float", "java.util.Arrays", "$.Collections", "$.Hashtable", "$.Map", "JU.BS", "$.List", "$.M3", "$.M34", "$.M4", "$.P4", "$.PT", "$.SB", "$.T3", "$.V3", "J.modelset.BondSet", "J.util.BSUtil", "$.Escape", "$.Measure", "$.Quaternion", "$.Txt"], function () {
+Clazz.load (["javajs.api.JSONEncodable", "J.script.T", "JU.P3"], "J.script.SV", ["java.lang.Boolean", "$.Float", "java.util.Arrays", "$.Collections", "$.Hashtable", "$.Map", "JU.BS", "$.List", "$.M3", "$.M4", "$.P4", "$.PT", "$.SB", "$.V3", "J.modelset.BondSet", "J.util.BSUtil", "$.Escape", "$.Measure", "$.Quaternion", "$.Txt"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.index = 2147483647;
 this.flags = 2;
@@ -37,14 +37,6 @@ var sv = J.script.SV.newV (tok, value);
 sv.intValue = intValue;
 return sv;
 }, "~N,~N,~O");
-$_M(c$, "setv", 
-function (v) {
-this.index = v.index;
-this.intValue = v.intValue;
-this.tok = v.tok;
-this.value = v.value;
-return this;
-}, "J.script.SV");
 c$.sizeOf = $_M(c$, "sizeOf", 
 function (x) {
 switch (x == null ? 0 : x.tok) {
@@ -77,7 +69,7 @@ return 0;
 }, "J.script.T");
 c$.isVariableType = $_M(c$, "isVariableType", 
 function (x) {
-return (Clazz.instanceOf (x, J.script.SV) || Clazz.instanceOf (x, JU.BS) || Clazz.instanceOf (x, Boolean) || Clazz.instanceOf (x, Float) || Clazz.instanceOf (x, Integer) || Clazz.instanceOf (x, String) || Clazz.instanceOf (x, JU.T3) || Clazz.instanceOf (x, JU.P4) || Clazz.instanceOf (x, J.util.Quaternion) || Clazz.instanceOf (x, java.util.Map) || J.script.SV.isArray (x));
+return (Clazz.instanceOf (x, J.script.SV) || Clazz.instanceOf (x, JU.BS) || Clazz.instanceOf (x, Boolean) || Clazz.instanceOf (x, Float) || Clazz.instanceOf (x, Integer) || Clazz.instanceOf (x, String) || Clazz.instanceOf (x, JU.P3) || Clazz.instanceOf (x, JU.V3) || Clazz.instanceOf (x, JU.P4) || Clazz.instanceOf (x, J.util.Quaternion) || Clazz.instanceOf (x, java.util.Map) || J.script.SV.isArray (x));
 }, "~O");
 c$.getVariable = $_M(c$, "getVariable", 
 function (x) {
@@ -95,7 +87,7 @@ if (Clazz.instanceOf (x, JU.V3)) return J.script.SV.newV (8, JU.P3.newP (x));
 if (Clazz.instanceOf (x, JU.BS)) return J.script.SV.newV (10, x);
 if (Clazz.instanceOf (x, JU.P4)) return J.script.SV.newV (9, x);
 if (Clazz.instanceOf (x, J.util.Quaternion)) return J.script.SV.newV (9, (x).toPoint4f ());
-if (Clazz.instanceOf (x, JU.M34)) return J.script.SV.newV (Clazz.instanceOf (x, JU.M4) ? 12 : 11, x);
+if (Clazz.instanceOf (x, JU.M3)) return J.script.SV.newV (11, x);
 if (Clazz.instanceOf (x, JU.M4)) return J.script.SV.newV (12, x);
 if (Clazz.instanceOf (x, java.util.Map)) return J.script.SV.getVariableMap (x);
 if (Clazz.instanceOf (x, JU.List)) return J.script.SV.getVariableList (x);
@@ -108,10 +100,8 @@ if (JU.PT.isAS (x)) return J.script.SV.getVariableAS (x);
 if (JU.PT.isAP (x)) return J.script.SV.getVariableAP (x);
 if (JU.PT.isAII (x)) return J.script.SV.getVariableAII (x);
 if (JU.PT.isAFF (x)) return J.script.SV.getVariableAFF (x);
-if (JU.PT.isASS (x)) return J.script.SV.getVariableASS (x);
-if (JU.PT.isADD (x)) return J.script.SV.getVariableADD (x);
 if (JU.PT.isAFloat (x)) return J.script.SV.newV (13, x);
-return J.script.SV.newS (x.toString ());
+return J.script.SV.newS (J.util.Escape.toReadable (null, x));
 }, "~O");
 c$.isArray = $_M(c$, "isArray", 
 ($fz = function (x) {
@@ -128,8 +118,11 @@ break;
 }
 if (!(Clazz.instanceOf (o, J.script.SV))) {
 var x2 =  new java.util.Hashtable ();
-for (var entry, $entry = ht.entrySet ().iterator (); $entry.hasNext () && ((entry = $entry.next ()) || true);) x2.put (entry.getKey (), J.script.SV.getVariable (entry.getValue ()));
-
+for (var entry, $entry = ht.entrySet ().iterator (); $entry.hasNext () && ((entry = $entry.next ()) || true);) {
+var key = entry.getKey ();
+o = entry.getValue ();
+x2.put (key, J.script.SV.isVariableType (o) ? J.script.SV.getVariable (o) : J.script.SV.newV (4, J.util.Escape.toReadable (null, o)));
+}
 x = x2;
 }return J.script.SV.newV (6, x);
 }, "java.util.Map");
@@ -177,20 +170,6 @@ for (var i = 0; i < fx.length; i++) objects.addLast (J.script.SV.getVariableAF (
 
 return J.script.SV.newV (7, objects);
 }, "~A");
-c$.getVariableADD = $_M(c$, "getVariableADD", 
-function (fx) {
-var objects =  new JU.List ();
-for (var i = 0; i < fx.length; i++) objects.addLast (J.script.SV.getVariableAD (fx[i]));
-
-return J.script.SV.newV (7, objects);
-}, "~A");
-c$.getVariableASS = $_M(c$, "getVariableASS", 
-function (fx) {
-var objects =  new JU.List ();
-for (var i = 0; i < fx.length; i++) objects.addLast (J.script.SV.getVariableAS (fx[i]));
-
-return J.script.SV.newV (7, objects);
-}, "~A");
 c$.getVariableAII = $_M(c$, "getVariableAII", 
 function (ix) {
 var objects =  new JU.List ();
@@ -219,21 +198,38 @@ for (var i = 0; i < ix.length; i++) objects.addLast (J.script.SV.newI (ix[i]));
 
 return J.script.SV.newV (7, objects);
 }, "~A");
+$_M(c$, "setv", 
+function (v, asCopy) {
+this.index = v.index;
+this.intValue = v.intValue;
+this.tok = v.tok;
+this.value = v.value;
+if (asCopy) {
+switch (this.tok) {
+case 6:
+this.value =  new java.util.Hashtable (v.value);
+break;
+case 7:
+var o2 =  new JU.List ();
+var o1 = v.getList ();
+for (var i = 0; i < o1.size (); i++) o2.addLast (o1.get (i));
+
+this.value = o2;
+break;
+}
+}return this;
+}, "J.script.SV,~B");
 $_M(c$, "setName", 
 function (name) {
 this.myName = name;
 this.flags |= 1;
 return this;
 }, "~S");
-$_M(c$, "isModified", 
+$_M(c$, "setGlobal", 
 function () {
-return J.script.T.tokAttr (this.flags, 2);
+this.flags &= -3;
+return this;
 });
-$_M(c$, "setModified", 
-function (tf) {
-if (tf) this.flags |= 2;
- else this.flags &= -3;
-}, "~B");
 $_M(c$, "canIncrement", 
 function () {
 return J.script.T.tokAttr (this.flags, 1);
@@ -381,11 +377,11 @@ case 9:
 return J.util.Measure.distanceToPlane (x.value, J.script.SV.pt0);
 case 11:
 var pt =  new JU.P3 ();
-(x.value).rotate (pt);
+(x.value).transform (pt);
 return pt.length ();
 case 12:
 var pt1 =  new JU.P3 ();
-(x.value).rotTrans (pt1);
+(x.value).transform (pt1);
 return pt1.length ();
 default:
 return 0;
@@ -452,7 +448,7 @@ sb.append ("{ ");
 var sep = "";
 for (var i = 0; i < keys.length; i++) {
 var key = keys[i];
-sb.append (sep).append (JU.PT.esc (key)).appendC (':');
+sb.append (sep).append (J.util.Escape.eS (key)).appendC (':');
 J.script.SV.sValueArray (sb, ht.get (key), map, level + 1, true);
 sep = ", ";
 }
@@ -573,9 +569,9 @@ return tokenIn;
 var bs = null;
 var s = null;
 var i1 = tokenIn.intValue;
-var isOne = (i2 == -2147483648);
 if (i1 == 2147483647) {
-return J.script.SV.newSV (tokenIn.tok, (isOne ? i1 : i2), tokenIn.value);
+if (i2 == -2147483648) i2 = i1;
+return J.script.SV.newSV (tokenIn.tok, i2, tokenIn.value);
 }var len = 0;
 var isInputSelected = (Clazz.instanceOf (tokenIn, J.script.SV) && (tokenIn).index != 2147483647);
 var tokenOut = J.script.SV.newSV (tokenIn.tok, 2147483647, null);
@@ -619,45 +615,36 @@ if (i1 < 0) (tokenIn.value).getColumn (-1 - i1, data);
 } else {
 if (i1 < 0) (tokenIn.value).getColumn (-1 - i1, data);
  else (tokenIn.value).getRow (i1 - 1, data);
-}if (isOne) return J.script.SV.getVariableAF (data);
+}if (i2 == -2147483648) return J.script.SV.getVariableAF (data);
 if (i2 < 1 || i2 > len) return J.script.SV.newV (4, "");
 return J.script.SV.newV (3, Float.$valueOf (data[i2 - 1]));
 }if (i1 <= 0) i1 = len + i1;
-if (!isOne) {
 if (i1 < 1) i1 = 1;
 if (i2 == 0) i2 = len;
  else if (i2 < 0) i2 = len + i2;
-if (i2 < i1) i2 = i1;
-}switch (tokenIn.tok) {
+if (i2 > len) i2 = len;
+ else if (i2 < i1) i2 = i1;
+switch (tokenIn.tok) {
 case 10:
 tokenOut.value = bs;
 if (isInputSelected) {
 if (i1 > 1) bs.clearAll ();
 break;
-}if (isOne) {
-if (i1 == len) {
-i2 = bs.length () - 1;
-} else if (i1 == 1) {
-i2 = bs.nextSetBit (0);
-}if (i2 >= -1) {
-bs.clearAll ();
-if (i2 >= 0) bs.set (i2);
-break;
-}i2 = i1;
 }var n = 0;
 for (var j = bs.nextSetBit (0); j >= 0; j = bs.nextSetBit (j + 1)) if (++n < i1 || n > i2) bs.clear (j);
 
 break;
 case 4:
-tokenOut.value = (--i1 < 0 || i1 >= len ? "" : isOne ? s.substring (i1, i1 + 1) : s.substring (i1, Math.min (i2, len)));
+if (i1 < 1 || i1 > len) tokenOut.value = "";
+ else tokenOut.value = s.substring (i1 - 1, i2);
 break;
 case 7:
-if (--i1 < 0 || i1 >= len) return J.script.SV.newV (4, "");
-if (isOne) return (tokenIn).getList ().get (i1);
+if (i1 < 1 || i1 > len || i2 > len) return J.script.SV.newV (4, "");
+if (i2 == i1) return (tokenIn).getList ().get (i1 - 1);
 var o2 =  new JU.List ();
 var o1 = (tokenIn).getList ();
-var nn = Math.min (i2, len) - i1;
-for (var i = 0; i < nn; i++) o2.addLast (J.script.SV.newT (o1.get (i + i1)));
+n = i2 - i1 + 1;
+for (var i = 0; i < n; i++) o2.addLast (J.script.SV.newT (o1.get (i + i1 - 1)));
 
 tokenOut.value = o2;
 break;
@@ -687,10 +674,10 @@ for (var i = 0; i < len; i++) data[i] = J.script.SV.fValue (sv.get (i));
 
 if (selector > 0) {
 if (this.tok == 11) (this.value).setRowA (selector - 1, data);
- else (this.value).setRowA (selector - 1, data);
+ else (this.value).setRow (selector - 1, data);
 } else {
 if (this.tok == 11) (this.value).setColumnA (-1 - selector, data);
- else (this.value).setColumnA (-1 - selector, data);
+ else (this.value).setColumn (-1 - selector, data);
 }return true;
 }}return false;
 case 4:
@@ -718,7 +705,7 @@ $_M(c$, "escape",
 function () {
 switch (this.tok) {
 case 4:
-return JU.PT.esc (this.value);
+return J.util.Escape.eS (this.value);
 case 7:
 case 6:
 var sb =  new JU.SB ();
@@ -760,7 +747,8 @@ if (Clazz.instanceOf (v, JU.P4)) return J.script.SV.newV (9, v);
 if (Clazz.instanceOf (v, JU.BS)) {
 if (s != null && s.indexOf ("[{") == 0) v =  new J.modelset.BondSet (v);
 return J.script.SV.newV (10, v);
-}if (Clazz.instanceOf (v, JU.M34)) return (J.script.SV.newV (Clazz.instanceOf (v, JU.M3) ? 11 : 12, v));
+}if (Clazz.instanceOf (v, JU.M3)) return (J.script.SV.newV (11, v));
+if (Clazz.instanceOf (v, JU.M4)) return J.script.SV.newV (12, v);
 return o;
 }, "~O");
 c$.getBoolean = $_M(c$, "getBoolean", 
@@ -802,8 +790,8 @@ return "";
 case 1:
 return J.script.SV.sValue (args[0]);
 }
+var format = JU.PT.split (JU.PT.simpleReplace (J.script.SV.sValue (args[0]), "%%", "\1"), "%");
 var sb =  new JU.SB ();
-var format = JU.PT.split (JU.PT.rep (J.script.SV.sValue (args[0]), "%%", "\1"), "%");
 sb.append (format[0]);
 for (var i = 1; i < format.length; i++) {
 var ret = J.script.SV.sprintf (J.util.Txt.formatCheck ("%" + format[i]), (i < args.length ? args[i] : null));
@@ -837,19 +825,10 @@ return (allowNull ? null :  new JU.BS ());
 c$.areEqual = $_M(c$, "areEqual", 
 function (x1, x2) {
 if (x1 == null || x2 == null) return false;
-if (x1.tok == x2.tok) {
-switch (x1.tok) {
-case 4:
-case 10:
-case 6:
-case 7:
-return x1.equals (x2);
-case 8:
-return ((x1.value).distance (x2.value) < 0.000001);
-case 9:
-return ((x1.value).distance (x2.value) < 0.000001);
-}
-}return (Math.abs (J.script.SV.fValue (x1) - J.script.SV.fValue (x2)) < 0.000001);
+if (x1.tok == 4 && x2.tok == 4) return J.script.SV.sValue (x1).equalsIgnoreCase (J.script.SV.sValue (x2));
+if (x1.tok == 8 && x2.tok == 8) return ((x1.value).distance (x2.value) < 0.000001);
+if (x1.tok == 9 && x2.tok == 9) return ((x1.value).distance (x2.value) < 0.000001);
+return (Math.abs (J.script.SV.fValue (x1) - J.script.SV.fValue (x2)) < 0.000001);
 }, "J.script.SV,J.script.SV");
 $_M(c$, "sortOrReverse", 
 function (arrayPt) {
@@ -870,14 +849,14 @@ $_M(c$, "pushPop",
 function (o) {
 var x = this.getList ();
 if (o == null || x == null) return (x == null || x.size () == 0 ? J.script.SV.newS ("") : x.remove (x.size () - 1));
-x.addLast (J.script.SV.newI (0).setv (o));
+x.addLast (J.script.SV.getVariable (J.script.SV.selectItemVar (o).value));
 return this;
 }, "J.script.SV");
 $_M(c$, "unEscapeBitSetArray", 
 function (bs) {
 switch (this.tok) {
 case 4:
-var bs1 = JU.BS.unescape (this.value);
+var bs1 = J.util.Escape.uB (this.value);
 if (bs1 == null) return false;
 bs.or (bs1);
 return true;
@@ -1014,6 +993,6 @@ c$.vT = c$.prototype.vT = J.script.SV.newSV (1048589, 1, "true");
 c$.vF = c$.prototype.vF = J.script.SV.newSV (1048588, 0, "false");
 Clazz.defineStatics (c$,
 "FLAG_CANINCREMENT", 1,
-"FLAG_MODIFIED", 2);
+"FLAG_LOCALVAR", 2);
 c$.pt0 = c$.prototype.pt0 =  new JU.P3 ();
 });

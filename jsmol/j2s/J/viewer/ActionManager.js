@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.viewer");
-Clazz.load (["javajs.api.EventManager", "J.util.Rectangle", "J.viewer.MouseState"], "J.viewer.ActionManager", ["java.lang.Character", "$.Float", "JU.P3", "$.PT", "J.i18n.GT", "J.thread.HoverWatcherThread", "J.util.BSUtil", "$.Escape", "$.Logger", "$.Point3fi", "J.viewer.binding.Binding", "$.JmolBinding"], function () {
+Clazz.load (["javajs.api.EventManager", "J.util.Rectangle", "J.viewer.MouseState"], "J.viewer.ActionManager", ["java.lang.Boolean", "$.Character", "$.Float", "java.util.Hashtable", "JU.List", "$.P3", "$.PT", "J.i18n.GT", "J.thread.HoverWatcherThread", "J.util.BSUtil", "$.Escape", "$.Logger", "$.Point3fi", "J.viewer.binding.Binding", "$.JmolBinding"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.viewer = null;
 this.haveMultiTouchInput = false;
@@ -248,6 +248,24 @@ if (this.binding !== this.jmolBinding) this.setBinding (this.jmolBinding);
 }
 if (!this.binding.name.equals ("drag")) this.predragBinding = this.binding;
 }, "~N");
+$_M(c$, "getMouseInfo", 
+function () {
+var info =  new java.util.Hashtable ();
+var vb =  new JU.List ();
+for (var obj, $obj = this.binding.getBindings ().values ().iterator (); $obj.hasNext () && ((obj = $obj.next ()) || true);) {
+if (Clazz.instanceOf (obj, Boolean)) continue;
+if (JU.PT.isAI (obj)) {
+var binding = obj;
+obj = [J.viewer.binding.Binding.getMouseActionName (binding[0], false), J.viewer.ActionManager.getActionName (binding[1])];
+}vb.addLast (obj);
+}
+info.put ("bindings", vb);
+info.put ("bindingName", this.binding.name);
+info.put ("actionNames", J.viewer.ActionManager.actionNames);
+info.put ("actionInfo", J.viewer.ActionManager.actionInfo);
+info.put ("bindingInfo", JU.PT.split (this.getBindingInfo (null), "\n"));
+return info;
+});
 $_M(c$, "setGestureSwipeFactor", 
 function (factor) {
 this.gestureSwipeFactor = factor;
@@ -302,13 +320,13 @@ case 21:
 this.measuresEnabled = false;
 return;
 }
-this.exitMeasurementMode (null);
+this.exitMeasurementMode ();
 });
 $_M(c$, "clearMouseInfo", 
 function () {
 this.pressedCount = this.clickedCount = 0;
 this.dragGesture.setAction (0, 0);
-this.exitMeasurementMode (null);
+this.exitMeasurementMode ();
 });
 $_M(c$, "isMTClient", 
 function () {
@@ -372,10 +390,6 @@ this.moved.modifiers |= 1;
 break;
 case 17:
 this.moved.modifiers |= 2;
-break;
-case 27:
-this.exitMeasurementMode ("escape");
-break;
 }
 var action = 16 | 256 | 8192 | this.moved.modifiers;
 if (!this.labelMode && !this.binding.isUserAction (action)) this.checkMotionRotateZoom (action, this.current.x, 0, 0, false);
@@ -421,8 +435,10 @@ break;
 $_V(c$, "mouseEnterExit", 
 function (time, x, y, isExit) {
 this.setCurrent (time, x, y, 0);
-if (isExit) this.exitMeasurementMode ("mouseExit");
-}, "~N,~N,~N,~B");
+if (isExit && this.measurementPending != null) {
+this.exitMeasurementMode ();
+this.viewer.refresh (3, "mouseExit");
+}}, "~N,~N,~N,~B");
 $_M(c$, "setMouseActions", 
 ($fz = function (count, buttonMods, isRelease) {
 this.pressAction = J.viewer.binding.Binding.getMouseAction (count, buttonMods, isRelease ? 5 : 4);
@@ -467,7 +483,7 @@ var deltaX = x - this.dragged.x;
 var deltaY = y - this.dragged.y;
 this.setCurrent (time, x, y, buttonMods);
 this.dragged.setCurrent (this.current, -1);
-if (this.atomPickingMode != 32) this.exitMeasurementMode (null);
+if (this.atomPickingMode != 32) this.exitMeasurementMode ();
 this.dragGesture.add (this.dragAction, x, y, time);
 this.checkDragWheelAction (this.dragAction, x, y, deltaX, deltaY, time, 1);
 return;
@@ -624,7 +640,7 @@ return;
 this.viewer.translateXYBy (deltaX, deltaY);
 return;
 }if (this.dragSelectedMode && this.haveSelection && (this.isBound (dragWheelAction, 13) || this.isBound (dragWheelAction, 27))) {
-var iatom = this.viewer.getSelectedAtoms ().nextSetBit (0);
+var iatom = this.viewer.getSelectionSet (false).nextSetBit (0);
 if (iatom < 0) return;
 if (this.dragGesture.getPointCount () == 1) this.viewer.undoMoveActionClear (iatom, 2, true);
  else this.viewer.moveSelected (2147483647, 0, -2147483648, -2147483648, -2147483648, null, false, false);
@@ -713,14 +729,13 @@ if (this.checkUserAction (this.clickAction, x, y, 0, 0, time, 32768)) return;
 this.clickAction = this.viewer.notifyMouseClicked (x, y, this.clickAction, 32768);
 if (this.clickAction == 0) return;
 }if (J.util.Logger.debugging) J.util.Logger.debug (J.viewer.binding.Binding.getMouseActionName (this.clickAction, false));
-if (this.isBound (this.clickAction, 2)) {
-if (this.viewer.frankClicked (x, y)) {
+if (this.isBound (this.clickAction, 2) && this.viewer.frankClicked (x, y)) {
 this.viewer.popupMenu (-x, y, 'j');
 return;
-}if (this.viewer.frankClickedModelKit (x, y)) {
+}if (this.isBound (this.clickAction, 2) && this.viewer.frankClickedModelKit (x, y)) {
 this.viewer.popupMenu (0, 0, 'm');
 return;
-}}var nearestPoint = null;
+}var nearestPoint = null;
 var isBond = false;
 var isIsosurface = false;
 var t = null;
@@ -785,25 +800,25 @@ var script = (obj)[1];
 var nearestPoint = null;
 if (script.indexOf ("_ATOM") >= 0) {
 var iatom = this.findNearestAtom (x, y, null, true);
-script = JU.PT.rep (script, "_ATOM", "({" + (iatom >= 0 ? "" + iatom : "") + "})");
-if (iatom >= 0) script = JU.PT.rep (script, "_POINT", J.util.Escape.eP (this.viewer.getModelSet ().atoms[iatom]));
+script = JU.PT.simpleReplace (script, "_ATOM", "({" + (iatom >= 0 ? "" + iatom : "") + "})");
+if (iatom >= 0) script = JU.PT.simpleReplace (script, "_POINT", J.util.Escape.eP (this.viewer.getModelSet ().atoms[iatom]));
 }if (!this.drawMode && (script.indexOf ("_POINT") >= 0 || script.indexOf ("_OBJECT") >= 0 || script.indexOf ("_BOND") >= 0)) {
 var t = this.viewer.checkObjectClicked (x, y, mouseAction);
 if (t != null && (nearestPoint = t.get ("pt")) != null) {
 var isBond = t.get ("type").equals ("bond");
-if (isBond) script = JU.PT.rep (script, "_BOND", "[{" + t.get ("index") + "}]");
-script = JU.PT.rep (script, "_POINT", J.util.Escape.eP (nearestPoint));
-script = JU.PT.rep (script, "_OBJECT", J.util.Escape.escapeMap (t));
-}script = JU.PT.rep (script, "_BOND", "[{}]");
-script = JU.PT.rep (script, "_OBJECT", "{}");
-}script = JU.PT.rep (script, "_POINT", "{}");
-script = JU.PT.rep (script, "_ACTION", "" + mouseAction);
-script = JU.PT.rep (script, "_X", "" + x);
-script = JU.PT.rep (script, "_Y", "" + (this.viewer.getScreenHeight () - y));
-script = JU.PT.rep (script, "_DELTAX", "" + deltaX);
-script = JU.PT.rep (script, "_DELTAY", "" + deltaY);
-script = JU.PT.rep (script, "_TIME", "" + time);
-script = JU.PT.rep (script, "_MODE", "" + mode);
+if (isBond) script = JU.PT.simpleReplace (script, "_BOND", "[{" + t.get ("index") + "}]");
+script = JU.PT.simpleReplace (script, "_POINT", J.util.Escape.eP (nearestPoint));
+script = JU.PT.simpleReplace (script, "_OBJECT", J.util.Escape.escapeMap (t));
+}script = JU.PT.simpleReplace (script, "_BOND", "[{}]");
+script = JU.PT.simpleReplace (script, "_OBJECT", "{}");
+}script = JU.PT.simpleReplace (script, "_POINT", "{}");
+script = JU.PT.simpleReplace (script, "_ACTION", "" + mouseAction);
+script = JU.PT.simpleReplace (script, "_X", "" + x);
+script = JU.PT.simpleReplace (script, "_Y", "" + (this.viewer.getScreenHeight () - y));
+script = JU.PT.simpleReplace (script, "_DELTAX", "" + deltaX);
+script = JU.PT.simpleReplace (script, "_DELTAY", "" + deltaY);
+script = JU.PT.simpleReplace (script, "_TIME", "" + time);
+script = JU.PT.simpleReplace (script, "_MODE", "" + mode);
 if (script.startsWith ("+:")) {
 passThrough = true;
 script = script.substring (2);
@@ -894,7 +909,7 @@ this.measurementQueued = this.measurementPending;
 $_M(c$, "addToMeasurement", 
 ($fz = function (atomIndex, nearestPoint, dblClick) {
 if (atomIndex == -1 && nearestPoint == null || this.measurementPending == null) {
-this.exitMeasurementMode (null);
+this.exitMeasurementMode ();
 return 0;
 }var measurementCount = this.measurementPending.count;
 if (this.measurementPending.traceX != -2147483648 && measurementCount == 2) this.measurementPending.setCount (measurementCount = 1);
@@ -902,31 +917,22 @@ return (measurementCount == 4 && !dblClick ? measurementCount : this.measurement
 }, $fz.isPrivate = true, $fz), "~N,J.util.Point3fi,~B");
 $_M(c$, "resetMeasurement", 
 ($fz = function () {
-this.exitMeasurementMode (null);
+this.exitMeasurementMode ();
 this.measurementQueued = this.viewer.getMP ();
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "exitMeasurementMode", 
-($fz = function (refreshWhy) {
+($fz = function () {
 if (this.measurementPending == null) return;
 this.viewer.setPendingMeasurement (this.measurementPending = null);
 this.viewer.setCursor (0);
-if (refreshWhy != null) this.viewer.refresh (3, refreshWhy);
-}, $fz.isPrivate = true, $fz), "~S");
+}, $fz.isPrivate = true, $fz));
 $_M(c$, "getSequence", 
 ($fz = function () {
 var a1 = this.measurementQueued.getAtomIndex (1);
 var a2 = this.measurementQueued.getAtomIndex (2);
 if (a1 < 0 || a2 < 0) return;
-try {
-var sequence = this.viewer.getSmilesOpt (null, a1, a2, false, true, false, false, false);
+var sequence = this.viewer.getSmiles (a1, a2, null, true, false, false, false);
 this.viewer.setStatusMeasuring ("measureSequence", -2, sequence, 0);
-} catch (e) {
-if (Clazz.exceptionOf (e, Exception)) {
-J.util.Logger.error (e.toString ());
-} else {
-throw e;
-}
-}
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "minimize", 
 ($fz = function (dragDone) {
@@ -939,7 +945,7 @@ this.viewer.minimize (2147483647, 0, bs, null, 0, false, false, false, false);
 $_M(c$, "queueAtom", 
 ($fz = function (atomIndex, ptClicked) {
 var n = this.measurementQueued.addPoint (atomIndex, ptClicked, true);
-if (atomIndex >= 0) this.viewer.setStatusAtomPicked (atomIndex, "Atom #" + n + ":" + this.viewer.getAtomInfo (atomIndex), null);
+if (atomIndex >= 0) this.viewer.setStatusAtomPicked (atomIndex, "Atom #" + n + ":" + this.viewer.getAtomInfo (atomIndex));
 return n;
 }, $fz.isPrivate = true, $fz), "~N,J.util.Point3fi");
 $_M(c$, "setMotion", 
@@ -1038,12 +1044,12 @@ var bs;
 switch (mode) {
 case 1:
 if (!this.drawMode && !this.labelMode && this.isBound (this.clickAction, 1)) this.zoomTo (atomIndex);
- else if (this.isBound (this.clickAction, 17)) this.viewer.setStatusAtomPicked (atomIndex, null, null);
+ else if (this.isBound (this.clickAction, 17)) this.viewer.setStatusAtomPicked (atomIndex, null);
 return;
 case 2:
 if (this.isBound (this.clickAction, 19)) {
 this.runScript ("set labeltoggle {atomindex=" + atomIndex + "}");
-this.viewer.setStatusAtomPicked (atomIndex, null, null);
+this.viewer.setStatusAtomPicked (atomIndex, null);
 }return;
 case 31:
 if (this.isBound (this.clickAction, 0)) {
@@ -1076,13 +1082,13 @@ bs.clear (imax);
 }
 this.viewer.undoMoveActionClear (atomIndex, 2, true);
 this.viewer.invertSelected (null, null, atomIndex, bs);
-this.viewer.setStatusAtomPicked (atomIndex, "inverted: " + J.util.Escape.eBS (bs), null);
+this.viewer.setStatusAtomPicked (atomIndex, "inverted: " + J.util.Escape.eBS (bs));
 }return;
 case 7:
 if (this.isBound (this.clickAction, 4)) {
 bs = J.util.BSUtil.newAndSetBit (atomIndex);
 this.viewer.deleteAtoms (bs, false);
-this.viewer.setStatusAtomPicked (atomIndex, "deleted: " + J.util.Escape.eBS (bs), null);
+this.viewer.setStatusAtomPicked (atomIndex, "deleted: " + J.util.Escape.eBS (bs));
 }return;
 }
 var spec = "atomindex=" + atomIndex;
@@ -1118,7 +1124,7 @@ this.selectAtoms ("visible and within(site, " + spec + ")");
 break;
 }
 this.viewer.clearClickCount ();
-this.viewer.setStatusAtomPicked (atomIndex, null, null);
+this.viewer.setStatusAtomPicked (atomIndex, null);
 }, $fz.isPrivate = true, $fz), "~N,J.util.Point3fi");
 $_M(c$, "assignNew", 
 ($fz = function (x, y) {
@@ -1126,7 +1132,8 @@ if (this.measurementPending.count == 2) {
 this.viewer.undoMoveActionClear (-1, 4146, true);
 this.runScript ("assign connect " + this.measurementPending.getMeasurementScript (" ", false));
 } else if (this.pickAtomAssignType.equals ("Xx")) {
-this.exitMeasurementMode ("bond dropped");
+this.exitMeasurementMode ();
+this.viewer.refresh (3, "bond dropped");
 } else {
 if (this.pressed.inRange (this.xyRange, this.dragged.x, this.dragged.y)) {
 var s = "assign atom ({" + this.dragAtomIndex + "}) \"" + this.pickAtomAssignType + "\"";
@@ -1145,7 +1152,7 @@ this.runScript ("assign atom ({" + this.dragAtomIndex + "}) \"X\"");
 var ptNew = JU.P3.new3 (x, y, a.sZ);
 this.viewer.unTransformPoint (ptNew, ptNew);
 this.runScript ("assign atom ({" + this.dragAtomIndex + "}) \"" + this.pickAtomAssignType + "\" " + J.util.Escape.eP (ptNew));
-}}}this.exitMeasurementMode (null);
+}}}this.exitMeasurementMode ();
 }, $fz.isPrivate = true, $fz), "~N,~N");
 $_M(c$, "bondPicked", 
 ($fz = function (index) {
@@ -1222,12 +1229,12 @@ $_M(c$, "toggleMeasurement",
 if (this.measurementPending == null) return;
 var measurementCount = this.measurementPending.count;
 if (measurementCount >= 2 && measurementCount <= 4) this.runScript ("!measure " + this.measurementPending.getMeasurementScript (" ", true));
-this.exitMeasurementMode (null);
+this.exitMeasurementMode ();
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "zoomTo", 
 ($fz = function (atomIndex) {
 this.runScript ("zoomTo (atomindex=" + atomIndex + ")");
-this.viewer.setStatusAtomPicked (atomIndex, null, null);
+this.viewer.setStatusAtomPicked (atomIndex, null);
 }, $fz.isPrivate = true, $fz), "~N");
 $_V(c$, "keyTyped", 
 function (keyChar, modifiers) {

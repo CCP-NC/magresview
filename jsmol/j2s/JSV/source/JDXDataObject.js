@@ -1,10 +1,8 @@
 Clazz.declarePackage ("JSV.source");
-Clazz.load (["JSV.source.JDXHeader"], "JSV.source.JDXDataObject", ["java.lang.Character", "$.Double", "JU.DF", "$.PT", "JSV.common.Annotation", "$.Coordinate", "$.Integral", "JSV.exception.JSVException", "JU.Logger"], function () {
+Clazz.load (["JSV.source.JDXHeader"], "JSV.source.JDXDataObject", ["java.lang.Character", "$.Double", "JU.DF", "$.PT", "JSV.common.Annotation", "$.Coordinate", "$.Integral", "JSV.exception.JSpecViewException", "J.util.Logger"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.filePath = null;
 this.filePathForwardSlash = null;
-this.isSimulation = false;
-this.sourceID = "";
 this.blockID = 0;
 this.fileFirstX = 1.7976931348623157E308;
 this.fileLastX = 1.7976931348623157E308;
@@ -39,115 +37,115 @@ this.minY = NaN;
 this.maxX = NaN;
 this.maxY = NaN;
 this.deltaX = NaN;
-this.normalizationFactor = 1;
 Clazz.instantialize (this, arguments);
 }, JSV.source, "JDXDataObject", JSV.source.JDXHeader);
-Clazz.defineMethod (c$, "setFilePath", 
+$_M(c$, "setFilePath", 
 function (filePath) {
 if (filePath == null) return;
 this.filePath = filePath.trim ();
 this.filePathForwardSlash = this.filePath.$replace ('\\', '/');
 }, "~S");
-Clazz.defineMethod (c$, "getFilePath", 
+$_M(c$, "getFilePath", 
 function () {
 return this.filePath;
 });
-Clazz.defineMethod (c$, "getFilePathForwardSlash", 
+$_M(c$, "getFilePathForwardSlash", 
 function () {
 return this.filePathForwardSlash;
 });
-Clazz.defineMethod (c$, "setBlockID", 
+$_M(c$, "setBlockID", 
 function (id) {
 this.blockID = id;
 }, "~N");
-Clazz.defineMethod (c$, "isImaginary", 
+$_M(c$, "isImaginary", 
 function () {
 return this.varName.contains ("IMAG");
 });
-Clazz.defineMethod (c$, "setXFactor", 
+$_M(c$, "setXFactor", 
 function (xFactor) {
 this.xFactor = xFactor;
 }, "~N");
-Clazz.defineMethod (c$, "getXFactor", 
+$_M(c$, "getXFactor", 
 function () {
 return this.xFactor;
 });
-Clazz.defineMethod (c$, "setYFactor", 
+$_M(c$, "setYFactor", 
 function (yFactor) {
 this.yFactor = yFactor;
 }, "~N");
-Clazz.defineMethod (c$, "getYFactor", 
+$_M(c$, "getYFactor", 
 function () {
 return this.yFactor;
 });
-Clazz.defineMethod (c$, "checkRequiredTokens", 
+$_M(c$, "checkRequiredTokens", 
 function () {
-var err = (this.fileFirstX == 1.7976931348623157E308 ? "##FIRSTX" : this.fileLastX == 1.7976931348623157E308 ? "##LASTX" : this.nPointsFile == -1 ? "##NPOINTS" : this.xFactor == 1.7976931348623157E308 ? "##XFACTOR" : this.yFactor == 1.7976931348623157E308 ? "##YFACTOR" : null);
-if (err != null) throw  new JSV.exception.JSVException ("Error Reading Data Set: " + err + " not found");
+if (this.fileFirstX == 1.7976931348623157E308) throw  new JSV.exception.JSpecViewException ("Error Reading Data Set: ##FIRST not found");
+if (this.fileLastX == 1.7976931348623157E308) throw  new JSV.exception.JSpecViewException ("Error Reading Data Set: ##LASTX not found");
+if (this.nPointsFile == -1) throw  new JSV.exception.JSpecViewException ("Error Reading Data Set: ##NPOINTS not found");
+if (this.xFactor == 1.7976931348623157E308) throw  new JSV.exception.JSpecViewException ("Error Reading Data Set: ##XFACTOR not found");
+if (this.yFactor == 1.7976931348623157E308) throw  new JSV.exception.JSpecViewException ("Error Reading Data Set: ##YFACTOR not found");
 });
-Clazz.defineMethod (c$, "setXUnits", 
+$_M(c$, "setXUnits", 
 function (xUnits) {
 this.xUnits = xUnits;
 }, "~S");
-Clazz.defineMethod (c$, "getXUnits", 
+$_M(c$, "getXUnits", 
 function () {
 return this.xUnits;
 });
-Clazz.defineMethod (c$, "setYUnits", 
+$_M(c$, "setYUnits", 
 function (yUnits) {
-if (yUnits.equals ("PPM")) yUnits = "ARBITRARY UNITS";
 this.yUnits = yUnits;
 }, "~S");
-Clazz.defineMethod (c$, "getYUnits", 
+$_M(c$, "getYUnits", 
 function () {
 return this.yUnits;
 });
-Clazz.defineMethod (c$, "setXLabel", 
+$_M(c$, "setXLabel", 
 function (value) {
 this.xLabel = value;
 }, "~S");
-Clazz.defineMethod (c$, "setYLabel", 
+$_M(c$, "setYLabel", 
 function (value) {
 this.yLabel = value;
 }, "~S");
-Clazz.defineMethod (c$, "setObservedNucleus", 
+$_M(c$, "setObservedNucleus", 
 function (value) {
 this.observedNucl = value;
-if (this.numDim == 1) this.parent.nucleusX = this.nucleusX = this.fixNucleus (value);
+if (this.numDim == 1) this.parent.nucleusX = this.nucleusX = JU.PT.trim (value, "[]^<>");
 }, "~S");
-Clazz.defineMethod (c$, "setObservedFreq", 
+$_M(c$, "setObservedFreq", 
 function (observedFreq) {
 this.observedFreq = observedFreq;
 }, "~N");
-Clazz.defineMethod (c$, "getObservedFreq", 
+$_M(c$, "getObservedFreq", 
 function () {
 return this.observedFreq;
 });
-Clazz.defineMethod (c$, "is1D", 
+$_M(c$, "is1D", 
 function () {
 return this.numDim == 1;
 });
-Clazz.defineMethod (c$, "setY2D", 
+$_M(c$, "setY2D", 
 function (d) {
 this.y2D = d;
 }, "~N");
-Clazz.defineMethod (c$, "getY2D", 
+$_M(c$, "getY2D", 
 function () {
 return this.y2D;
 });
-Clazz.defineMethod (c$, "setY2DUnits", 
+$_M(c$, "setY2DUnits", 
 function (units) {
 this.y2DUnits = units;
 }, "~S");
-Clazz.defineMethod (c$, "getY2DPPM", 
+$_M(c$, "getY2DPPM", 
 function () {
 var d = this.y2D;
 if (this.y2DUnits.equals ("HZ")) d /= this.freq2dY;
 return d;
 });
-Clazz.defineMethod (c$, "setNucleusAndFreq", 
+$_M(c$, "setNucleus", 
 function (nuc, isX) {
-nuc = this.fixNucleus (nuc);
 if (isX) this.nucleusX = nuc;
  else this.nucleusY = nuc;
 var freq;
@@ -159,14 +157,10 @@ var g2 = JSV.source.JDXDataObject.getGyroMagneticRatio (nuc);
 freq = this.observedFreq * g2 / g1;
 }if (isX) this.freq2dX = freq;
  else this.freq2dY = freq;
-JU.Logger.info ("Freq for " + nuc + " = " + freq);
+J.util.Logger.info ("Freq for " + nuc + " = " + freq);
 }, "~S,~B");
-Clazz.defineMethod (c$, "fixNucleus", 
- function (nuc) {
-return JU.PT.rep (JU.PT.trim (nuc, "[]^<>"), "NUC_", "");
-}, "~S");
-c$.getGyroMagneticRatio = Clazz.defineMethod (c$, "getGyroMagneticRatio", 
- function (nuc) {
+c$.getGyroMagneticRatio = $_M(c$, "getGyroMagneticRatio", 
+($fz = function (nuc) {
 var pt = 0;
 while (pt < nuc.length && !Character.isDigit (nuc.charAt (pt))) pt++;
 
@@ -175,78 +169,78 @@ var i = 0;
 for (; i < JSV.source.JDXDataObject.gyroData.length; i += 2) if (JSV.source.JDXDataObject.gyroData[i] >= pt) break;
 
 return (JSV.source.JDXDataObject.gyroData[i] == pt ? JSV.source.JDXDataObject.gyroData[i + 1] : NaN);
-}, "~S");
-Clazz.defineMethod (c$, "isTransmittance", 
+}, $fz.isPrivate = true, $fz), "~S");
+$_M(c$, "isTransmittance", 
 function () {
 var s = this.yUnits.toLowerCase ();
 return (s.equals ("transmittance") || s.contains ("trans") || s.equals ("t"));
 });
-Clazz.defineMethod (c$, "isAbsorbance", 
+$_M(c$, "isAbsorbance", 
 function () {
 var s = this.yUnits.toLowerCase ();
 return (s.equals ("absorbance") || s.contains ("abs") || s.equals ("a"));
 });
-Clazz.defineMethod (c$, "canSaveAsJDX", 
+$_M(c$, "canSaveAsJDX", 
 function () {
 return this.getDataClass ().equals ("XYDATA");
 });
-Clazz.defineMethod (c$, "canIntegrate", 
+$_M(c$, "canIntegrate", 
 function () {
 return (this.continuous && (this.isHNMR () || this.isGC ()) && this.is1D ());
 });
-Clazz.defineMethod (c$, "isAutoOverlayFromJmolClick", 
+$_M(c$, "isAutoOverlayFromJmolClick", 
 function () {
 return (this.isGC ());
 });
-Clazz.defineMethod (c$, "isGC", 
-function () {
-return this.dataType.startsWith ("GC") || this.dataType.startsWith ("GAS");
-});
-Clazz.defineMethod (c$, "isMS", 
-function () {
+$_M(c$, "isGC", 
+($fz = function () {
+return this.dataType.startsWith ("GC");
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "isMS", 
+($fz = function () {
 return this.dataType.startsWith ("MASS") || this.dataType.startsWith ("MS");
-});
-Clazz.defineMethod (c$, "isStackable", 
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "isStackable", 
 function () {
 return !this.isMS ();
 });
-Clazz.defineMethod (c$, "isScalable", 
+$_M(c$, "isScalable", 
 function () {
 return true;
 });
-Clazz.defineMethod (c$, "getYRef", 
+$_M(c$, "getYRef", 
 function () {
 return (!this.isTransmittance () ? 0.0 : JSV.common.Coordinate.getMaxY (this.xyCoords, 0, this.xyCoords.length) < 2 ? 1.0 : 100.0);
 });
-Clazz.defineMethod (c$, "isInverted", 
+$_M(c$, "isInverted", 
 function () {
 return this.isTransmittance ();
 });
-Clazz.defineMethod (c$, "canConvertTransAbs", 
+$_M(c$, "canConvertTransAbs", 
 function () {
 return (this.continuous && (this.yUnits.toLowerCase ().contains ("abs")) || this.yUnits.toLowerCase ().contains ("trans"));
 });
-Clazz.defineMethod (c$, "canShowSolutionColor", 
+$_M(c$, "canShowSolutionColor", 
 function () {
-return (this.isContinuous () && this.canConvertTransAbs () && (this.xUnits.toLowerCase ().contains ("nanometer") || this.xUnits.equalsIgnoreCase ("nm")) && this.getFirstX () < 401 && this.getLastX () > 699 && this.xyCoords.length >= 30);
+return (this.canConvertTransAbs () && (this.xUnits.toLowerCase ().contains ("nanometer") || this.xUnits.equalsIgnoreCase ("nm")) && this.getFirstX () < 401 && this.getLastX () > 699);
 });
-Clazz.defineMethod (c$, "isHZtoPPM", 
+$_M(c$, "isHZtoPPM", 
 function () {
 return this.$isHZtoPPM;
 });
-Clazz.defineMethod (c$, "setHZtoPPM", 
+$_M(c$, "setHZtoPPM", 
 function (val) {
 this.$isHZtoPPM = val;
 }, "~B");
-Clazz.defineMethod (c$, "setIncreasing", 
+$_M(c$, "setIncreasing", 
 function (val) {
 this.xIncreases = val;
 }, "~B");
-Clazz.defineMethod (c$, "isXIncreasing", 
+$_M(c$, "isXIncreasing", 
 function () {
 return this.xIncreases;
 });
-Clazz.defineMethod (c$, "shouldDisplayXAxisIncreasing", 
+$_M(c$, "shouldDisplayXAxisIncreasing", 
 function () {
 var dt = this.dataType.toUpperCase ();
 var xu = this.xUnits.toUpperCase ();
@@ -262,15 +256,15 @@ return false;
 return true;
 }return this.xIncreases;
 });
-Clazz.defineMethod (c$, "setContinuous", 
+$_M(c$, "setContinuous", 
 function (val) {
 this.continuous = val;
 }, "~B");
-Clazz.defineMethod (c$, "isContinuous", 
+$_M(c$, "isContinuous", 
 function () {
 return this.continuous;
 });
-Clazz.defineMethod (c$, "getHeaderRowDataAsArray", 
+$_M(c$, "getHeaderRowDataAsArray", 
 function () {
 var n = 8;
 if (this.observedFreq != 1.7976931348623157E308) n++;
@@ -288,14 +282,14 @@ rowData[i++] = ["##FIRSTY", String.valueOf (this.xIncreases ? this.getFirstY () 
 rowData[i++] = ["##LASTX", String.valueOf (this.isHZtoPPM () ? x * this.observedFreq : x)];
 rowData[i++] = ["##XFACTOR", String.valueOf (this.getXFactor ())];
 rowData[i++] = ["##YFACTOR", String.valueOf (this.getYFactor ())];
-rowData[i++] = ["##NPOINTS", String.valueOf (this.xyCoords.length)];
+rowData[i++] = ["##NPOINTS", String.valueOf (this.getNumberOfPoints ())];
 return rowData;
 });
-Clazz.defineMethod (c$, "getDefaultUnitPrecision", 
+$_M(c$, "getDefaultUnitPrecision", 
 function () {
 return 2;
 });
-Clazz.defineMethod (c$, "setMeasurementText", 
+$_M(c$, "setMeasurementText", 
 function (m) {
 var dx = m.getValue ();
 if (Double.isNaN (dx)) return "";
@@ -315,63 +309,59 @@ precision = 2;
 return "";
 }}return (dx < 0.1 ? "" : JU.DF.formatDecimalDbl (dx, precision) + units);
 }, "JSV.common.Measurement");
-Clazz.defineMethod (c$, "isNMR", 
+$_M(c$, "isNMR", 
 function () {
 return (this.dataType.toUpperCase ().indexOf ("NMR") >= 0);
 });
-Clazz.defineMethod (c$, "isHNMR", 
+$_M(c$, "isHNMR", 
 function () {
 return (this.isNMR () && this.observedNucl.toUpperCase ().indexOf ("H") >= 0);
 });
-Clazz.defineMethod (c$, "setXYCoords", 
+$_M(c$, "setXYCoords", 
 function (coords) {
 this.xyCoords = coords;
 }, "~A");
-Clazz.defineMethod (c$, "getFirstX", 
+$_M(c$, "getFirstX", 
 function () {
 return this.xyCoords[0].getXVal ();
 });
-Clazz.defineMethod (c$, "getFirstY", 
+$_M(c$, "getFirstY", 
 function () {
 return this.xyCoords[0].getYVal ();
 });
-Clazz.defineMethod (c$, "getLastX", 
+$_M(c$, "getLastX", 
 function () {
-return this.xyCoords[this.xyCoords.length - 1].getXVal ();
+return this.xyCoords[this.getNumberOfPoints () - 1].getXVal ();
 });
-Clazz.defineMethod (c$, "getLastY", 
+$_M(c$, "getLastY", 
 function () {
-return this.xyCoords[this.xyCoords.length - 1].getYVal ();
+return this.xyCoords[this.getNumberOfPoints () - 1].getYVal ();
 });
-Clazz.defineMethod (c$, "getMinX", 
+$_M(c$, "getNumberOfPoints", 
+function () {
+return this.xyCoords.length;
+});
+$_M(c$, "getMinX", 
 function () {
 return (Double.isNaN (this.minX) ? (this.minX = JSV.common.Coordinate.getMinX (this.xyCoords, 0, this.xyCoords.length)) : this.minX);
 });
-Clazz.defineMethod (c$, "getMinY", 
+$_M(c$, "getMinY", 
 function () {
 return (Double.isNaN (this.minY) ? (this.minY = JSV.common.Coordinate.getMinY (this.xyCoords, 0, this.xyCoords.length)) : this.minY);
 });
-Clazz.defineMethod (c$, "getMaxX", 
+$_M(c$, "getMaxX", 
 function () {
 return (Double.isNaN (this.maxX) ? (this.maxX = JSV.common.Coordinate.getMaxX (this.xyCoords, 0, this.xyCoords.length)) : this.maxX);
 });
-Clazz.defineMethod (c$, "getMaxY", 
+$_M(c$, "getMaxY", 
 function () {
 return (Double.isNaN (this.maxY) ? (this.maxY = JSV.common.Coordinate.getMaxY (this.xyCoords, 0, this.xyCoords.length)) : this.maxY);
 });
-Clazz.defineMethod (c$, "doNormalize", 
-function (max) {
-if (!this.isNMR () || !this.is1D ()) return;
-this.normalizationFactor = max / this.getMaxY ();
-this.maxY = NaN;
-JSV.common.Coordinate.applyScale (this.xyCoords, 1, this.normalizationFactor);
-JU.Logger.info ("Y values have been scaled by a factor of " + this.normalizationFactor);
-}, "~N");
-Clazz.defineMethod (c$, "getDeltaX", 
+$_M(c$, "getDeltaX", 
 function () {
-return (Double.isNaN (this.deltaX) ? (this.deltaX = JSV.common.Coordinate.deltaX (this.getLastX (), this.getFirstX (), this.xyCoords.length)) : this.deltaX);
+return (Double.isNaN (this.deltaX) ? (this.deltaX = JSV.common.Coordinate.deltaX (this.getLastX (), this.getFirstX (), this.getNumberOfPoints ())) : this.deltaX);
 });
-Clazz.defineMethod (c$, "copyTo", 
+$_M(c$, "copyTo", 
 function (newObj) {
 newObj.setTitle (this.title);
 newObj.setJcampdx (this.jcampdx);
@@ -403,11 +393,11 @@ newObj.freq2dY = this.freq2dY;
 newObj.setFilePath (this.filePath);
 newObj.nH = this.nH;
 }, "JSV.source.JDXDataObject");
-Clazz.defineMethod (c$, "getTypeLabel", 
+$_M(c$, "getTypeLabel", 
 function () {
 return (this.isNMR () ? this.nucleusX + "NMR" : this.dataType);
 });
-Clazz.defineMethod (c$, "getDefaultAnnotationInfo", 
+$_M(c$, "getDefaultAnnotationInfo", 
 function (type) {
 var s1;
 var s2;
@@ -431,11 +421,10 @@ break;
 }
 return null;
 }, "JSV.common.Annotation.AType");
-Clazz.defineMethod (c$, "getPeakListArray", 
+$_M(c$, "getPeakListArray", 
 function (m, last, maxY) {
 var x = m.getXVal ();
-var y = m.getYVal ();
-if (this.isNMR ()) y /= maxY;
+var y = m.getYVal () / maxY;
 var dx = Math.abs (x - last[0]);
 last[0] = x;
 var ddx = dx + last[1];

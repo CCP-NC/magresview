@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.viewer");
-Clazz.load (null, "J.viewer.OutputManager", ["java.lang.Boolean", "java.util.Date", "$.Hashtable", "$.Map", "JU.List", "$.PT", "$.SB", "J.api.Interface", "J.i18n.GT", "J.io.JmolBinary", "J.util.Logger", "$.Txt", "J.viewer.FileManager", "$.JC", "$.Viewer"], function () {
+Clazz.load (null, "J.viewer.OutputManager", ["java.lang.Boolean", "java.util.Date", "$.Hashtable", "$.Map", "JU.List", "$.PT", "$.SB", "J.api.Interface", "J.i18n.GT", "J.io.JmolBinary", "J.util.Escape", "$.Logger", "$.Txt", "J.viewer.FileManager", "$.JC", "$.Viewer"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.viewer = null;
 this.privateKey = 0;
@@ -21,7 +21,6 @@ var quality = J.viewer.OutputManager.getInt (params, "quality", -2147483648);
 var out = params.get ("outputChannel");
 var closeStream = (out == null);
 var len = -1;
-var ret = null;
 try {
 if (!this.viewer.checkPrivateKey (this.privateKey)) return "ERROR: SECURITY";
 if (bytes != null) {
@@ -43,12 +42,10 @@ throw exc;
 }
 } finally {
 if (out != null) {
-if (closeStream) ret = out.closeChannel ();
+if (closeStream) out.closeChannel ();
 len = out.getByteCount ();
 }}
-var pt = fileName.indexOf ("?POST?");
-if (pt >= 0) fileName = fileName.substring (0, pt);
-return (len < 0 ? "Creation of " + fileName + " failed: " + (ret == null ? this.viewer.getErrorMessageUn () : ret) : "OK " + type + " " + (len > 0 ? len + " " : "") + fileName + (quality == -2147483648 ? "" : "; quality=" + quality));
+return (len < 0 ? "Creation of " + fileName + " failed: " + this.viewer.getErrorMessageUn () : "OK " + type + " " + (len > 0 ? len + " " : "") + fileName + (quality == -2147483648 ? "" : "; quality=" + quality));
 }, $fz.isPrivate = true, $fz), "java.util.Map");
 $_M(c$, "getOrSaveImage", 
 ($fz = function (params) {
@@ -58,12 +55,11 @@ var type = (params.get ("type")).toUpperCase ();
 var fileName = params.get ("fileName");
 var scripts = params.get ("scripts");
 var objImage = params.get ("image");
-var rgbbuf = params.get ("rgbbuf");
 var out = params.get ("outputChannel");
 var asBytes = (out == null && fileName == null);
 var closeChannel = (out == null && fileName != null);
 var releaseImage = (objImage == null);
-var image = (rgbbuf != null ? rgbbuf : objImage != null ? objImage : this.viewer.getScreenImageBuffer (null, true));
+var image = (objImage == null ? this.viewer.getScreenImageBuffer (null, true) : objImage);
 var isOK = false;
 try {
 if (image == null) return errMsg = this.viewer.getErrorMessage ();
@@ -74,7 +70,7 @@ var comment = null;
 var stateData = null;
 params.put ("date", this.viewer.apiPlatform.getDateFormat (false));
 if (type.startsWith ("JP")) {
-type = JU.PT.rep (type, "E", "");
+type = JU.PT.simpleReplace (type, "E", "");
 if (type.equals ("JPG64")) {
 params.put ("outputChannelTemp", this.getOutputChannel (null, null));
 comment = "";
@@ -89,7 +85,7 @@ if (isPngj) {
 var outTemp = this.getOutputChannel (null, null);
 this.getWrappedState (fileName, scripts, image, outTemp);
 stateData = outTemp.toByteArray ();
-} else if (rgbbuf == null && !asBytes) {
+} else if (!asBytes) {
 stateData = (this.getWrappedState (null, scripts, image, null)).getBytes ();
 }if (stateData != null) {
 params.put ("applicationData", stateData);
@@ -133,7 +129,7 @@ return s;
 $_M(c$, "createTheImage", 
 ($fz = function (objImage, type, out, params, errRet) {
 type = type.substring (0, 1) + type.substring (1).toLowerCase ();
-var ie = J.api.Interface.getOptionInterface ("image." + type + "Encoder");
+var ie = J.api.Interface.getInterface ("J.image." + type + "Encoder");
 if (ie == null) {
 errRet[0] = "Image encoder type " + type + " not available";
 return false;
@@ -188,11 +184,11 @@ var froot = fileName.substring (0, ptDot);
 var fext = fileName.substring (ptDot);
 var sb =  new JU.SB ();
 if (bsFrames == null) {
-this.viewer.tm.vibrationOn = true;
+this.viewer.transformManager.vibrationOn = true;
 sb =  new JU.SB ();
 for (var i = 0; i < nVibes; i++) {
 for (var j = 0; j < 20; j++) {
-this.viewer.tm.setVibrationT (j / 20 + 0.2501);
+this.viewer.transformManager.setVibrationT (j / 20 + 0.2501);
 if (!this.writeFrame (++n, froot, fext, params, sb)) return "ERROR WRITING FILE SET: \n" + info;
 }
 }
@@ -274,14 +270,14 @@ var fullPath =  new Array (1);
 var out = this.getOutputChannel (fileName, fullPath);
 if (out == null) return "";
 fileName = fullPath[0];
-var pathName = (type.equals ("FILE") ? this.viewer.getFullPathName (false) : null);
+var pathName = (type.equals ("FILE") ? this.viewer.getFullPathName () : null);
 var getCurrentFile = (pathName != null && (pathName.equals ("string") || pathName.indexOf ("[]") >= 0 || pathName.equals ("JSNode")));
 var asBytes = (pathName != null && !getCurrentFile);
 if (asBytes) {
 pathName = this.viewer.getModelSetPathName ();
 if (pathName == null) return null;
 }out.setType (type);
-var msg = (type.equals ("PDB") || type.equals ("PQR") ? this.viewer.getPdbAtomData (null, out) : type.startsWith ("PLOT") ? this.viewer.modelSet.getPdbData (modelIndex, type.substring (5), this.viewer.getSelectedAtoms (), parameters, out) : getCurrentFile ? out.append (this.viewer.getCurrentFileAsString ()).toString () : this.viewer.getFileAsBytes (pathName, out));
+var msg = (type.equals ("PDB") || type.equals ("PQR") ? this.viewer.getPdbAtomData (null, out) : type.startsWith ("PLOT") ? this.viewer.modelSet.getPdbData (modelIndex, type.substring (5), this.viewer.getSelectionSet (false), parameters, out) : getCurrentFile ? out.append (this.viewer.getCurrentFileAsString ()).toString () : this.viewer.getFileAsBytes (pathName, out));
 out.closeChannel ();
 if (msg != null) msg = "OK " + msg + " " + fileName;
 return msg;
@@ -298,7 +294,7 @@ return msg.startsWith ("OK");
 $_M(c$, "getOutputFileNameFromDialog", 
 ($fz = function (fileName, quality) {
 if (fileName == null || this.viewer.$isKiosk) return null;
-var useDialog = fileName.startsWith ("?");
+var useDialog = (fileName.indexOf ("?") == 0);
 if (useDialog) fileName = fileName.substring (1);
 useDialog = new Boolean (useDialog | (this.viewer.isApplet () && (fileName.indexOf ("http:") < 0))).valueOf ();
 fileName = J.viewer.FileManager.getLocalPathForWritingFile (this.viewer, fileName);
@@ -404,7 +400,7 @@ break;
 }break;
 }
 if (out != null) params.put ("outputChannel", out);
-}if (localName != null) params.put ("fileName", localName);
+}params.put ("fileName", localName);
 if (sret == null) sret = this.writeToOutputChannel (params);
 this.viewer.statusManager.createImage (sret, type, null, null, quality);
 if (msg != null) this.viewer.showString (msg + " (" + params.get ("captureByteCount") + " bytes)", false);
@@ -443,7 +439,7 @@ $_M(c$, "logToFile",
 function (data) {
 try {
 var doClear = (data.equals ("$CLEAR$"));
-if (data.indexOf ("$NOW$") >= 0) data = JU.PT.rep (data, "$NOW$", this.viewer.apiPlatform.getDateFormat (false));
+if (data.indexOf ("$NOW$") >= 0) data = JU.PT.simpleReplace (data, "$NOW$", this.viewer.apiPlatform.getDateFormat (false));
 if (this.viewer.logFileName == null) {
 J.util.Logger.info (data);
 return;
@@ -476,7 +472,7 @@ J.io.JmolBinary.getFileReferences (script, fileNames);
 if (haveSceneScript) J.io.JmolBinary.getFileReferences (scripts[1], fileNames);
 }var haveScripts = (!haveSceneScript && scripts != null && scripts.length > 0);
 if (haveScripts) {
-script = this.wrapPathForAllFiles ("script " + JU.PT.esc (scripts[0]), "");
+script = this.wrapPathForAllFiles ("script " + J.util.Escape.eS (scripts[0]), "");
 for (var i = 0; i < scripts.length; i++) fileNames.addLast (scripts[i]);
 
 }var nFiles = fileNames.size ();

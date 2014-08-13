@@ -83,9 +83,10 @@ id = atom.getAtomicAndIsotopeNumber ();
 if (id < J.util.Elements.elementNumberMax) return this.g3d.getChangeableColix (id, this.argbsCpk[id]);
 var id0 = id;
 id = J.util.Elements.altElementIndexFromNumber (id);
-if (id > 0) return this.g3d.getChangeableColix (J.util.Elements.elementNumberMax + id, this.altArgbsCpk[id]);
+if (id == 0) {
 id = J.util.Elements.getElementNumber (id0);
 return this.g3d.getChangeableColix (id, this.argbsCpk[id]);
+}return this.g3d.getChangeableColix (J.util.Elements.elementNumberMax + id, this.altArgbsCpk[id]);
 case 2:
 index = J.util.ColorEncoder.quantize (atom.getPartialCharge (), -1, 1, J.viewer.JC.PARTIAL_CHARGE_RANGE_SIZE);
 return this.g3d.getChangeableColix (J.viewer.JC.PARTIAL_CHARGE_COLIX_RED + index, J.viewer.JC.argbsRwbScale[index]);
@@ -120,7 +121,7 @@ case 76:
 return this.propertyColorEncoder.getColorIndexFromPalette (atom.getSelectedMonomerIndexWithinPolymer (), 0, atom.getSelectedMonomerCountWithinPolymer () - 1, 1, false);
 case 77:
 modelSet = this.viewer.getModelSet ();
-return this.propertyColorEncoder.getColorIndexFromPalette (modelSet.getMoleculeIndex (atom.index, true), 0, modelSet.getMoleculeCountInModel (atom.getModelIndex ()) - 1, 0, false);
+return this.propertyColorEncoder.getColorIndexFromPalette (modelSet.getMoleculeIndex (atom.getIndex (), true), 0, modelSet.getMoleculeCountInModel (atom.getModelIndex ()) - 1, 0, false);
 case 14:
 modelSet = this.viewer.getModelSet ();
 modelIndex = atom.getModelIndex ();

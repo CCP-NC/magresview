@@ -5,8 +5,6 @@ this.viewer = null;
 this.pathForAllFiles = "";
 this.nameAsGiven = "zapped";
 this.fullPathName = null;
-this.lastFullPathName = null;
-this.lastNameAsGiven = "zapped";
 this.fileName = null;
 this.appletDocumentBaseURL = null;
 this.appletProxy = null;
@@ -25,7 +23,7 @@ this.clear ();
 }, "J.viewer.Viewer");
 $_M(c$, "clear", 
 function () {
-this.setFileInfo ([this.viewer.getZapName ()]);
+this.fullPathName = this.fileName = this.nameAsGiven = this.viewer.getZapName ();
 this.spardirCache = null;
 });
 $_M(c$, "setLoadState", 
@@ -45,21 +43,17 @@ return this.pathForAllFiles = value;
 $_M(c$, "setFileInfo", 
 function (fileInfo) {
 this.fullPathName = fileInfo[0];
-this.fileName = fileInfo[Math.min (1, fileInfo.length - 1)];
-this.nameAsGiven = fileInfo[Math.min (2, fileInfo.length - 1)];
-if (!this.nameAsGiven.equals ("zapped")) {
-this.lastNameAsGiven = this.nameAsGiven;
-this.lastFullPathName = this.fullPathName;
-}}, "~A");
+this.fileName = fileInfo[1];
+this.nameAsGiven = fileInfo[2];
+}, "~A");
 $_M(c$, "getFileInfo", 
 function () {
 return [this.fullPathName, this.fileName, this.nameAsGiven];
 });
 $_M(c$, "getFullPathName", 
-function (orPrevious) {
-var f = (this.fullPathName != null ? this.fullPathName : this.nameAsGiven);
-return (!orPrevious || !f.equals ("zapped") ? f : this.lastFullPathName != null ? this.lastFullPathName : this.lastNameAsGiven);
-}, "~B");
+function () {
+return this.fullPathName != null ? this.fullPathName : this.nameAsGiven;
+});
 $_M(c$, "getFileName", 
 function () {
 return this.fileName != null ? this.fileName : this.nameAsGiven;
@@ -99,7 +93,7 @@ if (names.length == 1) return names[0];
 var fullPathName = names[0];
 var fileName = names[1];
 htParams.put ("fullPathName", (fileType == null ? "" : fileType + "::") + fullPathName.$replace ('\\', '/'));
-if (this.viewer.getBoolean (603979880) && this.viewer.getBoolean (603979825)) this.viewer.scriptStatus ("Requesting " + fullPathName);
+if (this.viewer.getBoolean (603979880) && this.viewer.getBoolean (603979824)) this.viewer.scriptStatus ("Requesting " + fullPathName);
 var fileReader =  new J.io.FileReader (this, this.viewer, fileName, fullPathName, nameAsGiven, fileType, null, htParams, isAppend);
 fileReader.run ();
 return fileReader.getAtomSetCollection ();
@@ -137,7 +131,7 @@ fileReader.run ();
 if (fnames != null) this.setFileInfo (fnames);
 if (!isAppend && !(Clazz.instanceOf (fileReader.getAtomSetCollection (), String))) {
 this.viewer.zap (false, true, false);
-this.setFileInfo ([strModel === "5\n\nC 0 0 0\nH .63 .63 .63\nH -.63 -.63 .63\nH -.63 .63 -.63\nH .63 -.63 -.63" ? "Jmol Model Kit" : "string"]);
+this.fullPathName = this.fileName = (strModel === "5\n\nC 0 0 0\nH .63 .63 .63\nH -.63 -.63 .63\nH -.63 .63 -.63\nH .63 -.63 -.63" ? "Jmol Model Kit" : "string");
 }return fileReader.getAtomSetCollection ();
 }, "~S,java.util.Map,~B");
 $_M(c$, "createAtomSeCollectionFromStrings", 
@@ -229,7 +223,7 @@ var bytes = this.viewer.getImageAsBytes (isPngjPost ? "PNGJ" : "PNG", 0, 0, -1, 
 if (errMsg[0] != null) return errMsg[0];
 if (isPngjBinaryPost) {
 outputBytes = bytes;
-name = JU.PT.rep (name, "?_", "=_");
+name = JU.PT.simpleReplace (name, "?_", "=_");
 } else {
 name =  new JU.SB ().append (name).append ("=").appendSB (JU.Base64.getBase64 (bytes)).toString ();
 }}var iurl = J.viewer.FileManager.urlTypeIndex (name);
@@ -370,7 +364,7 @@ bytes = J.io.JmolBinary.getCachedPngjBytes (this, name);
 if (bytes != null && htParams != null) htParams.put ("sourcePNGJ", Boolean.TRUE);
 }var fullName = name;
 if (name.indexOf ("|") >= 0) {
-subFileList = JU.PT.split (name.$replace ('\\', '/'), "|");
+subFileList = JU.PT.split (name, "|");
 if (bytes == null) J.util.Logger.info ("FileManager opening 3 " + name);
 name = subFileList[0];
 }var t = (bytes == null ? this.getBufferedInputStreamOrErrorMessageFromName (name, fullName, true, false, null, !forceInputStream) : J.io.JmolBinary.getBIS (bytes));
@@ -386,7 +380,7 @@ return J.io.JmolBinary.getBR (doc.getAllDataFiles ("Molecule", "Input").toString
 bis = J.io.JmolBinary.checkPngZipStream (bis);
 if (J.io.JmolBinary.isZipS (bis)) {
 if (allowZipStream) return J.io.JmolBinary.newZipInputStream (bis);
-var o = J.io.JmolBinary.getZipFileDirectory (bis, subFileList, 1, forceInputStream);
+var o = J.io.JmolBinary.getZipFileContents (bis, subFileList, 1, forceInputStream);
 return (Clazz.instanceOf (o, String) ? J.io.JmolBinary.getBR (o) : o);
 }return (forceInputStream ? bis : J.io.JmolBinary.getBufferedReader (bis, null));
 } catch (ioe) {
@@ -618,8 +612,8 @@ $_M(c$, "classifyName",
 ($fz = function (name, isFullLoad) {
 if (name == null) return [null];
 var doSetPathForAllFiles = (this.pathForAllFiles.length > 0);
-if (name.startsWith ("?") || name.startsWith ("http://?")) {
-if ((name = this.viewer.dialogAsk ("Load", name)) == null) return [isFullLoad ? "#CANCELED#" : null];
+if (name.startsWith ("?")) {
+if ((name = this.viewer.dialogAsk ("Load", name.substring (1))) == null) return [isFullLoad ? "#CANCELED#" : null];
 doSetPathForAllFiles = false;
 }var file = null;
 var url = null;
@@ -692,7 +686,7 @@ return (name == null ? "" : name.substring (0, name.lastIndexOf ("/")));
 c$.fixPath = $_M(c$, "fixPath", 
 ($fz = function (path) {
 path = path.$replace ('\\', '/');
-path = JU.PT.rep (path, "/./", "/");
+path = JU.PT.simpleReplace (path, "/./", "/");
 var pt = path.lastIndexOf ("//") + 1;
 if (pt < 1) pt = path.indexOf (":/") + 1;
 if (pt < 1) pt = path.indexOf ("/");
@@ -701,7 +695,7 @@ var protocol = path.substring (0, pt);
 path = path.substring (pt);
 while ((pt = path.lastIndexOf ("/../")) >= 0) {
 var pt0 = path.substring (0, pt).lastIndexOf ("/");
-if (pt0 < 0) return JU.PT.rep (protocol + path, "/../", "/");
+if (pt0 < 0) return JU.PT.simpleReplace (protocol + path, "/../", "/");
 path = path.substring (0, pt0) + path.substring (pt + 3);
 }
 if (path.length == 0) path = "/";
@@ -738,8 +732,6 @@ if (!forDialog) viewer.setStringProperty ("defaultDirectoryLocal", path);
 }, "J.viewer.Viewer,~S,~B");
 c$.getLocalPathForWritingFile = $_M(c$, "getLocalPathForWritingFile", 
 function (viewer, file) {
-if (file.startsWith ("http://")) return file;
-file = JU.PT.rep (file, "?", "");
 if (file.indexOf ("file:/") == 0) return file.substring (6);
 if (file.indexOf ("/") == 0 || file.indexOf (":") >= 0) return file;
 var dir = null;
@@ -757,13 +749,13 @@ c$.setScriptFileReferences = $_M(c$, "setScriptFileReferences",
 function (script, localPath, remotePath, scriptPath) {
 if (localPath != null) script = J.viewer.FileManager.setScriptFileRefs (script, localPath, true);
 if (remotePath != null) script = J.viewer.FileManager.setScriptFileRefs (script, remotePath, false);
-script = JU.PT.rep (script, "\1\"", "\"");
+script = JU.PT.simpleReplace (script, "\1\"", "\"");
 if (scriptPath != null) {
 while (scriptPath.endsWith ("/")) scriptPath = scriptPath.substring (0, scriptPath.length - 1);
 
 for (var ipt = 0; ipt < J.viewer.FileManager.scriptFilePrefixes.length; ipt++) {
 var tag = J.viewer.FileManager.scriptFilePrefixes[ipt];
-script = JU.PT.rep (script, tag + ".", tag + scriptPath);
+script = JU.PT.simpleReplace (script, tag + ".", tag + scriptPath);
 }
 }return script;
 }, "~S,~S,~S,~S");
@@ -801,11 +793,11 @@ return name.substring (pt + 1);
 }, "~S");
 c$.fixFileNameVariables = $_M(c$, "fixFileNameVariables", 
 function (format, fname) {
-var str = JU.PT.rep (format, "%FILE", fname);
+var str = JU.PT.simpleReplace (format, "%FILE", fname);
 if (str.indexOf ("%LC") < 0) return str;
 fname = fname.toLowerCase ();
-str = JU.PT.rep (str, "%LCFILE", fname);
-if (fname.length == 4) str = JU.PT.rep (str, "%LC13", fname.substring (1, 3));
+str = JU.PT.simpleReplace (str, "%LCFILE", fname);
+if (fname.length == 4) str = JU.PT.simpleReplace (str, "%LC13", fname.substring (1, 3));
 return str;
 }, "~S,~S");
 $_M(c$, "clearPngjCache", 

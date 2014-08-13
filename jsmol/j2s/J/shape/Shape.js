@@ -1,11 +1,11 @@
 Clazz.declarePackage ("J.shape");
-Clazz.load (null, "J.shape.Shape", ["J.c.PAL", "JU.C", "$.Logger", "JV.JC"], function () {
+Clazz.load (null, "J.shape.Shape", ["J.constant.EnumPalette", "J.util.C", "$.Logger", "J.viewer.JC"], function () {
 c$ = Clazz.decorateAsClass (function () {
-this.vwr = null;
-this.ms = null;
+this.viewer = null;
+this.modelSet = null;
 this.gdata = null;
 this.shapeID = 0;
-this.vf = 0;
+this.myVisibilityFlag = 0;
 this.translucentLevel = 0;
 this.translucentAllowed = true;
 this.isBioShape = false;
@@ -13,67 +13,60 @@ this.bsSizeSet = null;
 this.bsColixSet = null;
 Clazz.instantialize (this, arguments);
 }, J.shape, "Shape");
-Clazz.defineMethod (c$, "getViewer", 
+$_M(c$, "getViewer", 
 function () {
-return this.vwr;
+return this.viewer;
 });
-Clazz.defineMethod (c$, "initializeShape", 
-function (vwr, g3d, modelSet, shapeID) {
-this.vwr = vwr;
+$_M(c$, "initializeShape", 
+function (viewer, g3d, modelSet, shapeID) {
+this.viewer = viewer;
 this.gdata = g3d;
 this.shapeID = shapeID;
-this.vf = JV.JC.getShapeVisibilityFlag (shapeID);
+this.myVisibilityFlag = J.viewer.JC.getShapeVisibilityFlag (shapeID);
 this.setModelSet (modelSet);
 this.initShape ();
-}, "JV.Viewer,JU.GData,JM.ModelSet,~N");
-Clazz.defineMethod (c$, "setVisibilityFlags", 
-function (bsModels) {
-}, "JU.BS");
-Clazz.defineMethod (c$, "getSize", 
+}, "J.viewer.Viewer,J.util.GData,J.modelset.ModelSet,~N");
+$_M(c$, "getSize", 
 function (atomIndex) {
 return 0;
 }, "~N");
-Clazz.defineMethod (c$, "getSizeG", 
+$_M(c$, "getSizeG", 
 function (group) {
 return 0;
-}, "JM.Group");
-Clazz.defineMethod (c$, "setModelSet", 
+}, "J.modelset.Group");
+$_M(c$, "setModelSet", 
 function (modelSet) {
-this.ms = modelSet;
+this.modelSet = modelSet;
 this.initModelSet ();
-}, "JM.ModelSet");
-Clazz.defineMethod (c$, "initModelSet", 
+}, "J.modelset.ModelSet");
+$_M(c$, "initModelSet", 
 function () {
 });
-Clazz.defineMethod (c$, "setShapeVisibility", 
-function (atom, isVisible) {
-atom.setShapeVisibility (this.vf, isVisible);
-}, "JM.Atom,~B");
-Clazz.defineMethod (c$, "initShape", 
+$_M(c$, "initShape", 
 function () {
 });
-Clazz.defineMethod (c$, "merge", 
+$_M(c$, "merge", 
 function (shape) {
 }, "J.shape.Shape");
-Clazz.defineMethod (c$, "setShapeSizeRD", 
+$_M(c$, "setShapeSizeRD", 
 function (size, rd, bsSelected) {
 if (rd == null) this.setSize (size, bsSelected);
  else this.setSizeRD (rd, bsSelected);
 }, "~N,J.atomdata.RadiusData,JU.BS");
-Clazz.defineMethod (c$, "setSize", 
+$_M(c$, "setSize", 
 function (size, bsSelected) {
 }, "~N,JU.BS");
-Clazz.defineMethod (c$, "setSizeRD", 
+$_M(c$, "setSizeRD", 
 function (rd, bsSelected) {
 }, "J.atomdata.RadiusData,JU.BS");
-Clazz.defineMethod (c$, "getPropertyData", 
+$_M(c$, "getPropertyData", 
 function (property, data) {
 return false;
 }, "~S,~A");
-Clazz.defineMethod (c$, "setPropS", 
+$_M(c$, "setPropS", 
 function (propertyName, value, bsSelected) {
 if (propertyName === "setProperties") {
-if (bsSelected == null) bsSelected = this.vwr.bsA ();
+if (bsSelected == null) bsSelected = this.viewer.getSelectionSet (false);
 var propertyList = value;
 while (propertyList.size () > 0) {
 var data = propertyList.remove (0);
@@ -85,91 +78,94 @@ this.translucentLevel = (value).floatValue ();
 return;
 }if (propertyName === "refreshTrajectories") {
 return;
-}JU.Logger.warn ("unassigned " + JV.JC.shapeClassBases[this.shapeID] + " + shape setProperty:" + propertyName + ":" + value);
+}J.util.Logger.warn ("unassigned " + J.viewer.JC.shapeClassBases[this.shapeID] + " + shape setProperty:" + propertyName + ":" + value);
 }, "~S,~O,JU.BS");
-Clazz.defineMethod (c$, "getProperty", 
+$_M(c$, "getProperty", 
 function (property, index) {
 return null;
 }, "~S,~N");
-Clazz.defineMethod (c$, "getIndexFromName", 
+$_M(c$, "getIndexFromName", 
 function (thisID) {
 return -1;
 }, "~S");
-Clazz.defineMethod (c$, "wasClicked", 
+$_M(c$, "wasClicked", 
 function (x, y) {
 return false;
 }, "~N,~N");
-Clazz.defineMethod (c$, "findNearestAtomIndex", 
+$_M(c$, "findNearestAtomIndex", 
 function (xMouse, yMouse, closest, bsNot) {
 }, "~N,~N,~A,JU.BS");
-Clazz.defineMethod (c$, "checkBoundsMinMax", 
+$_M(c$, "checkBoundsMinMax", 
 function (pointMin, pointMax) {
 }, "JU.P3,JU.P3");
-Clazz.defineMethod (c$, "setModelClickability", 
+$_M(c$, "setModelClickability", 
 function () {
 });
-Clazz.defineMethod (c$, "checkObjectClicked", 
+$_M(c$, "checkObjectClicked", 
 function (x, y, modifiers, bsVisible, drawPicking) {
 return null;
 }, "~N,~N,~N,JU.BS,~B");
-Clazz.defineMethod (c$, "checkObjectHovered", 
+$_M(c$, "checkObjectHovered", 
 function (x, y, bsVisible) {
 return false;
 }, "~N,~N,JU.BS");
-Clazz.defineMethod (c$, "checkObjectDragged", 
+$_M(c$, "checkObjectDragged", 
 function (prevX, prevY, x, y, dragAction, bsVisible) {
 return false;
 }, "~N,~N,~N,~N,~N,JU.BS");
-Clazz.defineMethod (c$, "coordinateInRange", 
+$_M(c$, "coordinateInRange", 
 function (x, y, vertex, dmin2, ptXY) {
-this.vwr.tm.transformPtScr (vertex, ptXY);
+this.viewer.transformPtScr (vertex, ptXY);
 var d2 = (x - ptXY.x) * (x - ptXY.x) + (y - ptXY.y) * (y - ptXY.y);
 return (d2 < dmin2 ? d2 : -1);
-}, "~N,~N,JU.T3,~N,JU.P3i");
-Clazz.defineMethod (c$, "getColixI", 
+}, "~N,~N,JU.P3,~N,JU.P3i");
+$_M(c$, "getColixI", 
 function (colix, paletteID, atomIndex) {
-return this.getColixA (colix, paletteID, this.ms.at[atomIndex]);
+return this.getColixA (colix, paletteID, this.modelSet.atoms[atomIndex]);
 }, "~N,~N,~N");
-Clazz.defineMethod (c$, "getColixA", 
+$_M(c$, "getColixA", 
 function (colix, paletteID, atom) {
-return (colix == 2 ? this.vwr.getColixAtomPalette (atom, paletteID) : colix);
-}, "~N,~N,JM.Atom");
-Clazz.defineMethod (c$, "getColixB", 
+return (colix == 2 ? this.viewer.getColixAtomPalette (atom, paletteID) : colix);
+}, "~N,~N,J.modelset.Atom");
+$_M(c$, "getColixB", 
 function (colix, pid, bond) {
-return (colix == 2 ? this.vwr.getColixBondPalette (bond, pid) : colix);
-}, "~N,~N,JM.Bond");
-Clazz.defineMethod (c$, "getShapeDetail", 
+return (colix == 2 ? this.viewer.getColixBondPalette (bond, pid) : colix);
+}, "~N,~N,J.modelset.Bond");
+$_M(c$, "getShapeDetail", 
 function () {
 return null;
 });
-c$.getColix = Clazz.defineMethod (c$, "getColix", 
+$_M(c$, "setVisibilityFlags", 
+function (bs) {
+}, "JU.BS");
+c$.getColix = $_M(c$, "getColix", 
 function (colixes, i, atom) {
-return JU.C.getColixInherited ((colixes == null || i >= colixes.length ? 0 : colixes[i]), atom.getColix ());
-}, "~A,~N,JM.Atom");
-c$.getFontCommand = Clazz.defineMethod (c$, "getFontCommand", 
+return J.util.C.getColixInherited ((colixes == null || i >= colixes.length ? 0 : colixes[i]), atom.getColix ());
+}, "~A,~N,J.modelset.Atom");
+c$.getFontCommand = $_M(c$, "getFontCommand", 
 function (type, font) {
 if (font == null) return "";
 return "font " + type + " " + font.getInfo ();
 }, "~S,javajs.awt.Font");
-c$.getColorCommandUnk = Clazz.defineMethod (c$, "getColorCommandUnk", 
+c$.getColorCommandUnk = $_M(c$, "getColorCommandUnk", 
 function (type, colix, translucentAllowed) {
-return J.shape.Shape.getColorCommand (type, J.c.PAL.UNKNOWN.id, colix, translucentAllowed);
+return J.shape.Shape.getColorCommand (type, J.constant.EnumPalette.UNKNOWN.id, colix, translucentAllowed);
 }, "~S,~N,~B");
-c$.getColorCommand = Clazz.defineMethod (c$, "getColorCommand", 
+c$.getColorCommand = $_M(c$, "getColorCommand", 
 function (type, pid, colix, translucentAllowed) {
-if (pid == J.c.PAL.UNKNOWN.id && colix == 0) return "";
-var s = (pid == J.c.PAL.UNKNOWN.id && colix == 0 ? "" : (translucentAllowed ? J.shape.Shape.getTranslucentLabel (colix) + " " : "") + (pid != J.c.PAL.UNKNOWN.id && !J.c.PAL.isPaletteVariable (pid) ? J.c.PAL.getPaletteName (pid) : J.shape.Shape.encodeColor (colix)));
+if (pid == J.constant.EnumPalette.UNKNOWN.id && colix == 0) return "";
+var s = (pid == J.constant.EnumPalette.UNKNOWN.id && colix == 0 ? "" : (translucentAllowed ? J.shape.Shape.getTranslucentLabel (colix) + " " : "") + (pid != J.constant.EnumPalette.UNKNOWN.id && !J.constant.EnumPalette.isPaletteVariable (pid) ? J.constant.EnumPalette.getPaletteName (pid) : J.shape.Shape.encodeColor (colix)));
 return "color " + type + " " + s;
 }, "~S,~N,~N,~B");
-c$.encodeColor = Clazz.defineMethod (c$, "encodeColor", 
+c$.encodeColor = $_M(c$, "encodeColor", 
 function (colix) {
-return (JU.C.isColixColorInherited (colix) ? "none" : JU.C.getHexCode (colix));
+return (J.util.C.isColixColorInherited (colix) ? "none" : J.util.C.getHexCode (colix));
 }, "~N");
-c$.getTranslucentLabel = Clazz.defineMethod (c$, "getTranslucentLabel", 
+c$.getTranslucentLabel = $_M(c$, "getTranslucentLabel", 
 function (colix) {
-return (JU.C.isColixTranslucent (colix) ? "translucent " + JU.C.getColixTranslucencyFractional (colix) : "opaque");
+return (J.util.C.isColixTranslucent (colix) ? "translucent " + J.util.C.getColixTranslucencyFractional (colix) : "opaque");
 }, "~N");
-c$.appendCmd = Clazz.defineMethod (c$, "appendCmd", 
+c$.appendCmd = $_M(c$, "appendCmd", 
 function (s, cmd) {
 if (cmd.length == 0) return;
 s.append ("  ").append (cmd).append (";\n");

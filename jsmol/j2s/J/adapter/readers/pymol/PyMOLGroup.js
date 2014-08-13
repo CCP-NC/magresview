@@ -20,24 +20,24 @@ Clazz.makeConstructor (c$,
 function (name) {
 this.name = name;
 }, "~S");
-Clazz.defineMethod (c$, "addList", 
+$_M(c$, "addList", 
 function (child) {
 var group = this.list.get (child.name);
 if (group != null) return;
 this.list.put (child.name, child);
 child.parent = this;
 }, "J.adapter.readers.pymol.PyMOLGroup");
-Clazz.defineMethod (c$, "set", 
+$_M(c$, "set", 
 function () {
 if (this.parent != null) return;
 });
-Clazz.defineMethod (c$, "addGroupAtoms", 
+$_M(c$, "addGroupAtoms", 
 function (bs) {
 this.bsAtoms.or (bs);
 if (this.parent != null) this.parent.addGroupAtoms (this.bsAtoms);
 return this.bsAtoms;
 }, "JU.BS");
-Clazz.overrideMethod (c$, "toString", 
+$_V(c$, "toString", 
 function () {
 return this.name;
 });

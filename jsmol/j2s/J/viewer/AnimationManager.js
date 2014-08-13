@@ -28,7 +28,6 @@ this.lastFrameDelay = 1;
 this.lastFramePainted = 0;
 this.lastModelPainted = 0;
 this.intAnimThread = 0;
-this.currentAtomIndex = -1;
 Clazz.instantialize (this, arguments);
 }, J.viewer, "AnimationManager");
 Clazz.prepareFields (c$, function () {
@@ -75,7 +74,7 @@ return (this.isMovie ? this.lastFramePainted == this.currentAnimationFrame : thi
 });
 $_M(c$, "currentFrameIs", 
 function (f) {
-var i = this.currentModelIndex;
+var i = this.getCurrentModelIndex ();
 return (this.morphCount == 0 ? i == f : Math.abs (this.currentMorphModel - f) < 0.001);
 }, "~N");
 $_M(c$, "clear", 
@@ -85,7 +84,6 @@ this.initializePointers (0);
 this.setAnimationOn (false);
 this.setModel (0, true);
 this.currentDirection = 1;
-this.currentAtomIndex = -1;
 this.setAnimationDirection (1);
 this.setAnimationFps (10);
 this.setAnimationReplayMode (J.constant.EnumAnimationMode.ONCE, 0, 0);
@@ -99,7 +97,7 @@ i = this.firstFrameIndex;
 break;
 case 0:
 if (this.morphCount > 0) return "-" + (1 + this.currentMorphModel);
-i = this.currentModelIndex;
+i = this.getCurrentModelIndex ();
 break;
 case 1:
 i = this.lastFrameIndex;

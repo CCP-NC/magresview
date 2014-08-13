@@ -14,22 +14,24 @@ Clazz.makeConstructor (c$,
 function () {
 Clazz.superConstructor (this, J.adapter.readers.xml.XmlXsdReader, []);
 });
-Clazz.overrideMethod (c$, "getDOMAttributes", 
+$_V(c$, "getDOMAttributes", 
 function () {
 return ["ID", "XYZ", "Connections", "Components", "IsBackboneAtom", "Connects", "Type", "Name"];
 });
-Clazz.overrideMethod (c$, "processXml", 
+$_V(c$, "processXml", 
 function (parent, saxReader) {
 parent.htParams.put ("backboneAtoms", this.bsBackbone);
 this.PX (parent, saxReader);
-this.asc.clearSymbolicMap ();
+this.atomSetCollection.clearSymbolicMap ();
 }, "J.adapter.readers.xml.XmlReader,~O");
-Clazz.overrideMethod (c$, "processStartElement", 
+$_V(c$, "processStartElement", 
 function (localName) {
 var tokens;
+System.out.println (" " + localName + " " + this.atts);
+System.out.println ("xmlchem3d: start " + localName);
 if ("Molecule".equalsIgnoreCase (localName)) {
-this.asc.newAtomSet ();
-this.asc.setAtomSetName (this.atts.get ("Name"));
+this.atomSetCollection.newAtomSet ();
+this.atomSetCollection.setAtomSetName (this.atts.get ("Name"));
 return;
 }if ("LinearChain".equalsIgnoreCase (localName)) {
 this.iGroup = 0;
@@ -59,15 +61,15 @@ if (this.atts.containsKey ("Type")) {
 var type = this.atts.get ("Type");
 if (type.equals ("Double")) order = 2;
  else if (type.equals ("Triple")) order = 3;
-}this.asc.addNewBondFromNames (atoms[0], atoms[1], order);
+}this.atomSetCollection.addNewBondFromNames (atoms[0], atoms[1], order);
 return;
 }}, "~S");
-Clazz.overrideMethod (c$, "processEndElement", 
+$_V(c$, "processEndElement", 
 function (localName) {
 if ("Atom3d".equalsIgnoreCase (localName)) {
 if (this.atom.elementSymbol != null && !Float.isNaN (this.atom.z)) {
 this.parent.setAtomCoord (this.atom);
-this.asc.addAtomWithMappedName (this.atom);
+this.atomSetCollection.addAtomWithMappedName (this.atom);
 }this.atom = null;
 return;
 }this.keepChars = false;

@@ -21,6 +21,7 @@ this.someModelsHaveSymmetry = false;
 this.someModelsHaveAromaticBonds = false;
 this.someModelsHaveFractionalCoordinates = false;
 this.ptTemp = null;
+this.averageAtomPoint = null;
 this.isBbcageDefault = false;
 this.bboxModels = null;
 this.bboxAtoms = null;
@@ -50,6 +51,7 @@ this.modelNumbersForAtomLabel =  new Array (1);
 this.modelNames =  new Array (1);
 this.frameTitles =  new Array (1);
 this.ptTemp =  new JU.P3 ();
+this.averageAtomPoint =  new JU.P3 ();
 this.boxInfo =  new J.util.BoxInfo ();
 {
 this.boxInfo.addBoundBoxPoint (JU.P3.new3 (-10, -10, -10));
@@ -95,12 +97,13 @@ this.models[modelIndex].simpleCage = simpleCage;
 this.haveUnitCells = true;
 }, "~N,J.api.SymmetryInterface");
 $_M(c$, "getPlaneIntersection", 
-function (type, plane, scale, flags, uc) {
+function (type, plane, scale, flags, modelIndex) {
 var pts = null;
 switch (type) {
 case 1614417948:
+var uc = this.getUnitCell (modelIndex);
 if (uc == null) return null;
-pts = uc.getCanonicalCopy (scale, true);
+pts = uc.getCanonicalCopy (scale);
 break;
 case 1679429641:
 pts = this.boxInfo.getCanonicalCopy (scale);
@@ -109,7 +112,7 @@ break;
 var v =  new JU.List ();
 v.addLast (pts);
 return this.intersectPlane (plane, v, flags);
-}, "~N,JU.P4,~N,~N,J.api.SymmetryInterface");
+}, "~N,JU.P4,~N,~N,~N");
 $_M(c$, "getModelName", 
 function (modelIndex) {
 return this.modelCount < 1 ? "" : modelIndex >= 0 ? this.modelNames[modelIndex] : this.modelNumbersForAtomLabel[-1 - modelIndex];
@@ -177,6 +180,10 @@ $_M(c$, "setCrystallographicDefaults",
 function () {
 return !this.isPDB && this.someModelsHaveSymmetry && this.someModelsHaveFractionalCoordinates;
 });
+$_M(c$, "getAverageAtomPoint", 
+function () {
+return this.averageAtomPoint;
+});
 $_M(c$, "getBoundBoxCenter", 
 function (modelIndex) {
 if (this.isJmolDataFrameForModel (modelIndex)) return  new JU.P3 ();
@@ -189,6 +196,10 @@ return this.boxInfo.getBoundBoxCornerVector ();
 $_M(c$, "getBboxVertices", 
 function () {
 return this.boxInfo.getBoundBoxVertices ();
+});
+$_M(c$, "getBoundBoxInfo", 
+function () {
+return this.boxInfo.getBoundBoxInfo ();
 });
 $_M(c$, "getBoundBoxModels", 
 function () {
@@ -227,7 +238,6 @@ return false;
 }, "~N,~N");
 $_M(c$, "calcRotationRadius", 
 function (modelIndex, center) {
-System.out.println ("modelcoll center=" + center);
 if (this.isJmolDataFrameForModel (modelIndex)) {
 var r = this.models[modelIndex].defaultRotationRadius;
 return (r == 0 ? 10 : r);
@@ -248,10 +258,11 @@ return (maxRadius == 0 ? 10 : maxRadius);
 $_M(c$, "calcBoundBoxDimensions", 
 function (bs, scale) {
 if (bs != null && bs.nextSetBit (0) < 0) bs = null;
-if (bs == null && this.isBbcageDefault || this.atomCount == 0) return;
+if (bs == null && this.isBbcageDefault || this.atomCount < 2) return;
 this.bboxModels = this.getModelBitSet (this.bboxAtoms = J.util.BSUtil.copy (bs), false);
 if (this.calcAtomsMinMax (bs, this.boxInfo) == this.atomCount) this.isBbcageDefault = true;
 if (bs == null) {
+this.averageAtomPoint.setT (this.getAtomSetCenter (null));
 if (this.unitCells != null) this.calcUnitCellMinMax ();
 }this.boxInfo.setBbcage (scale);
 }, "JU.BS,~N");
@@ -343,9 +354,9 @@ points[1][0].scale (1 / (points[1].length - 1));
 }, "JU.List,~B");
 $_M(c$, "getAtomSetCenter", 
 function (bs) {
-var ptCenter =  new JU.P3 ();
+var ptCenter = JU.P3.new3 (0, 0, 0);
 var nPoints = 0;
-for (var i = bs.nextSetBit (0); i >= 0; i = bs.nextSetBit (i + 1)) {
+if (bs != null) for (var i = bs.nextSetBit (0); i >= 0; i = bs.nextSetBit (i + 1)) {
 if (!this.isJmolDataFrameForAtom (this.atoms[i])) {
 nPoints++;
 ptCenter.add (this.atoms[i]);
@@ -353,11 +364,6 @@ ptCenter.add (this.atoms[i]);
 if (nPoints > 0) ptCenter.scale (1.0 / nPoints);
 return ptCenter;
 }, "JU.BS");
-$_M(c$, "getAverageAtomPoint", 
-function () {
-if (this.averageAtomPoint == null) (this.averageAtomPoint =  new JU.P3 ()).setT (this.getAtomSetCenter (this.viewer.getAllAtoms ()));
-return this.averageAtomPoint;
-});
 $_M(c$, "setAPm", 
 function (bs, tok, iValue, fValue, sValue, values, list) {
 this.setAPa (bs, tok, iValue, fValue, sValue, values, list);
@@ -1144,7 +1150,7 @@ if (this.bspf != null && this.bspf.isInitialized ()) return;
 if (this.showRebondTimes) J.util.Logger.startTimer ("build bspf");
 var bspf =  new J.bspt.Bspf (3);
 if (J.util.Logger.debugging) J.util.Logger.debug ("sequential bspt order");
-var bsNew = JU.BS.newN (this.modelCount);
+var bsNew = J.util.BSUtil.newBitSet (this.modelCount);
 for (var i = this.atomCount; --i >= 0; ) {
 var atom = this.atoms[i];
 if (!atom.isDeleted () && !this.isTrajectorySubFrame (atom.modelIndex)) {
@@ -1277,13 +1283,13 @@ var seqcodeA = info[0];
 var seqcodeB = info[1];
 var chainID = info[2];
 bs =  new JU.BS ();
-var caseSensitive = this.viewer.getBoolean (603979823);
+var caseSensitive = this.viewer.getBoolean (603979822);
 if (chainID >= 0 && chainID < 256 && !caseSensitive) chainID = J.modelset.AtomCollection.chainToUpper (chainID);
 for (var i = this.modelCount; --i >= 0; ) if (this.models[i].isBioModel) this.models[i].selectSeqcodeRange (seqcodeA, seqcodeB, chainID, bs, caseSensitive);
 
 return bs;
 case 3145772:
-bs = JU.BS.newN (this.atomCount);
+bs = J.util.BSUtil.newBitSet (this.atomCount);
 var modelIndex = -1;
 var nOps = 0;
 for (var i = this.atomCount; --i >= 0; ) {
@@ -1302,7 +1308,7 @@ break;
 }}
 return bs;
 case 1089470478:
-return J.util.BSUtil.copy (this.bsSymmetry == null ? this.bsSymmetry = JU.BS.newN (this.atomCount) : this.bsSymmetry);
+return J.util.BSUtil.copy (this.bsSymmetry == null ? this.bsSymmetry = J.util.BSUtil.newBitSet (this.atomCount) : this.bsSymmetry);
 case 1614417948:
 bs =  new JU.BS ();
 var unitcell = this.viewer.getCurrentUnitCell ();
@@ -1485,13 +1491,12 @@ atomB = bondAB.atom2;
 } else {
 atomA = this.atoms[iA];
 if (atomA.isDeleted ()) continue;
-}var altloc = (this.isModulated (iA) ? '\0' : atomA.altloc);
-for (var iB = (isBonds ? m : bsB.nextSetBit (0)); iB >= 0; iB = (isBonds ? iB - 1 : bsB.nextSetBit (iB + 1))) {
+}for (var iB = (isBonds ? m : bsB.nextSetBit (0)); iB >= 0; iB = (isBonds ? iB - 1 : bsB.nextSetBit (iB + 1))) {
 if (!isBonds) {
 if (iB == iA) continue;
 atomB = this.atoms[iB];
 if (atomA.modelIndex != atomB.modelIndex || atomB.isDeleted ()) continue;
-if (altloc != '\0' && altloc != atomB.altloc && atomB.altloc != '\0') continue;
+if (atomA.altloc != atomB.altloc && atomA.altloc != '\0' && atomB.altloc != '\0') continue;
 bondAB = atomA.getBond (atomB);
 }if (bondAB == null && (identifyOnly || modifyOnly) || bondAB != null && createOnly) continue;
 var distanceSquared = atomA.distanceSquared (atomB);
@@ -1786,14 +1791,14 @@ if (this.modelSetProperties != null) {
 var e = this.modelSetProperties.propertyNames ();
 while (e.hasMoreElements ()) {
 var propertyName = e.nextElement ();
-sb.append ("\n <property name=\"").append (propertyName).append ("\" value=").append (JU.PT.esc (this.modelSetProperties.getProperty (propertyName))).append (" />");
+sb.append ("\n <property name=\"").append (propertyName).append ("\" value=").append (J.util.Escape.eS (this.modelSetProperties.getProperty (propertyName))).append (" />");
 }
 sb.append ("\n</properties>");
 }for (var i = 0; i < this.modelCount; ++i) {
-sb.append ("\n<model index=\"").appendI (i).append ("\" n=\"").append (this.getModelNumberDotted (i)).append ("\" id=").append (JU.PT.esc ("" + this.getModelAuxiliaryInfoValue (i, "modelID")));
+sb.append ("\n<model index=\"").appendI (i).append ("\" n=\"").append (this.getModelNumberDotted (i)).append ("\" id=").append (J.util.Escape.eS ("" + this.getModelAuxiliaryInfoValue (i, "modelID")));
 var ib = this.viewer.getJDXBaseModelIndex (i);
-if (ib != i) sb.append (" baseModelId=").append (JU.PT.esc (this.getModelAuxiliaryInfoValue (ib, "jdxModelID")));
-sb.append (" name=").append (JU.PT.esc (this.getModelName (i))).append (" title=").append (JU.PT.esc (this.getModelTitle (i))).append (" hasVibrationVectors=\"").appendB (this.viewer.modelHasVibrationVectors (i)).append ("\" />");
+if (ib != i) sb.append (" baseModelId=").append (J.util.Escape.eS (this.getModelAuxiliaryInfoValue (ib, "jdxModelID")));
+sb.append (" name=").append (J.util.Escape.eS (this.getModelName (i))).append (" title=").append (J.util.Escape.eS (this.getModelTitle (i))).append (" hasVibrationVectors=\"").appendB (this.viewer.modelHasVibrationVectors (i)).append ("\" />");
 }
 sb.append ("\n</models>");
 return sb.toString ();
@@ -1830,9 +1835,17 @@ if (n < min || n > max) bsResult.clear (i);
 }
 return bsResult;
 }, "~N,~N,~N,JU.BS");
+$_M(c$, "getUnitCellInfoText", 
+function () {
+var modelIndex = this.viewer.getCurrentModelIndex ();
+if (modelIndex < 0) return "no single current model";
+var c = this.getUnitCell (modelIndex);
+return (c == null ? "not applicable" : c.getUnitCellInfo ());
+});
 $_M(c$, "getSymTemp", 
 function (forceNew) {
-return (this.symTemp == null || forceNew ? (this.symTemp = J.api.Interface.getSymmetry ()) : this.symTemp);
+if (this.symTemp == null || forceNew) this.symTemp = J.api.Interface.getOptionInterface ("symmetry.Symmetry");
+return this.symTemp;
 }, "~B");
 $_M(c$, "createModels", 
 function (n) {
@@ -1899,7 +1912,7 @@ if (!this.stateScripts.get (i).deleteAtoms (modelIndex, bsBonds, bsAtoms)) {
 this.stateScripts.remove (i);
 }}
 this.deleteModelAtoms (firstAtomIndex, nAtoms, bsAtoms);
-this.viewer.deleteModelAtoms (modelIndex, firstAtomIndex, nAtoms, bsAtoms);
+this.viewer.deleteModelAtoms (firstAtomIndex, nAtoms, bsAtoms);
 }, "~N,~N,~N,JU.BS,JU.BS");
 $_M(c$, "getMoInfo", 
 function (modelIndex) {
@@ -1981,7 +1994,6 @@ this.makeConnections2 (0.1, 1.8, 1, 1073741904, bsA, bs, null, false, false, 0);
 }, "~N,~S,~B");
 $_M(c$, "deleteAtoms", 
 function (bs) {
-this.averageAtomPoint = null;
 if (bs == null) return;
 var bsBonds =  new JU.BS ();
 for (var i = bs.nextSetBit (0); i >= 0 && i < this.atomCount; i = bs.nextSetBit (i + 1)) this.atoms[i].deleteBonds (bsBonds);
@@ -2005,7 +2017,7 @@ for (var i = bs.nextSetBit (0); i >= 0; i = bs.nextSetBit (i + 1)) {
 if (--atomsMax < 0) break;
 var atom = this.atoms[i];
 var name = atom.getAtomName ();
-JU.PT.rep (name, "\"", "''");
+JU.PT.simpleReplace (name, "\"", "''");
 bsAtoms.set (atom.index);
 xmlUtil.appendTag (sb, "atom/", ["id", "a" + (atom.index + 1), "title", atom.getAtomName (), "elementType", atom.getElementSymbol (), "x3", "" + atom.x, "y3", "" + atom.y, "z3", "" + atom.z]);
 }
@@ -2072,7 +2084,7 @@ if (this.atomSerials != null) this.atomSerials = JU.AU.arrayCopyI (this.atomSeri
 }, "~N");
 $_M(c$, "addAtom", 
 function (modelIndex, group, atomicAndIsotopeNumber, atomName, atomSerial, atomSite, xyz, radius, vib, formalCharge, partialCharge, occupancy, bfactor, tensors, isHetero, specialAtomID, atomSymmetry) {
-var atom =  new J.modelset.Atom ().setAtom (modelIndex, this.atomCount, xyz, radius, atomSymmetry, atomSite, atomicAndIsotopeNumber, formalCharge, isHetero);
+var atom =  new J.modelset.Atom (modelIndex, this.atomCount, xyz, radius, atomSymmetry, atomSite, atomicAndIsotopeNumber, formalCharge, isHetero);
 this.models[modelIndex].atomCount++;
 this.models[modelIndex].bsAtoms.set (this.atomCount);
 if (J.util.Elements.isElement (atomicAndIsotopeNumber, 1)) this.models[modelIndex].hydrogenCount++;
@@ -2170,11 +2182,15 @@ if (this.atomNames[i] == null || baseAtomIndex < 0) this.atomNames[i] = (atom.ge
 }
 }, "~N,~N,J.modelset.AtomCollection");
 $_M(c$, "setUnitCellOffset", 
-function (unitCell, pt, ijk) {
-if (unitCell == null) return;
+function (modelIndex, pt, ijk) {
+for (var i = modelIndex; i < this.modelCount; i++) {
+if (i < 0 || modelIndex >= 0 && i != modelIndex && this.models[i].trajectoryBaseIndex != modelIndex) continue;
+var unitCell = this.getUnitCell (i);
+if (unitCell == null) continue;
 if (pt == null) unitCell.setOffset (ijk);
  else unitCell.setOffsetPt (pt);
-}, "J.api.SymmetryInterface,JU.P3,~N");
+}
+}, "~N,JU.P3,~N");
 $_M(c$, "connect", 
 function (connections) {
 this.resetMolecules ();
@@ -2285,7 +2301,7 @@ for (var i = bs.nextSetBit (0); i >= 0; i = bs.nextSetBit (i + 1)) {
 var v = this.getVibration (i, false);
 if (!(Clazz.instanceOf (v, J.api.JmolModulationSet))) continue;
 var ms = v;
-ms.setModTQ (this.atoms[i], isOn, qtOffset, isQ, scale);
+ms.setModTQ (this.atoms[i], isOn, qtOffset, isQ, scale, this.getUnitCell (this.atoms[i].modelIndex));
 if (this.bsModulated != null) this.bsModulated.setBitTo (i, isOn);
 }
 }, "JU.BS,~B,JU.P3,~B");
@@ -2381,14 +2397,6 @@ $_M(c$, "intersectPlane",
 function (plane, v, i) {
 return (this.triangulator == null ? (this.triangulator = J.api.Interface.getOptionInterface ("util.TriangleData")) : this.triangulator).intersectPlane (plane, v, i);
 }, "JU.P4,JU.List,~N");
-$_M(c$, "getUnitCellForAtom", 
-function (index) {
-if (index < 0 || index > this.atomCount) return null;
-if (this.bsModulated != null) {
-var v = this.getVibration (index, false);
-if (v != null) return v.getUnitCell ();
-}return this.getUnitCell (this.atoms[index].modelIndex);
-}, "~N");
 Clazz.defineStatics (c$,
 "hbondMin", 2.5);
 });

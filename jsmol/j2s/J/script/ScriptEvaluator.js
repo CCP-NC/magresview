@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.script");
-Clazz.load (["J.api.JmolScriptEvaluator"], "J.script.ScriptEvaluator", ["java.lang.Boolean", "$.Float", "$.NullPointerException", "$.Thread", "java.util.Hashtable", "$.Map", "JU.BS", "$.CU", "$.List", "$.M3", "$.M34", "$.M4", "$.P3", "$.P4", "$.PT", "$.SB", "$.V3", "J.api.Interface", "$.JmolParallelProcessor", "J.atomdata.RadiusData", "J.constant.EnumAnimationMode", "$.EnumPalette", "$.EnumStructure", "$.EnumVdw", "J.i18n.GT", "J.io.JmolBinary", "J.modelset.Atom", "$.BondSet", "$.Group", "$.ModelCollection", "$.TickInfo", "J.script.FileLoadThread", "$.SV", "$.ScriptCompiler", "$.ScriptContext", "$.ScriptDelayThread", "$.ScriptException", "$.ScriptInterruption", "$.ScriptManager", "$.ScriptMathProcessor", "$.T", "J.util.BSUtil", "$.ColorEncoder", "$.Elements", "$.Escape", "$.GData", "$.JmolEdge", "$.Logger", "$.Measure", "$.Parser", "$.Quaternion", "$.SimpleUnitCell", "$.Txt", "J.viewer.ActionManager", "$.FileManager", "$.JC", "$.StateManager", "$.Viewer"], function () {
+Clazz.load (["J.api.JmolScriptEvaluator"], "J.script.ScriptEvaluator", ["java.lang.Boolean", "$.Float", "$.NullPointerException", "$.Thread", "java.util.Hashtable", "$.Map", "JU.BS", "$.CU", "$.List", "$.M3", "$.M4", "$.P3", "$.P4", "$.PT", "$.SB", "$.V3", "J.api.Interface", "$.JmolParallelProcessor", "J.atomdata.RadiusData", "J.constant.EnumAnimationMode", "$.EnumPalette", "$.EnumStereoMode", "$.EnumStructure", "$.EnumVdw", "J.i18n.GT", "J.io.JmolBinary", "J.modelset.Atom", "$.BondSet", "$.Group", "$.ModelCollection", "$.TickInfo", "J.script.FileLoadThread", "$.SV", "$.ScriptCompiler", "$.ScriptContext", "$.ScriptDelayThread", "$.ScriptException", "$.ScriptInterruption", "$.ScriptMathProcessor", "$.T", "J.util.BSUtil", "$.ColorEncoder", "$.Elements", "$.Escape", "$.GData", "$.JmolEdge", "$.Logger", "$.Measure", "$.Parser", "$.Quaternion", "$.SimpleUnitCell", "$.Txt", "J.viewer.ActionManager", "$.FileManager", "$.JC", "$.StateManager", "$.Viewer"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.allowJSThreads = true;
 this.listCommands = false;
@@ -9,7 +9,7 @@ this.chk = false;
 this.isCmdLine_C_Option = false;
 this.isCmdLine_c_or_C_Option = false;
 this.historyDisabled = false;
-this.debugHigh = false;
+this.logMessages = false;
 this.debugScript = false;
 this.executionStopped = false;
 this.executionPaused = false;
@@ -114,11 +114,11 @@ this.allowJSThreads = allowThreads;
 this.listCommands = listCommands;
 this.startEval ();
 this.isCmdLine_C_Option = tempOpen;
-J.script.ScriptManager.setStateScriptVersion (this.viewer, null);
+this.viewer.setStateScriptVersion (null);
 }, "~B,~B,~B,~B,JU.SB,~B");
 $_M(c$, "useThreads", 
 function () {
-return (!this.chk && !this.viewer.isHeadless () && !this.viewer.autoExit && this.viewer.haveDisplay && this.outputBuffer == null && this.allowJSThreads);
+return (!this.viewer.autoExit && this.viewer.haveDisplay && this.outputBuffer == null && this.allowJSThreads);
 });
 $_M(c$, "startEval", 
 ($fz = function () {
@@ -231,8 +231,8 @@ return sb;
 }, "J.viewer.Viewer,J.script.ScriptContext,JU.SB,~B");
 $_V(c$, "setDebugging", 
 function () {
-this.debugScript = this.viewer.getBoolean (603979825);
-this.debugHigh = (this.debugScript && J.util.Logger.debugging);
+this.debugScript = this.viewer.getBoolean (603979824);
+this.logMessages = (this.debugScript && J.util.Logger.debugging);
 });
 $_M(c$, "getExecutionWalltime", 
 ($fz = function () {
@@ -279,7 +279,7 @@ return this.executionStopped || !this.isJS && this.currentThread !== Thread.curr
 });
 $_V(c$, "getNextStatement", 
 function () {
-return (this.pc < this.aatoken.length ? J.script.ScriptEvaluator.getErrorLineMessage (this.functionName, this.scriptFileName, this.getLinenumber (null), this.pc, J.script.ScriptEvaluator.statementAsString (this.viewer, this.aatoken[this.pc], -9999, this.debugHigh)) : "");
+return (this.pc < this.aatoken.length ? J.script.ScriptEvaluator.getErrorLineMessage (this.functionName, this.scriptFileName, this.getLinenumber (null), this.pc, J.script.ScriptEvaluator.statementAsString (this.viewer, this.aatoken[this.pc], -9999, this.logMessages)) : "");
 });
 $_M(c$, "getCommand", 
 ($fz = function (pc, allThisLine, addSemi) {
@@ -303,8 +303,8 @@ var s = "";
 if (ichBegin < 0 || ichEnd <= ichBegin || ichEnd > this.$script.length) return "";
 try {
 s = this.$script.substring (ichBegin, ichEnd);
-if (s.indexOf ("\\\n") >= 0) s = JU.PT.rep (s, "\\\n", "  ");
-if (s.indexOf ("\\\r") >= 0) s = JU.PT.rep (s, "\\\r", "  ");
+if (s.indexOf ("\\\n") >= 0) s = JU.PT.simpleReplace (s, "\\\n", "  ");
+if (s.indexOf ("\\\r") >= 0) s = JU.PT.simpleReplace (s, "\\\r", "  ");
 if (s.length > 0 && !s.endsWith (";")) s += ";";
 } catch (e) {
 if (Clazz.exceptionOf (e, Exception)) {
@@ -317,14 +317,15 @@ return s;
 }, $fz.isPrivate = true, $fz), "~N,~B,~B");
 $_M(c$, "logDebugScript", 
 ($fz = function (ifLevel) {
-this.iToken = -9999;
-if (this.debugHigh) {
+if (this.logMessages) {
 if (this.st.length > 0) J.util.Logger.debug (this.st[0].toString ());
 for (var i = 1; i < this.slen; ++i) J.util.Logger.debug (this.st[i].toString ());
 
+}this.iToken = -9999;
+if (this.logMessages) {
 var strbufLog =  new JU.SB ();
 var s = (ifLevel > 0 ? "                          ".substring (0, ifLevel * 2) : "");
-strbufLog.append (s).append (J.script.ScriptEvaluator.statementAsString (this.viewer, this.st, this.iToken, this.debugHigh));
+strbufLog.append (s).append (J.script.ScriptEvaluator.statementAsString (this.viewer, this.st, this.iToken, this.logMessages));
 this.viewer.scriptStatus (strbufLog.toString ());
 } else {
 var cmd = this.getCommand (this.pc, false, false);
@@ -373,7 +374,7 @@ try {
 this.pushContext (null, "getAtomBitSet");
 var scr = "select (" + atomExpression + ")";
 scr = JU.PT.replaceAllCharacters (scr, "\n\r", "),(");
-scr = JU.PT.rep (scr, "()", "(none)");
+scr = JU.PT.simpleReplace (scr, "()", "(none)");
 if (this.compileScript (null, scr, false)) {
 this.st = this.aatoken[0];
 bs = this.atomExpression (this.st, 1, 0, false, false, true, true);
@@ -530,11 +531,11 @@ break;
 case 1048591:
 break out;
 case 3:
-rpn.addXNum (this.theToken);
+rpn.addXNum (J.script.SV.newV (3, this.theToken.value));
 break;
 case 1048614:
 case 2:
-rpn.addXNum (this.theToken);
+rpn.addXNum (J.script.SV.newI (this.theToken.intValue));
 break;
 case 135266319:
 if (this.tokAt (this.iToken + 1) == 269484048) {
@@ -586,15 +587,9 @@ this.ignoreError = false;
 i = this.iToken;
 break;
 case 1048586:
-if (this.tokAt (i + 1) == 4) {
-if (this.tokAt (i + 2) == 1048590) {
-v = (this.chk ?  new JU.BS () : this.getAtomBitSet (this.stringParameter (i + 1)));
-i += 2;
-break;
-}v = this.getHash (i);
-} else {
-v = this.getPointOrPlane (i, false, true, true, false, 3, 4);
-}i = this.iToken;
+if (this.tokAt (i + 1) == 4) v = this.getHash (i);
+ else v = this.getPointOrPlane (i, false, true, true, false, 3, 4);
+i = this.iToken;
 break;
 case 1048577:
 if (this.tokAt (i + 1) == 1048578) {
@@ -704,15 +699,11 @@ if (result == null) {
 if (!this.chk) rpn.dumpStacks ("null result");
 this.error (13);
 }if (result.tok == 135198) return result.value;
-if (this.chk) {
-if (returnBoolean) return Boolean.TRUE;
-if (returnString) return "";
-} else {
 if (returnBoolean) return Boolean.$valueOf (result.asBoolean ());
 if (returnString) {
 if (result.tok == 4) result.intValue = 2147483647;
 return result.asString ();
-}}switch (result.tok) {
+}switch (result.tok) {
 case 1048589:
 case 1048588:
 return Boolean.$valueOf (result.intValue == 1);
@@ -857,7 +848,7 @@ return "";
 case 135368713:
 userFunction = (opValue)[0];
 params = (opValue)[1];
-bsAtom = JU.BS.newN (atomCount);
+bsAtom = J.util.BSUtil.newBitSet (atomCount);
 tokenAtom = J.script.SV.newV (10, bsAtom);
 break;
 case 1112539150:
@@ -1197,8 +1188,8 @@ break;
 }
 this.setShapePropertyBs (0, prop, value, bs);
 return;
-case 1826248716:
-case 1288701959:
+case 1826248715:
+case 1288701960:
 if (tokenValue.tok != 7) sValue = J.script.SV.sValue (tokenValue);
 break;
 case 1087375365:
@@ -1246,7 +1237,7 @@ $_M(c$, "compileScript",
 function (filename, strScript, debugCompiler) {
 this.scriptFileName = filename;
 strScript = this.fixScriptPath (strScript, filename);
-this.restoreScriptContext (this.compiler.compile (filename, strScript, false, false, debugCompiler && J.util.Logger.debugging, false), false, false, false);
+this.restoreScriptContext (this.compiler.compile (filename, strScript, false, false, debugCompiler, false), false, false, false);
 this.isStateScript = (this.$script.indexOf ("# Jmol state version ") >= 0);
 this.forceNoAddHydrogens = (this.isStateScript && this.$script.indexOf ("pdbAddHydrogens") < 0);
 var s = this.$script;
@@ -1261,8 +1252,8 @@ if (filename != null && strScript.indexOf ("$SCRIPT_PATH$") >= 0) {
 var path = filename;
 var pt = Math.max (filename.lastIndexOf ("|"), filename.lastIndexOf ("/"));
 path = path.substring (0, pt + 1);
-strScript = JU.PT.rep (strScript, "$SCRIPT_PATH$/", path);
-strScript = JU.PT.rep (strScript, "$SCRIPT_PATH$", path);
+strScript = JU.PT.simpleReplace (strScript, "$SCRIPT_PATH$/", path);
+strScript = JU.PT.simpleReplace (strScript, "$SCRIPT_PATH$", path);
 }return strScript;
 }, $fz.isPrivate = true, $fz), "~S,~S");
 $_M(c$, "setScriptExtensions", 
@@ -1287,7 +1278,7 @@ $_M(c$, "compileScriptFileInternal",
 if (filename.toLowerCase ().indexOf ("javascript:") == 0) return this.compileScript (filename, this.viewer.jsEval (filename.substring (11)), this.debugScript);
 var data =  new Array (2);
 data[0] = filename;
-if (!this.viewer.getFileAsStringBin (data, true)) {
+if (!this.viewer.getFileAsStringBin (data)) {
 this.setErrorMessage ("io error reading " + data[0] + ": " + data[1]);
 return false;
 }if (("\n" + data[1]).indexOf ("\nJmolManifest.txt\n") >= 0) {
@@ -1297,13 +1288,13 @@ path = "|state.spt";
 filename += "|";
 } else {
 data[0] = filename += "|JmolManifest.txt";
-if (!this.viewer.getFileAsStringBin (data, true)) {
+if (!this.viewer.getFileAsStringBin (data)) {
 this.setErrorMessage ("io error reading " + data[0] + ": " + data[1]);
 return false;
 }path = J.io.JmolBinary.getManifestScriptPath (data[1]);
 }if (path != null && path.length > 0) {
 data[0] = filename = filename.substring (0, filename.lastIndexOf ("|")) + path;
-if (!this.viewer.getFileAsStringBin (data, true)) {
+if (!this.viewer.getFileAsStringBin (data)) {
 this.setErrorMessage ("io error reading " + data[0] + ": " + data[1]);
 return false;
 }}}this.scriptFileName = filename;
@@ -1641,7 +1632,7 @@ fixed[j] = J.script.T.tv (2, (v).intValue (), v);
 } else if (Clazz.instanceOf (v, Float)) {
 fixed[j] = J.script.T.tv (3, J.script.ScriptEvaluator.getFloatEncodedInt ("" + v), v);
 } else if (Clazz.instanceOf (v, String)) {
-if (!forceString && !isExpression) {
+if (!forceString) {
 if ((tok != 1085443 || j > 1 && this.st[1].tok != 537022465) && J.script.T.tokAttr (tok, 36864)) {
 v = this.getParameter (v, 1073742190);
 }if (Clazz.instanceOf (v, String)) {
@@ -1661,8 +1652,10 @@ fixed[j] = J.script.SV.newV (10, v);
 fixed[j] = J.script.SV.newV (8, v);
 } else if (Clazz.instanceOf (v, JU.P4)) {
 fixed[j] = J.script.SV.newV (9, v);
-} else if (Clazz.instanceOf (v, JU.M34)) {
-fixed[j] = J.script.SV.newV (Clazz.instanceOf (v, JU.M4) ? 12 : 11, v);
+} else if (Clazz.instanceOf (v, JU.M3)) {
+fixed[j] = J.script.SV.newV (11, v);
+} else if (Clazz.instanceOf (v, JU.M4)) {
+fixed[j] = J.script.SV.newV (12, v);
 } else if (Clazz.instanceOf (v, java.util.Map)) {
 fixed[j] = J.script.SV.newV (6, v);
 } else if (Clazz.instanceOf (v, JU.List)) {
@@ -1725,12 +1718,12 @@ this.thisContext.scriptLevel = -1;
 this.contextVariables =  new java.util.Hashtable ();
 if (token.contextVariables != null) for (var key, $key = token.contextVariables.keySet ().iterator (); $key.hasNext () && ((key = $key.next ()) || true);) J.script.ScriptCompiler.addContextVariable (this.contextVariables, key);
 
-}if (this.debugHigh || this.isCmdLine_c_or_C_Option) J.util.Logger.info ("-->>-------------".substring (0, Math.max (17, this.scriptLevel + 5)) + this.scriptLevel + " " + this.scriptFileName + " " + token + " " + this.thisContext.id);
+}if (this.debugScript || this.isCmdLine_c_or_C_Option) J.util.Logger.info ("-->>-------------".substring (0, Math.max (17, this.scriptLevel + 5)) + this.scriptLevel + " " + this.scriptFileName + " " + token + " " + this.thisContext.id);
 }, $fz.isPrivate = true, $fz), "J.script.ContextToken,~S");
 $_V(c$, "getScriptContext", 
 function (why) {
 var context =  new J.script.ScriptContext ();
-if (this.debugHigh) J.util.Logger.info ("creating context " + context.id + " for " + why);
+if (this.debugScript) J.util.Logger.info ("creating context " + context.id + " for " + why);
 context.scriptLevel = this.scriptLevel;
 context.parentContext = this.thisContext;
 context.contextPath = this.contextPath;
@@ -1770,13 +1763,13 @@ if (this.thisContext.scriptLevel > 0) this.scriptLevel = this.thisContext.script
 var scTemp = (isFlowCommand ? this.getScriptContext ("popFlow") : null);
 this.restoreScriptContext (this.thisContext, true, isFlowCommand, statementOnly);
 if (scTemp != null) this.restoreScriptContext (scTemp, true, false, true);
-if (this.debugHigh || this.isCmdLine_c_or_C_Option) J.util.Logger.info ("--<<-------------".substring (0, Math.max (17, this.scriptLevel + 5)) + this.scriptLevel + " " + this.scriptFileName + " " + (this.thisContext == null ? "" : "" + this.thisContext.id));
+if (this.debugScript || this.isCmdLine_c_or_C_Option) J.util.Logger.info ("--<<-------------".substring (0, Math.max (17, this.scriptLevel + 5)) + this.scriptLevel + " " + this.scriptFileName + " " + (this.thisContext == null ? "" : "" + this.thisContext.id));
 }, "~B,~B");
 $_M(c$, "restoreScriptContext", 
 function (context, isPopContext, isFlowCommand, statementOnly) {
 this.executing = !this.chk;
 if (context == null) return;
-if (this.debugHigh || this.isCmdLine_c_or_C_Option) J.util.Logger.info ("--<<-------------".substring (0, Math.max (17, this.scriptLevel + 5)) + this.scriptLevel + " " + this.scriptFileName + " isPop " + isPopContext + " " + context.id);
+if (this.debugScript || this.isCmdLine_c_or_C_Option) J.util.Logger.info ("--<<-------------".substring (0, Math.max (17, this.scriptLevel + 5)) + this.scriptLevel + " " + this.scriptFileName + " isPop " + isPopContext + " " + context.id);
 if (!isFlowCommand) {
 this.st = context.statement;
 this.slen = context.statementLength;
@@ -1873,10 +1866,6 @@ $_M(c$, "invArg",
 ($fz = function () {
 this.error (22);
 }, $fz.isPrivate = true, $fz));
-$_M(c$, "bad", 
-function () {
-this.error (2);
-});
 $_M(c$, "error", 
 function (iError) {
 this.errorOrWarn (iError, null, null, null, false);
@@ -2097,10 +2086,10 @@ break;
 if (msg.indexOf ("{0}") < 0) {
 if (value != null) msg += ": " + value;
 } else {
-msg = JU.PT.rep (msg, "{0}", value);
-if (msg.indexOf ("{1}") >= 0) msg = JU.PT.rep (msg, "{1}", more);
+msg = JU.PT.simpleReplace (msg, "{0}", value);
+if (msg.indexOf ("{1}") >= 0) msg = JU.PT.simpleReplace (msg, "{1}", more);
  else if (more != null) msg += ": " + more;
-if (msg.indexOf ("{2}") >= 0) msg = JU.PT.rep (msg, "{2}", more);
+if (msg.indexOf ("{2}") >= 0) msg = JU.PT.simpleReplace (msg, "{2}", more);
 }if (doTranslate) J.i18n.GT.setDoTranslate (true);
 return msg;
 }, "~N,~S,~S,~S,~B");
@@ -2429,7 +2418,7 @@ break;
 case 4:
 var s = value;
 if (s.indexOf ("({") == 0) {
-var bs = JU.BS.unescape (s);
+var bs = J.util.Escape.uB (s);
 if (bs != null) {
 rpn.addXBs (bs);
 break;
@@ -2458,7 +2447,7 @@ case 1048588:
 rpn.addXVar (J.script.SV.newT (instruction));
 break;
 case 1114638363:
-rpn.addXBs (J.util.BSUtil.copy (this.viewer.getSelectedAtoms ()));
+rpn.addXBs (J.util.BSUtil.copy (this.viewer.getSelectionSet (false)));
 break;
 case 3145770:
 rpn.addXBs (J.util.BSUtil.copy (this.viewer.getHiddenSet ()));
@@ -2478,7 +2467,7 @@ refreshed = true;
 rpn.addXBs (this.viewer.getVisibleSet ());
 break;
 case 3145766:
-if (!this.chk && allowRefresh) this.refresh (false);
+if (!this.chk && allowRefresh) this.refresh ();
 rpn.addXBs (this.viewer.getClickableSet ());
 break;
 case 1048608:
@@ -2522,14 +2511,14 @@ case 1048609:
 rpn.addXBs (this.getAtomBits (instruction.tok, Integer.$valueOf (instruction.intValue)));
 break;
 case 1048614:
-if (isInMath) rpn.addXNum (instruction);
+if (isInMath) rpn.addXNum (J.script.SV.newI (instruction.intValue));
  else rpn.addXBs (this.getAtomBits (1048614, Integer.$valueOf (J.script.ScriptEvaluator.getSeqCode (instruction))));
 break;
 case 1048615:
 if (isInMath) {
-rpn.addXNum (instruction);
+rpn.addXNum (J.script.SV.newI (instruction.intValue));
 rpn.addOp (J.script.T.tokenMinus);
-rpn.addXNum (code[++pc]);
+rpn.addXNum (J.script.SV.newI (code[++pc].intValue));
 break;
 }var chainID = (pc + 3 < code.length && code[pc + 2].tok == 269484160 && code[pc + 3].tok == 1048609 ? code[pc + 3].intValue : -1);
 rpn.addXBs (this.getAtomBits (1048615, [J.script.ScriptEvaluator.getSeqCode (instruction), J.script.ScriptEvaluator.getSeqCode (code[++pc]), chainID]));
@@ -2547,7 +2536,7 @@ case 1613758476:
 case 3145730:
 case 1115297793:
 case 1613758488:
-case 137363467:
+case 137363468:
 case 3145735:
 case 3145736:
 case 3145738:
@@ -2645,7 +2634,7 @@ rpn.addXBs (isIntProperty ? this.compareInt (tokWhat, tokOperator, comparisonVal
 break;
 case 3:
 case 2:
-rpn.addXNum (instruction);
+rpn.addXNum (J.script.SV.newT (instruction));
 break;
 case 10:
 var bs1 = J.util.BSUtil.copy (value);
@@ -2668,7 +2657,8 @@ break;
 }if (Clazz.instanceOf (val, String)) val = this.getStringObjectAsVariable (val, null);
 if (Clazz.instanceOf (val, JU.List)) {
 var bs = J.script.SV.unEscapeBitSetArray (val, true);
-val = (bs == null ? "" : val);
+if (bs == null) val = value;
+ else val = bs;
 }if (Clazz.instanceOf (val, String)) val = this.lookupIdentifierValue (value);
 rpn.addXObj (val);
 break;
@@ -2685,8 +2675,10 @@ this.expressionResult = (this.chk ?  new JU.BS () : this.getAtomBitSet (this.exp
 }if (!mustBeBitSet && !(Clazz.instanceOf (this.expressionResult, JU.BS))) return null;
 var bs = (Clazz.instanceOf (this.expressionResult, JU.BS) ? this.expressionResult :  new JU.BS ());
 this.isBondSet = (Clazz.instanceOf (this.expressionResult, J.modelset.BondSet));
-if (!this.isBondSet && this.viewer.excludeAtoms (bs, ignoreSubset).length () > this.viewer.getAtomCount ()) bs.clearAll ();
-if (this.tempStatement != null) {
+if (!this.isBondSet) {
+this.viewer.excludeAtoms (bs, ignoreSubset);
+if (bs.length () > this.viewer.getAtomCount ()) bs.clearAll ();
+}if (this.tempStatement != null) {
 this.st = this.tempStatement;
 this.tempStatement = null;
 }return bs;
@@ -2720,7 +2712,7 @@ $_M(c$, "compareString",
 var bs =  new JU.BS ();
 var atoms = this.viewer.modelSet.atoms;
 var atomCount = this.viewer.getAtomCount ();
-var isCaseSensitive = (tokWhat == 1087373316 && this.viewer.getBoolean (603979823));
+var isCaseSensitive = (tokWhat == 1087373316 && this.viewer.getBoolean (603979822));
 if (!isCaseSensitive) comparisonString = comparisonString.toLowerCase ();
 for (var i = atomCount; --i >= 0; ) {
 var propertyString = J.modelset.Atom.atomPropertyString (this.viewer, atoms[i], tokWhat);
@@ -2780,7 +2772,7 @@ throw e;
 }
 }
 }
-bs = JU.BS.newN (atomCount);
+bs = J.util.BSUtil.newBitSet (atomCount);
 for (var i = 0; i < atomCount; ++i) {
 var match = false;
 var atom = atoms[i];
@@ -2815,10 +2807,7 @@ if (bitsetComparator != 269484435 && bitsetComparator != 269484434) continue;
 if (comparisonValue > 0 && comparisonValue <= nOps && !propertyBitSet.get (comparisonValue)) {
 bs.set (i);
 }continue;
-}var bs1 = J.util.BSUtil.copy (propertyBitSet);
-bs1.clearBits (nOps, bs1.length ());
-propertyBitSet = bs1;
-}switch (bitsetComparator) {
+}}switch (bitsetComparator) {
 case 269484435:
 imax = comparisonValue - 1;
 break;
@@ -2917,7 +2906,7 @@ function (length) {
 if (length >= 0) return this.checkLengthErrorPt (length, 0);
 if (this.slen > -length) {
 this.iToken = -length;
-this.bad ();
+this.error (2);
 }return this.slen;
 }, "~N");
 $_M(c$, "checkLengthErrorPt", 
@@ -2930,13 +2919,13 @@ this.error (errorPt > 0 ? 22 : 2);
 $_M(c$, "checkLength23", 
 function () {
 this.iToken = this.slen;
-if (this.slen != 2 && this.slen != 3) this.bad ();
+if (this.slen != 2 && this.slen != 3) this.error (2);
 return this.slen;
 });
 $_M(c$, "checkLength34", 
 ($fz = function () {
 this.iToken = this.slen;
-if (this.slen != 3 && this.slen != 4) this.bad ();
+if (this.slen != 3 && this.slen != 4) this.error (2);
 return this.slen;
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "getToken", 
@@ -3083,7 +3072,7 @@ this.iToken = i;
 switch (this.tokAt (i)) {
 case 4:
 s = J.script.SV.sValue (this.st[i]);
-s = JU.PT.replaceWithCharacter (s, "{},[]\"'", ' ');
+s = JU.PT.replaceAllCharacter (s, "{},[]\"'", ' ');
 fparams = JU.PT.parseFloatArray (s);
 n = fparams.length;
 break;
@@ -3676,7 +3665,7 @@ this.executionPaused = true;
 return true;
 }if (J.util.Logger.debugging) {
 J.util.Logger.debug ("script execution paused at command " + (this.pc + 1) + " level " + this.scriptLevel + ": " + this.thisCommand);
-}this.refresh (false);
+}this.refresh ();
 while (this.executionPaused) {
 this.viewer.popHoldRepaint ("pause \u0001## REPAINT_IGNORE ##");
 var script = this.viewer.getInsertedCommand ();
@@ -3722,13 +3711,13 @@ this.viewer.scriptStatus ("script execution " + (this.$error || this.executionSt
 $_M(c$, "doDelay", 
 ($fz = function (millis) {
 if (!this.useThreads ()) return;
-if (this.isJS) throw  new J.script.ScriptInterruption (this, "delay", millis);
+if (this.isJS && this.allowJSThreads) throw  new J.script.ScriptInterruption (this, "delay", millis);
 this.delayScript (millis);
 }, $fz.isPrivate = true, $fz), "~N");
 $_M(c$, "dispatchCommands", 
 function (isSpt, fromFunc) {
 if (this.sm == null) this.sm = this.viewer.getShapeManager ();
-this.debugScript = this.debugHigh = false;
+this.debugScript = this.logMessages = false;
 if (!this.chk) this.setDebugging ();
 if (this.pcEnd == 0) this.pcEnd = 2147483647;
 if (this.lineEnd == 0) this.lineEnd = 2147483647;
@@ -3755,14 +3744,14 @@ var isForCheck = false;
 var vProcess = null;
 var lastTime = System.currentTimeMillis ();
 for (; this.pc < this.aatoken.length && this.pc < this.pcEnd; this.pc++) {
-if (this.isJS && this.useThreads () && !fromFunc) {
+if (!this.chk && this.isJS && this.useThreads () && !fromFunc) {
 if (!this.executionPaused && System.currentTimeMillis () - lastTime > 1000) {
 this.pc--;
 this.doDelay (-1);
 }lastTime = System.currentTimeMillis ();
 }if (!this.chk && !this.checkContinue ()) break;
 if (this.lineNumbers[this.pc] > this.lineEnd) break;
-if (this.debugHigh) {
+if (this.logMessages) {
 var timeBegin = 0;
 timeBegin = System.currentTimeMillis ();
 this.viewer.scriptStatus ("Eval.dispatchCommands():" + timeBegin);
@@ -3797,7 +3786,7 @@ if (this.slen == 1 && this.st[0].tok != 135368713 && this.st[0].tok != 102436) c
 } else {
 if (this.debugScript) this.logDebugScript (0);
 if (this.scriptLevel == 0 && this.viewer.global.logCommands) this.viewer.log (this.thisCommand);
-if (this.debugHigh && this.theToken != null) J.util.Logger.debug (this.theToken.toString ());
+if (this.logMessages && this.theToken != null) J.util.Logger.debug (this.theToken.toString ());
 }if (this.theToken == null) continue;
 if (J.script.T.tokAttr (this.theToken.tok, 135168)) this.processShapeCommand (this.theToken.tok);
  else switch (this.theToken.tok) {
@@ -3838,6 +3827,9 @@ break;
 case 4097:
 this.animation ();
 break;
+case 4098:
+this.assign ();
+break;
 case 1610616835:
 this.background (1);
 break;
@@ -3847,14 +3839,26 @@ break;
 case 4101:
 this.bondorder ();
 break;
+case 135270423:
+this.cache ();
+break;
 case 1069064:
 this.cd ();
 break;
 case 12289:
 this.center (1);
 break;
+case 4105:
+this.centerAt ();
+break;
 case 1766856708:
 this.color ();
+break;
+case 4106:
+this.connect (1);
+break;
+case 528395:
+this.console ();
 break;
 case 1060866:
 this.define ();
@@ -3899,7 +3903,7 @@ case 135368713:
 case 1073741824:
 this.$function ();
 break;
-case 1276121098:
+case 135270410:
 this.getProperty ();
 break;
 case 20482:
@@ -3959,7 +3963,7 @@ case 4165:
 this.undoRedoMove ();
 break;
 case 266284:
-this.refresh (true);
+this.refresh ();
 break;
 case 4141:
 this.reset ();
@@ -4009,6 +4013,9 @@ break;
 case 266298:
 if (this.pause ()) this.stepPausedExecution ();
 break;
+case 528443:
+this.stereo ();
+break;
 case 1641025539:
 this.structure ();
 break;
@@ -4042,35 +4049,17 @@ break;
 case 4170:
 this.zoom (true);
 break;
-default:
-this.checkExtension (this.theToken.tok);
-}
-this.setCursorWait (false);
-if (this.executionStepping) {
-this.executionPaused = (this.isCommandDisplayable (this.pc + 1));
-}}
-}, $fz.isPrivate = true, $fz), "~B");
-$_M(c$, "checkExtension", 
-($fz = function (tok) {
-switch (tok) {
-case 4098:
-case 135270423:
 case 4102:
 case 4103:
-case 4105:
 case 135270405:
 case 1095766024:
-case 4106:
-case 528395:
-case 1612189718:
-case 528443:
 case 1052700:
 case 4126:
 case 1276121113:
 case 4133:
 case 135270418:
 case 1052714:
-case 135270408:
+case 135270407:
 case 4131:
 case 4148:
 case 135270422:
@@ -4079,7 +4068,31 @@ break;
 default:
 this.error (47);
 }
-}, $fz.isPrivate = true, $fz), "~N");
+this.setCursorWait (false);
+if (this.executionStepping) {
+this.executionPaused = (this.isCommandDisplayable (this.pc + 1));
+}}
+}, $fz.isPrivate = true, $fz), "~B");
+$_M(c$, "cache", 
+($fz = function () {
+var tok = this.tokAt (1);
+var fileName = null;
+var n = 2;
+switch (tok) {
+case 1276118017:
+case 1073742119:
+fileName = this.optParameterAsString (n++);
+case 1073741882:
+this.checkLength (n);
+if (!this.chk) {
+if ("all".equals (fileName)) fileName = null;
+var nBytes = this.viewer.cacheFileByName (fileName, tok == 1276118017);
+this.showString (nBytes < 0 ? "cache cleared" : nBytes + " bytes " + (tok == 1276118017 ? " cached" : " removed"));
+}break;
+default:
+this.invArg ();
+}
+}, $fz.isPrivate = true, $fz));
 $_M(c$, "setCursorWait", 
 function (TF) {
 if (!this.chk) this.viewer.setCursor (TF ? 3 : 0);
@@ -4133,7 +4146,7 @@ break;
 case 135180:
 iShape = 24;
 break;
-case 1826248716:
+case 1826248715:
 iShape = 5;
 break;
 case 135182:
@@ -4220,7 +4233,7 @@ case 1113200651:
 case 1113200652:
 this.setAtomShapeSize (iShape, (tok == 1113200646 ? -1.0 : 1));
 return;
-case 1826248716:
+case 1826248715:
 this.label (1);
 return;
 case 135198:
@@ -4263,10 +4276,6 @@ this.getExtension ().dispatch (iShape, false, this.st);
 return;
 }
 }, $fz.isPrivate = true, $fz), "~N");
-$_V(c$, "evaluateParallel", 
-function (context, shapeManager) {
-return this.getExtension ().evaluateParallel (context, shapeManager);
-}, "J.script.ScriptContext,J.viewer.ShapeManager");
 $_M(c$, "getExtension", 
 function () {
 return (this.scriptExt == null ? (this.scriptExt = J.api.Interface.getOptionInterface ("scriptext.ScriptExt")).init (this) : this.scriptExt);
@@ -4351,23 +4360,18 @@ if (!this.chk) this.pc = pt - 1;
 if (this.slen > 1) this.intParameter (this.checkLast (1));
 break;
 case 135369224:
-var cmdToken = this.theToken;
+var token = this.theToken;
 var pts =  Clazz.newIntArray (2, 0);
 var j = 0;
 var bsOrList = null;
-var key = null;
 for (var i = 1, nSkip = 0; i < this.slen && j < 2; i++) {
-switch (tok = this.tokAt (i)) {
+switch (this.tokAt (i)) {
 case 1048591:
 if (nSkip > 0) nSkip--;
  else pts[j++] = i;
 break;
 case 1073741980:
-key = this.parameterAsString (i - 1);
-if (isForCheck) {
-i = this.slen;
-continue;
-}nSkip -= 2;
+nSkip -= 2;
 if (this.tokAt (++i) == 1048577 || this.tokAt (i) == 10) {
 bsOrList = this.atomExpressionAt (i);
 if (this.isBondSet) bsOrList =  new J.modelset.BondSet (bsOrList);
@@ -4392,39 +4396,44 @@ nSkip += 2;
 break;
 }
 }
-var isMinusMinus = false;
-if (key == null) {
 if (isForCheck) {
 j = (bsOrList == null ? pts[1] + 1 : 2);
 } else {
-this.pushContext (cmdToken, "FOR");
+this.pushContext (token, "FOR");
 j = 2;
 }if (this.tokAt (j) == 36868) j++;
-key = this.parameterAsString (j);
-isMinusMinus = key.equals ("--") || key.equals ("++");
-if (isMinusMinus) key = this.parameterAsString (++j);
+var key = this.parameterAsString (j);
+var isMinusMinus = key.equals ("--") || key.equals ("++");
+if (isMinusMinus) {
+key = this.parameterAsString (++j);
 }var v = null;
-if (tok == 1073741980 || J.script.T.tokAttr (this.tokAt (j), 1073741824) || (v = this.getContextVariableAsVariable (key)) != null) {
-if (tok != 1073741980 && !isMinusMinus && this.getToken (++j).tok != 269484436) this.invArg ();
-if (tok == 1073741980) {
-isOK = true;
-if (!isForCheck) this.pushContext (cmdToken, "FOR");
-var t = this.getForVar (key);
-v = this.getForVar (key + "/value");
-if (isForCheck) {
-if (t.isModified ()) isOK = false;
- else if (v.tok == 7) isOK = (++v.intValue <= v.getList ().size ());
- else if ((v.value).nextSetBit ((j = (v.value).nextSetBit (0)) + 1) < 0) isOK = false;
- else (v.value).clear (j);
-} else {
-v.setv (J.script.SV.getVariable (Clazz.instanceOf (bsOrList, JU.BS) ? J.util.BSUtil.copy (bsOrList) : bsOrList));
-v.intValue = 1;
-t.setModified (false);
-}if (isOK) t.setv (J.script.SV.selectItemVar (v));
-} else {
+if (J.script.T.tokAttr (this.tokAt (j), 1073741824) || (v = this.getContextVariableAsVariable (key)) != null) {
+if (bsOrList == null && !isMinusMinus && this.getToken (++j).tok != 269484436) this.invArg ();
+if (bsOrList == null) {
 if (isMinusMinus) j -= 2;
 this.setVariable (++j, this.slen - 1, key, 0);
-}}if (tok != 1073741980) isOK = this.parameterExpressionBoolean (pts[0] + 1, pts[1]);
+} else {
+isOK = true;
+var key_incr = (key + "_incr");
+if (v == null) v = this.getContextVariableAsVariable (key_incr);
+if (v == null) {
+if (key.startsWith ("_")) this.invArg ();
+v = this.viewer.getOrSetNewVariable (key_incr, true);
+}if (!isForCheck || v.tok != 10 && v.tok != 7 || v.intValue == 2147483647) {
+if (isForCheck) {
+isOK = false;
+} else {
+v.setv (J.script.SV.getVariable (bsOrList), false);
+v.intValue = 1;
+}} else {
+v.intValue++;
+}isOK = isOK && (Clazz.instanceOf (bsOrList, JU.BS) ? J.script.SV.bsSelectVar (v).cardinality () == 1 : v.intValue <= v.getList ().size ());
+if (isOK) {
+v = J.script.SV.selectItemVar (v);
+var t = this.getContextVariableAsVariable (key);
+if (t == null) t = this.viewer.getOrSetNewVariable (key, true);
+t.setv (v, false);
+}}}if (bsOrList == null) isOK = this.parameterExpressionBoolean (pts[0] + 1, pts[1]);
 pt++;
 if (!isOK) this.popContext (true, false);
 isForCheck = false;
@@ -4461,15 +4470,6 @@ break;
 if (!isOK && !this.chk) this.pc = Math.abs (pt) - 1;
 return isForCheck;
 }, $fz.isPrivate = true, $fz), "~N,~B,JU.List");
-$_M(c$, "getForVar", 
-($fz = function (key) {
-var t = this.getContextVariableAsVariable (key);
-if (t == null) {
-if (key.startsWith ("_")) this.invArg ();
-if (key.indexOf ("/") >= 0) this.contextVariables.put (key, t = J.script.SV.newI (0));
- else t = this.viewer.getOrSetNewVariable (key, true);
-}return t;
-}, $fz.isPrivate = true, $fz), "~S");
 $_M(c$, "gotoCmd", 
 ($fz = function (strTo) {
 var pcTo = (strTo == null ? this.aatoken.length - 1 : -1);
@@ -4530,22 +4530,17 @@ if (pt < 0) {
 this.getContextVariableAsVariable ("_breakval").intValue = -pt;
 this.pcEnd = this.pc;
 return;
-}var ptEnd = Math.abs (this.aatoken[pt][0].intValue);
+}this.pc = Math.abs (this.aatoken[pt][0].intValue);
 var tok = this.aatoken[pt][0].tok;
 if (tok == 102411 || tok == 102413) {
-this.theToken = this.aatoken[ptEnd--][0];
+this.theToken = this.aatoken[this.pc--][0];
 var ptNext = Math.abs (this.theToken.intValue);
 if (this.theToken.tok != 1150985) this.theToken.intValue = -ptNext;
 } else {
-this.pc = -1;
-while (this.pc != pt && this.thisContext != null) {
 while (this.thisContext != null && !J.script.ScriptCompiler.isBreakableContext (this.thisContext.token.tok)) this.popContext (true, false);
 
-this.pc = this.thisContext.pc;
 this.popContext (true, false);
-}
-}this.pc = ptEnd;
-}, $fz.isPrivate = true, $fz), "~N");
+}}, $fz.isPrivate = true, $fz), "~N");
 $_M(c$, "addProcess", 
 ($fz = function (vProcess, pc, pt) {
 if (this.parallelProcessor == null) return;
@@ -4614,7 +4609,7 @@ var dSlab = this.floatParameter (8);
 var floatSecondsTotal = this.floatParameter (9);
 var fps = (this.slen == 11 ? this.intParameter (10) : 30);
 if (this.chk) return;
-this.refresh (false);
+this.refresh ();
 if (!this.useThreads ()) floatSecondsTotal = 0;
 this.viewer.move (this, dRot, dZoom, dTrans, dSlab, floatSecondsTotal, fps);
 if (floatSecondsTotal > 0 && this.isJS) throw  new J.script.ScriptInterruption (this, "move", 1);
@@ -4629,7 +4624,7 @@ if (this.slen == 2 && this.isFloatParameter (1)) {
 floatSecondsTotal = this.floatParameter (1);
 if (this.chk) return;
 if (!this.useThreads ()) floatSecondsTotal = 0;
-if (floatSecondsTotal > 0) this.refresh (false);
+if (floatSecondsTotal > 0) this.refresh ();
 this.viewer.moveTo (this, floatSecondsTotal, null, J.viewer.JC.axisZ, 0, null, 100, 0, 0, 0, null, NaN, NaN, NaN, NaN, NaN, NaN);
 if (this.isJS && floatSecondsTotal > 0 && this.viewer.global.waitForMoveTo) throw  new J.script.ScriptInterruption (this, "moveTo", 1);
 return;
@@ -4662,7 +4657,7 @@ break;
 case 135270418:
 var q;
 var isMolecular = false;
-if (this.tokAt (++i) == 1073742028) {
+if (this.tokAt (++i) == 1073742029) {
 isMolecular = true;
 i++;
 }if (this.tokAt (i) == 10 || this.tokAt (i) == 1048577) {
@@ -4766,7 +4761,7 @@ if (!isChange && Math.abs (cameraY - this.viewer.getCamera ().y) >= 0.01) isChan
 }}}this.checkLength (i);
 if (this.chk) return;
 if (!isChange) floatSecondsTotal = 0;
-if (floatSecondsTotal > 0) this.refresh (false);
+if (floatSecondsTotal > 0) this.refresh ();
 if (!this.useThreads ()) floatSecondsTotal = 0;
 if (cameraDepth == 0) {
 cameraDepth = cameraX = cameraY = NaN;
@@ -4790,6 +4785,281 @@ order = J.script.ScriptEvaluator.getPartialBondOrderFromFloatEncodedInt (this.st
 }}
 this.setShapeProperty (1, "bondOrder", Integer.$valueOf (order));
 }, $fz.isPrivate = true, $fz));
+$_M(c$, "console", 
+($fz = function () {
+switch (this.getToken (1).tok) {
+case 1048588:
+if (!this.chk) this.viewer.showConsole (false);
+break;
+case 1048589:
+if (!this.chk) this.viewer.showConsole (true);
+break;
+case 1073741882:
+if (!this.chk) this.viewer.clearConsole ();
+break;
+case 135270422:
+this.showString (this.stringParameter (2));
+break;
+default:
+this.invArg ();
+}
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "centerAt", 
+($fz = function () {
+var relativeTo = null;
+switch (this.getToken (1).tok) {
+case 1073741826:
+relativeTo = "absolute";
+break;
+case 96:
+relativeTo = "average";
+break;
+case 1679429641:
+relativeTo = "boundbox";
+break;
+default:
+this.invArg ();
+}
+var pt = JU.P3.new3 (0, 0, 0);
+if (this.slen == 5) {
+pt.x = this.floatParameter (2);
+pt.y = this.floatParameter (3);
+pt.z = this.floatParameter (4);
+} else if (this.isCenterParameter (2)) {
+pt = this.centerParameter (2);
+this.checkLast (this.iToken);
+} else {
+this.checkLength (2);
+}if (!this.chk) this.viewer.setCenterAt (relativeTo, pt);
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "stereo", 
+($fz = function () {
+var stereoMode = J.constant.EnumStereoMode.DOUBLE;
+var degrees = -5;
+var degreesSeen = false;
+var colors = null;
+var colorpt = 0;
+for (var i = 1; i < this.slen; ++i) {
+if (this.isColorParam (i)) {
+if (colorpt > 1) this.error (2);
+if (colorpt == 0) colors =  Clazz.newIntArray (2, 0);
+if (!degreesSeen) degrees = 3;
+colors[colorpt] = this.getArgbParam (i);
+if (colorpt++ == 0) colors[1] = ~colors[0];
+i = this.iToken;
+continue;
+}switch (this.getToken (i).tok) {
+case 1048589:
+this.checkLast (this.iToken = 1);
+this.iToken = 1;
+break;
+case 1048588:
+this.checkLast (this.iToken = 1);
+stereoMode = J.constant.EnumStereoMode.NONE;
+break;
+case 2:
+case 3:
+degrees = this.floatParameter (i);
+degreesSeen = true;
+break;
+case 1073741824:
+if (!degreesSeen) degrees = 3;
+stereoMode = J.constant.EnumStereoMode.getStereoMode (this.parameterAsString (i));
+if (stereoMode != null) break;
+default:
+this.invArg ();
+}
+}
+if (this.chk) return;
+this.viewer.setStereoMode (colors, stereoMode, degrees);
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "connect", 
+($fz = function (index) {
+var distances =  Clazz.newFloatArray (2, 0);
+var atomSets =  new Array (2);
+atomSets[0] = atomSets[1] = this.viewer.getSelectionSet (false);
+var radius = NaN;
+this.colorArgb[0] = -2147483648;
+var distanceCount = 0;
+var bondOrder = 131071;
+var bo;
+var operation = 1073742026;
+var isDelete = false;
+var haveType = false;
+var haveOperation = false;
+var translucentLevel = 3.4028235E38;
+var isColorOrRadius = false;
+var nAtomSets = 0;
+var nDistances = 0;
+var bsBonds =  new JU.BS ();
+var isBonds = false;
+var expression2 = 0;
+var ptColor = 0;
+var energy = 0;
+var addGroup = false;
+if (this.slen == 1) {
+if (!this.chk) this.viewer.rebondState (this.isStateScript);
+return;
+}for (var i = index; i < this.slen; ++i) {
+switch (this.getToken (i).tok) {
+case 1048589:
+case 1048588:
+this.checkLength (2);
+if (!this.chk) this.viewer.rebondState (this.isStateScript);
+return;
+case 2:
+case 3:
+if (nAtomSets > 0) {
+if (haveType || isColorOrRadius) this.error (23);
+bo = J.util.JmolEdge.getBondOrderFromFloat (this.floatParameter (i));
+if (bo == 131071) this.invArg ();
+bondOrder = bo;
+haveType = true;
+break;
+}if (++nDistances > 2) this.error (2);
+var dist = this.floatParameter (i);
+if (this.tokAt (i + 1) == 269484210) {
+dist = -dist / 100;
+i++;
+}distances[distanceCount++] = dist;
+break;
+case 10:
+case 1048577:
+if (nAtomSets > 2 || isBonds && nAtomSets > 0) this.error (2);
+if (haveType || isColorOrRadius) this.error (23);
+atomSets[nAtomSets++] = this.atomExpressionAt (i);
+isBonds = this.isBondSet;
+if (nAtomSets == 2) {
+var pt = this.iToken;
+for (var j = i; j < pt; j++) if (this.tokAt (j) == 1073741824 && this.parameterAsString (j).equals ("_1")) {
+expression2 = i;
+break;
+}
+this.iToken = pt;
+}i = this.iToken;
+break;
+case 1087373318:
+addGroup = true;
+break;
+case 1766856708:
+case 603979967:
+case 1073742074:
+isColorOrRadius = true;
+translucentLevel = this.getColorTrans (i, false);
+i = this.iToken;
+break;
+case 1074790662:
+var isAuto = (this.tokAt (2) == 1073741852);
+this.checkLength (isAuto ? 3 : 2);
+if (!this.chk) this.viewer.setPdbConectBonding (isAuto, this.isStateScript);
+return;
+case 1073741830:
+case 1073741852:
+case 1073741904:
+case 1073742025:
+case 1073742026:
+haveOperation = true;
+if (++i != this.slen) this.error (23);
+operation = this.theTok;
+if (this.theTok == 1073741852 && !(bondOrder == 131071 || bondOrder == 2048 || bondOrder == 515)) this.invArg ();
+break;
+case 1708058:
+if (!isColorOrRadius) {
+this.colorArgb[0] = 0xFFFFFF;
+translucentLevel = 0.5;
+radius = this.viewer.getFloat (570425406);
+isColorOrRadius = true;
+}if (!haveOperation) operation = 1073742026;
+haveOperation = true;
+case 1073741824:
+if (this.isColorParam (i)) {
+ptColor = -i;
+break;
+}case 1076887572:
+case 1612189718:
+var cmd = this.parameterAsString (i);
+if ((bo = J.script.ScriptEvaluator.getBondOrderFromString (cmd)) == 131071) {
+this.invArg ();
+}if (haveType) this.error (18);
+haveType = true;
+switch (bo) {
+case 33:
+switch (this.tokAt (i + 1)) {
+case 3:
+bo = J.script.ScriptEvaluator.getPartialBondOrderFromFloatEncodedInt (this.st[++i].intValue);
+break;
+case 2:
+bo = this.intParameter (++i);
+break;
+}
+break;
+case 2048:
+if (this.tokAt (i + 1) == 2) {
+bo = (this.intParameter (++i) << 11);
+energy = this.floatParameter (++i);
+}break;
+}
+bondOrder = bo;
+break;
+case 1666189314:
+radius = this.floatParameter (++i);
+isColorOrRadius = true;
+break;
+case 1048587:
+case 12291:
+if (++i != this.slen) this.error (23);
+operation = 12291;
+isDelete = true;
+isColorOrRadius = false;
+break;
+default:
+ptColor = i;
+break;
+}
+if (i > 0) {
+if (ptColor == -i || ptColor == i && this.isColorParam (i)) {
+isColorOrRadius = true;
+this.colorArgb[0] = this.getArgbParam (i);
+i = this.iToken;
+} else if (ptColor == i) {
+this.invArg ();
+}}}
+if (this.chk) return;
+if (distanceCount < 2) {
+if (distanceCount == 0) distances[0] = 1.0E8;
+distances[1] = distances[0];
+distances[0] = 0.1;
+}if (isColorOrRadius) {
+if (!haveType) bondOrder = 65535;
+if (!haveOperation) operation = 1073742025;
+}var nNew = 0;
+var nModified = 0;
+var result;
+if (expression2 > 0) {
+var bs =  new JU.BS ();
+this.definedAtomSets.put ("_1", bs);
+var bs0 = atomSets[0];
+for (var atom1 = bs0.nextSetBit (0); atom1 >= 0; atom1 = bs0.nextSetBit (atom1 + 1)) {
+bs.set (atom1);
+result = this.viewer.makeConnections (distances[0], distances[1], bondOrder, operation, bs, this.atomExpressionAt (expression2), bsBonds, isBonds, false, 0);
+nNew += Math.abs (result[0]);
+nModified += result[1];
+bs.clear (atom1);
+}
+} else {
+result = this.viewer.makeConnections (distances[0], distances[1], bondOrder, operation, atomSets[0], atomSets[1], bsBonds, isBonds, addGroup, energy);
+nNew += Math.abs (result[0]);
+nModified += result[1];
+}if (isDelete) {
+if (!(this.tQuiet || this.scriptLevel > this.scriptReportingLevel)) this.scriptStatusOrBuffer (J.i18n.GT.i (J.i18n.GT._ ("{0} connections deleted"), nModified));
+return;
+}if (isColorOrRadius) {
+this.viewer.selectBonds (bsBonds);
+if (!Float.isNaN (radius)) this.setShapeSizeBs (1, Math.round (radius * 2000), null);
+this.finalizeObject (1, this.colorArgb[0], translucentLevel, 0, false, null, 0, bsBonds);
+this.viewer.selectBonds (null);
+}if (!(this.tQuiet || this.scriptLevel > this.scriptReportingLevel)) this.scriptStatusOrBuffer (J.i18n.GT.o (J.i18n.GT._ ("{0} new bonds; {1} modified"), [Integer.$valueOf (nNew), Integer.$valueOf (nModified)]));
+}, $fz.isPrivate = true, $fz), "~N");
 $_M(c$, "getTranslucentLevel", 
 ($fz = function (i) {
 var f = this.floatParameter (i);
@@ -4935,14 +5205,13 @@ case 1114638362:
 case 1087373322:
 case 1073741992:
 case 1095761936:
-case 1073742029:
+case 1073742030:
 case 1048587:
 case 1073742074:
 case 1112541196:
 case 1095761937:
 case 1716520985:
 case 1073742116:
-case 1073742110:
 case 1113200651:
 case 1073742144:
 case 1112539150:
@@ -5004,14 +5273,13 @@ case 1073741824:
 case 1613758476:
 var str = this.parameterAsString (1);
 if (this.checkToken (2)) {
-argb = this.getToken (2).tok;
-switch (argb) {
-case 1048587:
-argb = 1073741992;
-break;
-case 1073741992:
+switch (this.getToken (2).tok) {
 case 1073742116:
-case 1073742110:
+argb = 1073742116;
+break;
+case 1048587:
+case 1073741992:
+argb = 1073741992;
 break;
 default:
 argb = this.getArgbParam (2);
@@ -5134,7 +5402,7 @@ var isColorIndex = (isByElement || name.indexOf ("byresidue") == 0);
 var pal = (isColorIndex || isIsosurface ? J.constant.EnumPalette.PROPERTY : tok == 1113200651 ? J.constant.EnumPalette.CPK : J.constant.EnumPalette.getPalette (name));
 if (pal === J.constant.EnumPalette.UNKNOWN || (pal === J.constant.EnumPalette.TYPE || pal === J.constant.EnumPalette.ENERGY) && shapeType != 2) this.invArg ();
 var data = null;
-var bsSelected = (pal !== J.constant.EnumPalette.PROPERTY && pal !== J.constant.EnumPalette.VARIABLE || !this.viewer.global.rangeSelected ? null : this.viewer.getSelectedAtoms ());
+var bsSelected = (pal !== J.constant.EnumPalette.PROPERTY && pal !== J.constant.EnumPalette.VARIABLE || !this.viewer.global.rangeSelected ? null : this.viewer.getSelectionSet (false));
 if (pal === J.constant.EnumPalette.PROPERTY) {
 if (isColorIndex) {
 if (!this.chk) {
@@ -5238,7 +5506,7 @@ case 1087373318:
 this.viewer.calcSelectedGroupsCount ();
 break;
 case 1095761937:
-case 1073742029:
+case 1073742030:
 this.viewer.calcSelectedMonomersCount ();
 break;
 case 1095761936:
@@ -5309,7 +5577,7 @@ if (!s.startsWith ("_")) this.scriptStatusOrBuffer (s);
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "log", 
 ($fz = function () {
-if (this.slen == 1) this.bad ();
+if (this.slen == 1) this.error (2);
 if (this.chk) return;
 var s = this.parameterExpressionString (1, 0);
 if (this.tokAt (1) == 1048588) this.setStringProperty ("logFile", "");
@@ -5330,13 +5598,10 @@ case 12294:
 case 1610625028:
 this.setShapeProperty (5, "display", this.theTok == 1610625028 ? Boolean.TRUE : Boolean.FALSE);
 return;
-case 7:
-strLabel = this.theToken.value;
-break;
 default:
 strLabel = this.parameterAsString (index);
 }
-this.sm.setLabel (strLabel, this.viewer.getSelectedAtoms ());
+this.sm.setLabel (strLabel, this.viewer.getSelectionSet (false));
 }, $fz.isPrivate = true, $fz), "~N");
 $_M(c$, "hover", 
 ($fz = function () {
@@ -5354,7 +5619,7 @@ var isInline = false;
 var isSmiles = false;
 var isData = false;
 var bsModels;
-var i = (this.tokAt (0) == 135270408 ? 0 : 1);
+var i = (this.tokAt (0) == 135270407 ? 0 : 1);
 var appendNew = this.viewer.getBoolean (603979792);
 var filter = null;
 var firstLastSteps = null;
@@ -5386,11 +5651,11 @@ case 1073742015:
 var m = this.parameterAsString (this.checkLast (2));
 if (!this.chk) this.viewer.setMenu (m, true);
 return;
-case 135270408:
+case 135270407:
 isData = true;
 loadScript.append (" /*data*/ data");
 var key = this.stringParameter (++i).toLowerCase ();
-loadScript.append (" ").append (JU.PT.esc (key));
+loadScript.append (" ").append (J.util.Escape.eS (key));
 isAppend = key.startsWith ("append");
 var strModel = (key.indexOf ("@") >= 0 ? "" + this.getParameter (key.substring (key.indexOf ("@") + 1), 4) : this.parameterAsString (++i));
 strModel = J.viewer.Viewer.fixInlineString (strModel, this.viewer.getInlineChar ());
@@ -5399,7 +5664,7 @@ htParams.put ("isData", Boolean.TRUE);
 loadScript.appendC ('\n');
 loadScript.append (strModel);
 if (key.indexOf ("@") < 0) {
-loadScript.append (" end ").append (JU.PT.esc (key));
+loadScript.append (" end ").append (J.util.Escape.eS (key));
 i += 2;
 }break;
 case 1073741839:
@@ -5476,7 +5741,7 @@ filePt = i;
 var appendedData = null;
 var appendedKey = null;
 if (this.slen == i + 1) {
-if (i == 0 || filenames == null && (filename = this.parameterAsString (filePt)).length == 0) filename = this.getFullPathName ();
+if (i == 0 || filenames == null && (filename = this.parameterAsString (filePt)).length == 0) filename = this.viewer.getFullPathName ();
 if (filename == null && filenames == null) {
 this.zap (false);
 return;
@@ -5490,10 +5755,10 @@ filenames = J.util.Escape.unescapeStringArray (filename);
 if (filenames != null) {
 if (i == 1) loadScript.append (" files");
 nFiles = filenames.length;
-}}}}if (filenames != null) for (var j = 0; j < nFiles; j++) loadScript.append (" /*file*/").append (JU.PT.esc (filenames[j]));
+}}}}if (filenames != null) for (var j = 0; j < nFiles; j++) loadScript.append (" /*file*/").append (J.util.Escape.eS (filenames[j]));
 
 } else if (this.getToken (i + 1).tok == 1073742010 || this.theTok == 2 || this.theTok == 7 || this.theTok == 269484096 || this.theTok == 1073742195 || this.theTok == 1048586 || this.theTok == 8 || this.theTok == 1073742080 || this.theTok == 1095761926 || this.theTok == 1073742163 || this.theTok == 1073742114 || this.theTok == 1073742152 || this.theTok == 1614417948 || this.theTok == 1073742066 || this.theTok == 1073741940 && this.tokAt (i + 3) != 1048582 || this.theTok == 1073741839 || this.theTok == 1073741824 && this.tokAt (i + 3) != 1048582) {
-if ((filename = this.parameterAsString (filePt)).length == 0 && (filename = this.getFullPathName ()) == null) {
+if ((filename = this.parameterAsString (filePt)).length == 0 && (filename = this.viewer.getFullPathName ()) == null) {
 this.zap (false);
 return;
 }if (filePt == i) i++;
@@ -5501,7 +5766,7 @@ if (filename.indexOf ("[]") >= 0) return;
 if ((tok = this.tokAt (i)) == 1073742010) {
 var manifest = this.stringParameter (++i);
 htParams.put ("manifest", manifest);
-sOptions += " MANIFEST " + JU.PT.esc (manifest);
+sOptions += " MANIFEST " + J.util.Escape.eS (manifest);
 tok = this.tokAt (++i);
 }switch (tok) {
 case 2:
@@ -5582,8 +5847,8 @@ var sg;
 var iGroup = -2147483648;
 if (this.tokAt (i) == 1073742152) {
 ++i;
-spacegroup = JU.PT.rep (this.parameterAsString (i++), "''", "\"");
-sOptions += " spacegroup " + JU.PT.esc (spacegroup);
+spacegroup = JU.PT.simpleReplace (this.parameterAsString (i++), "''", "\"");
+sOptions += " spacegroup " + J.util.Escape.eS (spacegroup);
 if (spacegroup.equalsIgnoreCase ("ignoreOperators")) {
 iGroup = -999;
 } else {
@@ -5625,7 +5890,7 @@ sOptions += " offset " + J.util.Escape.eP (offset);
 }htParams.put ("unitCellOffset", offset);
 i = this.iToken + 1;
 }if (this.tokAt (i) == 1073741839) {
-if (this.tokAt (++i) == 135270408) {
+if (this.tokAt (++i) == 135270407) {
 i += 2;
 appendedData = this.getToken (i++).value;
 appendedKey = this.stringParameter (++i);
@@ -5687,7 +5952,7 @@ if (filter.toUpperCase ().indexOf ("DOCACHE") >= 0) {
 if (!this.isStateScript && !isAppend) this.viewer.cacheClear ();
 }htParams.put ("filter", filter);
 if (filter.equalsIgnoreCase ("2d")) filter = "2D-noMin";
-sOptions += " FILTER " + JU.PT.esc (filter);
+sOptions += " FILTER " + J.util.Escape.eS (filter);
 }var isVariable = false;
 if (filenames == null) {
 if (isInline) {
@@ -5696,7 +5961,7 @@ htParams.put ("fileData", filename);
 isVariable = true;
 var s = this.getStringParameter (filename.substring (1), false);
 htParams.put ("fileData", s);
-loadScript =  new JU.SB ().append ("{\n    var ").append (filename.substring (1)).append (" = ").append (JU.PT.esc (s)).append (";\n    ").appendSB (loadScript);
+loadScript =  new JU.SB ().append ("{\n    var ").append (filename.substring (1)).append (" = ").append (J.util.Escape.eS (s)).append (";\n    ").appendSB (loadScript);
 } else if (filename.startsWith ("?") && this.viewer.isJS) {
 localName = null;
 filename = this.loadFileAsync ("LOAD" + (isAppend ? "_APPEND_" : "_"), filename, i, !isAppend);
@@ -5711,11 +5976,11 @@ if (out == null) J.util.Logger.error ("Could not create output stream for " + fu
 }if (filenames == null && tokType == 0) {
 loadScript.append (" ");
 if (isVariable || isInline) {
-loadScript.append (JU.PT.esc (filename));
+loadScript.append (J.util.Escape.eS (filename));
 } else if (!isData) {
 if (!filename.equals ("string") && !filename.equals ("string[]")) loadScript.append ("/*file*/");
 if (localName != null) localName = this.viewer.getFilePath (localName, false);
-loadScript.append ((localName != null ? JU.PT.esc (localName) : "$FILENAME$"));
+loadScript.append ((localName != null ? J.util.Escape.eS (localName) : "$FILENAME$"));
 }if (sOptions.length > 0) loadScript.append (" /*options*/ ").append (sOptions);
 if (isVariable) loadScript.append ("\n  }");
 htParams.put ("loadScript", loadScript);
@@ -5724,7 +5989,7 @@ var timeMsg = this.viewer.getBoolean (603979934);
 if (timeMsg) J.util.Logger.startTimer ("load");
 errMsg = this.viewer.loadModelFromFile (null, filename, filenames, null, isAppend, htParams, loadScript, tokType);
 if (out != null) {
-this.viewer.setFileInfo ([localName]);
+this.viewer.setFileInfo ([localName, localName, localName]);
 J.util.Logger.info (J.i18n.GT.o (J.i18n.GT._ ("file {0} created"), localName));
 this.showString (this.viewer.getFilePath (localName, false) + " created");
 out.closeChannel ();
@@ -5742,7 +6007,7 @@ return;
 this.viewer.setAnimationRange (-1, -1);
 this.viewer.setCurrentModelIndex (modelCount0);
 }if (this.scriptLevel == 0 && !isAppend && nFiles < 2) this.showString (this.viewer.getModelSetAuxiliaryInfoValue ("modelLoadNote"));
-if (this.debugHigh) this.scriptStatusOrBuffer ("Successfully loaded:" + (filenames == null ? htParams.get ("fullPathName") : modelName));
+if (this.logMessages) this.scriptStatusOrBuffer ("Successfully loaded:" + (filenames == null ? htParams.get ("fullPathName") : modelName));
 var info = this.viewer.getModelSetAuxiliaryInfo ();
 if (info != null && info.containsKey ("centroidMinMax") && this.viewer.getAtomCount () > 0) {
 var bs = J.util.BSUtil.newBitSet2 (isAppend ? atomCount0 : 0, this.viewer.getAtomCount ());
@@ -5802,7 +6067,7 @@ if (sb.length () > 0) this.showString (sb.toString ());
 }, $fz.isPrivate = true, $fz), "~S");
 $_M(c$, "getFullPathName", 
 function () {
-var filename = (!this.chk || this.isCmdLine_C_Option ? this.viewer.getFullPathName (true) : "test.xyz");
+var filename = (!this.chk || this.isCmdLine_C_Option ? this.viewer.getFullPathName () : "test.xyz");
 if (filename == null) this.invArg ();
 return filename;
 });
@@ -5822,7 +6087,7 @@ return true;
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "print", 
 ($fz = function () {
-if (this.slen == 1) this.bad ();
+if (this.slen == 1) this.error (2);
 this.showStringPrint (this.parameterExpressionString (1, 0), true);
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "prompt", 
@@ -5835,12 +6100,11 @@ msg = this.parameterExpressionString (1, 0);
 }if (!this.chk) this.viewer.prompt (msg, "OK", null, true);
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "refresh", 
-function (doDelay) {
+function () {
 if (this.chk) return;
 this.viewer.setTainted (true);
 this.viewer.requestRepaintAndWait ("refresh cmd");
-if (this.isJS && doDelay) this.doDelay (10);
-}, "~B");
+});
 $_M(c$, "reset", 
 ($fz = function () {
 if (this.slen == 3 && this.tokAt (1) == 135368713) {
@@ -5950,7 +6214,7 @@ case 1611141175:
 isSpin = true;
 continue;
 case 1073741988:
-case 1073742028:
+case 1073742029:
 isMolecular = true;
 continue;
 case 1114638363:
@@ -6034,7 +6298,7 @@ case 4160:
 translation = JU.V3.newV (this.centerParameter (++i));
 isMolecular = isSelected = true;
 break;
-case 137363467:
+case 137363468:
 helicalPath = true;
 continue;
 case 1297090050:
@@ -6075,14 +6339,14 @@ if (ptsB == null || ptsA.size () != ptsB.size ()) this.errorAt (22, i);
 m4 =  new JU.M4 ();
 points[0] =  new JU.P3 ();
 nPoints = 1;
-var stddev = (this.chk ? 0 : J.util.Measure.getTransformMatrix4 (ptsA, ptsB, m4, points[0], false));
+var stddev = (this.chk ? 0 : J.util.Measure.getTransformMatrix4 (ptsA, ptsB, m4, points[0]));
 if (stddev > 0.001) ptsB = null;
 } else if (tok == 12) {
 m4 = this.theToken.value;
 }m3 =  new JU.M3 ();
 if (m4 != null) {
 translation =  new JU.V3 ();
-m4.getTranslation (translation);
+m4.get (translation);
 m4.getRotationScale (m3);
 } else {
 m3 = this.theToken.value;
@@ -6101,7 +6365,7 @@ if (dihedralList != null) {
 if (endDegrees != 3.4028235E38) {
 isSpin = true;
 degreesPerSecond = endDegrees;
-}}if (isSelected && bsAtoms == null) bsAtoms = this.viewer.getSelectedAtoms ();
+}}if (isSelected && bsAtoms == null) bsAtoms = this.viewer.getSelectionSet (false);
 if (bsCompare != null) {
 isSelected = true;
 if (bsAtoms == null) bsAtoms = bsCompare;
@@ -6112,7 +6376,7 @@ this.viewer.setDihedrals (dihedralList, null, 1);
 return;
 }translation = null;
 }if (q != null) {
-if (nPoints == 0 && translation != null) points[0] = this.viewer.getAtomSetCenter (bsAtoms != null ? bsAtoms : isSelected ? this.viewer.getSelectedAtoms () : this.viewer.getAllAtoms ());
+if (nPoints == 0 && translation != null) points[0] = this.viewer.getAtomSetCenter (bsAtoms != null ? bsAtoms : isSelected ? this.viewer.getSelectionSet (false) : this.viewer.getAllAtoms ());
 if (helicalPath && translation != null) {
 points[1] = JU.P3.newP (points[0]);
 points[1].add (translation);
@@ -6416,27 +6680,25 @@ return;
 if (this.chk) return;
 if (bs == null) bs = this.viewer.getAllAtoms ();
 var nDeleted = this.viewer.deleteAtoms (bs, false);
-if (this.doReport ()) this.scriptStatusOrBuffer (J.i18n.GT.i (J.i18n.GT._ ("{0} atoms deleted"), nDeleted));
+if (!(this.tQuiet || this.scriptLevel > this.scriptReportingLevel)) this.scriptStatusOrBuffer (J.i18n.GT.i (J.i18n.GT._ ("{0} atoms deleted"), nDeleted));
 }, $fz.isPrivate = true, $fz));
-$_M(c$, "doReport", 
-function () {
-return (!this.tQuiet && this.scriptLevel <= this.scriptReportingLevel);
-});
 $_M(c$, "select", 
 ($fz = function (i) {
 if (this.slen == 1) {
-this.viewer.select (null, false, 0, !this.doReport ());
+this.viewer.select (null, false, 0, this.tQuiet || this.scriptLevel > this.scriptReportingLevel);
 return;
 }if (this.slen == 2 && this.tokAt (1) == 1073742072) return;
 this.viewer.setNoneSelected (this.slen == 4 && this.tokAt (2) == 1048587);
-if (this.tokAt (2) == 10 && Clazz.instanceOf (this.getToken (2).value, J.modelset.BondSet) || this.tokAt (2) == 1678770178 && this.getToken (3).tok == 10) {
-if (this.slen != this.iToken + 2) this.invArg ();
+if (this.tokAt (2) == 10 && Clazz.instanceOf (this.getToken (2).value, J.modelset.BondSet) || this.getToken (2).tok == 1678770178 && this.getToken (3).tok == 10) {
+if (this.slen == this.iToken + 2) {
 if (!this.chk) this.viewer.selectBonds (this.theToken.value);
 return;
-}if (this.tokAt (2) == 1746538509) {
-if (this.slen != 5 || this.getToken (3).tok != 10) this.invArg ();
+}this.invArg ();
+}if (this.getToken (2).tok == 1746538509) {
+if (this.slen == 5 && this.getToken (3).tok == 10) {
 if (!this.chk) this.setShapeProperty (6, "select", this.theToken.value);
 return;
+}this.invArg ();
 }var bs;
 var addRemove = 0;
 var isGroup = false;
@@ -6452,7 +6714,6 @@ case 1048589:
 case 1048588:
 if (!this.chk) this.viewer.setSelectionHalos (tok == 1048589);
 tok = this.tokAt (++i);
-if (tok == 0) return;
 break;
 }
 switch (tok) {
@@ -6472,7 +6733,7 @@ if (bs.length () > this.viewer.getAtomCount ()) {
 var bs1 = this.viewer.getAllAtoms ();
 bs1.and (bs);
 bs = bs1;
-}this.viewer.select (bs, isGroup, addRemove, !this.doReport ());
+}this.viewer.select (bs, isGroup, addRemove, this.tQuiet || this.scriptLevel > this.scriptReportingLevel);
 }}, $fz.isPrivate = true, $fz), "~N");
 $_M(c$, "subset", 
 ($fz = function () {
@@ -6490,7 +6751,7 @@ var iAtom = -2147483648;
 switch (this.tokAt (1)) {
 case 0:
 if (this.chk) return;
-bs = this.viewer.getSelectedAtoms ();
+bs = this.viewer.getSelectionSet (false);
 pt = this.viewer.getAtomSetCenter (bs);
 this.viewer.invertAtomCoordPt (pt, bs);
 return;
@@ -6544,7 +6805,7 @@ type = (this.optParameterAsString (i).toLowerCase () + '\0').charAt (0);
 }
 if (amount == 0 && type != '\0') return;
 this.iToken = i0 + (type == '\0' ? 2 : 3);
-bs = (isSelected ? this.viewer.getSelectedAtoms () : this.iToken + 1 < this.slen ? this.atomExpressionAt (++this.iToken) : null);
+bs = (isSelected ? this.viewer.getSelectionSet (false) : this.iToken + 1 < this.slen ? this.atomExpressionAt (++this.iToken) : null);
 this.checkLast (this.iToken);
 if (!this.chk) this.viewer.translate (xyz, amount, type, bs);
 }, $fz.isPrivate = true, $fz), "~B");
@@ -6554,12 +6815,12 @@ if (this.slen == 1 || !isZapCommand) {
 var doAll = (isZapCommand && !this.isStateScript);
 if (doAll) this.viewer.cacheFileByName (null, false);
 this.viewer.zap (true, doAll, true);
-this.refresh (false);
+this.refresh ();
 return;
 }var bs = this.atomExpressionAt (1);
 if (this.chk) return;
 var nDeleted = this.viewer.deleteAtoms (bs, true);
-var isQuiet = !this.doReport ();
+var isQuiet = (this.tQuiet || this.scriptLevel > this.scriptReportingLevel);
 if (!isQuiet) this.scriptStatusOrBuffer (J.i18n.GT.i (J.i18n.GT._ ("{0} atoms deleted"), nDeleted));
 this.viewer.select (null, false, 0, isQuiet);
 }, $fz.isPrivate = true, $fz), "~B");
@@ -6573,7 +6834,7 @@ case 1073742079:
 break;
 case 1048589:
 case 1048588:
-if (this.slen > 2) this.bad ();
+if (this.slen > 2) this.error (2);
 if (!this.chk) this.setBooleanProperty ("zoomEnabled", tok == 1048589);
 return;
 }
@@ -6685,7 +6946,8 @@ break;
 default:
 this.error (34);
 }
-this.refresh (false);
+if (this.chk || this.viewer.isHeadless () || this.viewer.autoExit) return;
+this.refresh ();
 this.doDelay (Math.abs (millis));
 }, $fz.isPrivate = true, $fz));
 $_M(c$, "slab", 
@@ -7024,7 +7286,7 @@ this.scriptStatusOrBuffer (J.i18n.GT.i (J.i18n.GT._ ("{0} hydrogen bonds"), Math
 return;
 }if (this.slen == 2 && this.getToken (1).tok == 12291) {
 if (this.chk) return;
-this.checkExtension (1612189718);
+this.connect (0);
 return;
 }var mad = this.getMadParameter ();
 this.setShapeProperty (1, "type", Integer.$valueOf (30720));
@@ -7194,7 +7456,7 @@ animate = true;
 case 1048588:
 if (!this.chk) this.viewer.setAnimationOn (animate);
 break;
-case 1073742030:
+case 1073742031:
 var morphCount = Clazz.floatToInt (this.floatParameter (2));
 if (!this.chk) this.viewer.setAnimMorphCount (Math.abs (morphCount));
 break;
@@ -7206,8 +7468,7 @@ if (!this.chk) this.viewer.setAnimDisplay (bs);
 return;
 case 4115:
 if (this.isArrayParameter (2)) {
-var f = J.script.ScriptEvaluator.expandFloatArray (this.floatParameterSet (2, 0, 2147483647));
-if (f == null) this.invArg ();
+var f = this.floatParameterSet (2, 0, 2147483647);
 this.checkLength (this.iToken + 1);
 if (this.chk) return;
 var frames =  Clazz.newIntArray (f.length, 0);
@@ -7223,7 +7484,7 @@ this.model (2);
 case 1073742024:
 var startDelay = 1;
 var endDelay = 1;
-if (this.slen > 5) this.bad ();
+if (this.slen > 5) this.error (2);
 var animationMode = null;
 switch (J.script.T.getTokFromName (this.parameterAsString (2))) {
 case 1073742070:
@@ -7271,33 +7532,31 @@ default:
 this.frameControl (1);
 }
 }, $fz.isPrivate = true, $fz));
-c$.expandFloatArray = $_M(c$, "expandFloatArray", 
-($fz = function (a) {
-var n = a.length;
-try {
-for (var i = 0; i < a.length; i++) if (a[i] < 0) n += Math.abs (a[i - 1] + a[i]) - 1;
-
-if (n == a.length) return a;
-var b =  Clazz.newFloatArray (n, 0);
-for (var pt = 0, i = 0; i < a.length; i++) {
-n = Clazz.floatToInt (a[i]);
-if (n >= 0) {
-b[pt++] = n;
+$_M(c$, "assign", 
+($fz = function () {
+var atomsOrBonds = this.tokAt (1);
+var index = this.atomExpressionAt (2).nextSetBit (0);
+var index2 = -1;
+var type = null;
+if (index < 0) return;
+if (atomsOrBonds == 4106) {
+index2 = this.atomExpressionAt (++this.iToken).nextSetBit (0);
 } else {
-var dif = Clazz.floatToInt (a[i - 1] + n);
-var dir = (dif < 0 ? 1 : -1);
-for (var j = Clazz.floatToInt (a[i - 1]); j != -a[i]; j += dir, pt++) b[pt] = b[pt - 1] + dir;
-
-}}
-return b;
-} catch (e) {
-if (Clazz.exceptionOf (e, Exception)) {
-return null;
-} else {
-throw e;
+type = this.parameterAsString (++this.iToken);
+}var pt = (++this.iToken < this.slen ? this.centerParameter (this.iToken) : null);
+if (this.chk) return;
+switch (atomsOrBonds) {
+case 1141899265:
+this.clearDefinedVariableAtomSets ();
+this.viewer.assignAtom (index, pt, type);
+break;
+case 1678770178:
+this.viewer.assignBond (index, (type + "p").charAt (0));
+break;
+case 4106:
+this.viewer.assignConnect (index, index2);
 }
-}
-}, $fz.isPrivate = true, $fz), "~A");
+}, $fz.isPrivate = true, $fz));
 $_M(c$, "file", 
 ($fz = function () {
 var file = this.intParameter (this.checkLast (1));
@@ -7486,7 +7745,7 @@ this.viewer.setCurrentModelIndexClear (isHyphen && !isRange ? -1 : modelIndex >=
 }, $fz.isPrivate = true, $fz), "~N");
 $_M(c$, "bitSetForModelFileNumber", 
 function (m) {
-var bs = JU.BS.newN (this.viewer.getAtomCount ());
+var bs = J.util.BSUtil.newBitSet (this.viewer.getAtomCount ());
 if (this.chk) return bs;
 var modelCount = this.viewer.getModelCount ();
 var haveFileSet = this.viewer.haveFileSet ();
@@ -7562,7 +7821,7 @@ default:
 if (shapeType == 5) {
 fontsize = 13;
 break;
-}this.bad ();
+}this.error (2);
 }
 if (shapeType == 5) {
 if (fontsize < 0 || fontsize >= 1 && (fontsize < 6 || fontsize > 63)) this.integerOutOfRange (6 - sizeAdjust, 63 - sizeAdjust);
@@ -7590,7 +7849,7 @@ return;
 var newTok = 0;
 var sval;
 var ival = 2147483647;
-var showing = (!this.chk && this.doReport () && !(this.st[0].value).equals ("var"));
+var showing = (!this.chk && !this.tQuiet && this.scriptLevel <= this.scriptReportingLevel && !(this.st[0].value).equals ("var"));
 switch (tok) {
 case 1611272194:
 this.axes (2);
@@ -7607,7 +7866,7 @@ return;
 case 1610616855:
 this.history (2);
 return;
-case 1826248716:
+case 1826248715:
 this.label (2);
 return;
 case 1614417948:
@@ -7716,9 +7975,9 @@ var pt;
 var $var = this.parameterExpressionToken (2);
 if ($var.tok == 8) pt = $var.value;
  else {
-pt =  new JU.P3 ();
 var ijk = $var.asInt ();
-if (ijk >= 100) J.util.SimpleUnitCell.ijkToPoint3f (ijk, pt, -1);
+pt =  new JU.P3 ();
+if (ijk >= 555) J.util.SimpleUnitCell.ijkToPoint3f (ijk + 111, pt, 0);
 }if (!this.chk) this.viewer.setDefaultLattice (pt);
 }break;
 case 545259552:
@@ -7980,11 +8239,12 @@ case 269484096:
 case 1073742195:
 propertyName = "xypos";
 propertyValue = this.xypParameter (--pt);
-if (propertyValue == null) this.invArg ();
-pt = this.iToken + 1;
+if (propertyValue == null) pt--;
+ else pt = this.iToken + 1;
 break;
 case 2:
-var posx = this.intParameter (pt - 1);
+pt--;
+var posx = this.intParameter (pt++);
 var namex = "xpos";
 if (this.tokAt (pt) == 269484210) {
 namex = "%xpos";
@@ -8223,7 +8483,7 @@ break;
 case 135280132:
 str = "atom";
 break;
-case 1826248716:
+case 1826248715:
 str = "label";
 break;
 case 1678770178:
@@ -8355,7 +8615,7 @@ if (key.startsWith ("_")) this.errorStr (22, key);
 t = this.viewer.getOrSetNewVariable (key, true);
 isUserVariable = true;
 }if (isArrayItem) {
-var tnew = J.script.SV.newS ("").setv (tv);
+var tnew = J.script.SV.newS ("").setv (tv, false);
 var nParam = Clazz.doubleToInt (v.size () / 2);
 for (var i = 0; i < nParam; i++) {
 var isLast = (i + 1 == nParam);
@@ -8394,11 +8654,6 @@ break;
 }}t.toArray ();
 --i;
 continue;
-case 4:
-if (vv.tok == 4) {
-t.value = JU.PT.rep (t.value, vv.value, tnew.asString ());
-continue;
-}break;
 }
 t.setSelectedValue (ipt, tnew);
 break;
@@ -8414,13 +8669,12 @@ return;
 }this.setBitsetProperty (bs, tokProperty, tv.asInt (), tv.asFloat (), tv);
 return;
 }if (isUserVariable) {
-t.setv (tv);
-t.setModified (true);
+t.setv (tv, false);
 return;
 }var vv = J.script.SV.oValue (tv);
 if (key.startsWith ("property_")) {
 if (tv.tok == 7) vv = tv.asString ();
-this.viewer.setData (key, [key, "" + vv, J.util.BSUtil.copy (this.viewer.getSelectedAtoms ()), Integer.$valueOf (0)], this.viewer.getAtomCount (), 0, 0, -2147483648, 0);
+this.viewer.setData (key, [key, "" + vv, J.util.BSUtil.copy (this.viewer.getSelectionSet (false)), Integer.$valueOf (0)], this.viewer.getAtomCount (), 0, 0, -2147483648, 0);
 return;
 }if (Clazz.instanceOf (vv, Boolean)) {
 this.setBooleanProperty (key, (vv).booleanValue ());
@@ -8455,7 +8709,7 @@ return;
 case 1073742138:
 this.setFloatProperty ("axesScale", this.floatParameter (this.checkLast (++index)));
 return;
-case 1826248716:
+case 1826248715:
 switch (tok = this.tokAt (index + 1)) {
 case 1048588:
 case 1048589:
@@ -8474,7 +8728,7 @@ case 4:
 this.setShapeProperty (31, "labels", [this.parameterAsString (++index), this.parameterAsString (++index), this.parameterAsString (++index), sOrigin]);
 break;
 default:
-this.bad ();
+this.error (2);
 }
 return;
 }
@@ -8558,7 +8812,7 @@ tickInfo.scale = JU.P3.new3 (NaN, NaN, NaN);
 allowScale = false;
 }if (this.tokAt (this.iToken + 1) == 1614417948) this.iToken++;
 tickInfo.type = str;
-if (this.tokAt (this.iToken + 1) == 1288701959) tickInfo.tickLabelFormats = this.stringParameterSet (this.iToken + 2);
+if (this.tokAt (this.iToken + 1) == 1288701960) tickInfo.tickLabelFormats = this.stringParameterSet (this.iToken + 2);
 if (!allowScale) return tickInfo;
 if (this.tokAt (this.iToken + 1) == 1073742138) {
 if (this.isFloatParameter (this.iToken + 2)) {
@@ -8585,13 +8839,6 @@ break;
 case 1048583:
 index++;
 id = this.objectNameParameter (++index);
-break;
-case 10:
-case 1048577:
-var iAtom = this.atomExpressionAt (1).nextSetBit (0);
-if (!this.chk) this.viewer.setCurrentAtom (iAtom);
-if (iAtom < 0) return;
-index = this.iToken;
 break;
 case 12289:
 ++index;
@@ -8626,12 +8873,11 @@ index = this.iToken;
 mad = this.getSetAxesTypeMad (++index);
 this.checkLast (this.iToken);
 if (this.chk) return;
-if (mad == 2147483647) this.viewer.setCurrentAtom (-1);
-if (icell != 2147483647) this.viewer.setCurrentUnitCellOffset (null, icell);
+if (icell != 2147483647) this.viewer.setCurrentUnitCellOffset (icell);
  else if (id != null) this.viewer.setCurrentCage (id);
  else if (points != null) this.viewer.setCurrentCagePts (points);
 this.setObjectMad (33, "unitCell", mad);
-if (pt != null) this.viewer.setCurrentUnitCellOffset (pt, 0);
+if (pt != null) this.viewer.setCurrentUnitCellOffsetPt (pt);
 if (tickInfo != null) this.setShapeProperty (33, "tickInfo", tickInfo);
 }, $fz.isPrivate = true, $fz), "~N");
 $_M(c$, "frank", 
@@ -8673,7 +8919,7 @@ case 1641025539:
 if (!this.chk) this.viewer.saveStructure (saveName);
 return;
 case 1048582:
-if (!this.chk) this.viewer.saveCoordinates (saveName, this.viewer.getSelectedAtoms ());
+if (!this.chk) this.viewer.saveCoordinates (saveName, this.viewer.getSelectionSet (false));
 return;
 case 1073742140:
 if (!this.chk) this.viewer.saveSelection (saveName);
@@ -8980,8 +9226,12 @@ this.scriptDelayThread.run ();
 }, "~N");
 $_M(c$, "getErrorLineMessage2", 
 function () {
-return J.script.ScriptEvaluator.getErrorLineMessage (this.functionName, this.scriptFileName, this.getLinenumber (null), this.pc, J.script.ScriptEvaluator.statementAsString (this.viewer, this.st, -9999, this.debugHigh));
+return J.script.ScriptEvaluator.getErrorLineMessage (this.functionName, this.scriptFileName, this.getLinenumber (null), this.pc, J.script.ScriptEvaluator.statementAsString (this.viewer, this.st, -9999, this.logMessages));
 });
+$_V(c$, "evaluateParallel", 
+function (context, shapeManager) {
+return this.getExtension ().evaluateParallel (context, shapeManager);
+}, "J.script.ScriptContext,J.viewer.ShapeManager");
 Clazz.defineStatics (c$,
 "EXPRESSION_KEY", "e_x_p_r_e_s_s_i_o_n",
 "scriptLevelMax", 100,

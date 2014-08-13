@@ -10,14 +10,14 @@ Clazz.makeConstructor (c$,
 function () {
 Clazz.superConstructor (this, J.jvxl.readers.UhbdReader, []);
 });
-Clazz.overrideMethod (c$, "init2", 
+$_V(c$, "init2", 
 function (sg, br) {
 this.init2VFR (sg, br);
 if (this.params.thePlane == null) this.params.insideOut = !this.params.insideOut;
 this.isAngstroms = true;
 this.nSurfaces = 1;
 }, "J.jvxl.readers.SurfaceGenerator,java.io.BufferedReader");
-Clazz.overrideMethod (c$, "readParameters", 
+$_V(c$, "readParameters", 
 function () {
 this.readLine ();
 this.jvxlFileHeaderBuffer = JU.SB.newS (this.line);
@@ -37,7 +37,7 @@ this.planeCount = this.voxelCounts[0] * this.voxelCounts[1];
 this.readLine ();
 this.readLine ();
 });
-Clazz.overrideMethod (c$, "nextVoxel", 
+$_V(c$, "nextVoxel", 
 function () {
 if (this.voxelCount % this.planeCount == 0) {
 this.readLine ();

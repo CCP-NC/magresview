@@ -1,9 +1,9 @@
 Clazz.declarePackage ("J.jvxl.readers");
-Clazz.load (["J.jvxl.readers.SurfaceFileReader"], "J.jvxl.readers.VolumeFileReader", ["java.lang.Float", "JU.AU", "$.PT", "$.SB", "J.api.Interface", "J.atomdata.AtomData", "JU.Logger"], function () {
+Clazz.load (["J.jvxl.readers.SurfaceFileReader"], "J.jvxl.readers.VolumeFileReader", ["java.lang.Float", "JU.AU", "$.PT", "$.SB", "J.api.Interface", "J.atomdata.AtomData", "J.util.Logger"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.endOfData = false;
 this.negativeAtomCount = false;
-this.ac = 0;
+this.atomCount = 0;
 this.nSurfaces = 0;
 this.isAngstroms = false;
 this.canDownsample = false;
@@ -25,11 +25,11 @@ Clazz.makeConstructor (c$,
 function () {
 Clazz.superConstructor (this, J.jvxl.readers.VolumeFileReader, []);
 });
-Clazz.overrideMethod (c$, "init2", 
+$_V(c$, "init2", 
 function (sg, br) {
 this.init2VFR (sg, br);
 }, "J.jvxl.readers.SurfaceGenerator,java.io.BufferedReader");
-Clazz.defineMethod (c$, "init2VFR", 
+$_M(c$, "init2VFR", 
 function (sg, br) {
 this.init2SFR (sg, br);
 this.canDownsample = this.isProgressive = this.isXLowToHigh = true;
@@ -40,7 +40,7 @@ this.hasColorData = (this.params.parameters == null || this.params.parameters[1]
 this.preProcessPlanes = true;
 this.params.insideOut = !this.params.insideOut;
 }}, "J.jvxl.readers.SurfaceGenerator,java.io.BufferedReader");
-Clazz.defineMethod (c$, "recordData", 
+$_M(c$, "recordData", 
 function (value) {
 if (Float.isNaN (value)) return value;
 if (value < this.dataMin) this.dataMin = value;
@@ -49,79 +49,79 @@ this.dataMean += value;
 this.nData++;
 return value;
 }, "~N");
-Clazz.overrideMethod (c$, "closeReader", 
+$_V(c$, "closeReader", 
 function () {
 if (this.readerClosed) return;
 this.readerClosed = true;
 this.closeReaderSFR ();
 if (this.nData == 0 || this.dataMax == -3.4028235E38) return;
 this.dataMean /= this.nData;
-JU.Logger.info ("VolumeFileReader closing file: " + this.nData + " points read \ndata min/max/mean = " + this.dataMin + "/" + this.dataMax + "/" + this.dataMean);
+J.util.Logger.info ("VolumeFileReader closing file: " + this.nData + " points read \ndata min/max/mean = " + this.dataMin + "/" + this.dataMax + "/" + this.dataMean);
 });
-Clazz.overrideMethod (c$, "readVolumeParameters", 
+$_V(c$, "readVolumeParameters", 
 function (isMapData) {
 this.endOfData = false;
 this.nSurfaces = this.readVolumetricHeader ();
 if (this.nSurfaces == 0) return false;
 if (this.nSurfaces < this.params.fileIndex) {
-JU.Logger.warn ("not enough surfaces in file -- resetting params.fileIndex to " + this.nSurfaces);
+J.util.Logger.warn ("not enough surfaces in file -- resetting params.fileIndex to " + this.nSurfaces);
 this.params.fileIndex = this.nSurfaces;
 }return true;
 }, "~B");
-Clazz.overrideMethod (c$, "readVolumeData", 
+$_V(c$, "readVolumeData", 
 function (isMapData) {
 return this.readVolumeDataVFR (isMapData);
 }, "~B");
-Clazz.defineMethod (c$, "readVolumeDataVFR", 
+$_M(c$, "readVolumeDataVFR", 
 function (isMapData) {
 if (!this.gotoAndReadVoxelData (isMapData)) return false;
-if (!this.vertexDataOnly) JU.Logger.info ("JVXL read: " + this.nPointsX + " x " + this.nPointsY + " x " + this.nPointsZ + " data points");
+if (!this.vertexDataOnly) J.util.Logger.info ("JVXL read: " + this.nPointsX + " x " + this.nPointsY + " x " + this.nPointsZ + " data points");
 return true;
 }, "~B");
-Clazz.defineMethod (c$, "readVolumetricHeader", 
- function () {
+$_M(c$, "readVolumetricHeader", 
+($fz = function () {
 try {
 this.readParameters ();
-if (this.ac == -2147483648) return 0;
-if (!this.vertexDataOnly) JU.Logger.info ("voxel grid origin:" + this.volumetricOrigin);
+if (this.atomCount == -2147483648) return 0;
+if (!this.vertexDataOnly) J.util.Logger.info ("voxel grid origin:" + this.volumetricOrigin);
 var downsampleFactor = this.params.downsampleFactor;
-var downsampling = (this.canDownsample && downsampleFactor > 1);
+var downsampling = (this.canDownsample && downsampleFactor > 0);
 if (downsampling) {
 this.downsampleRemainders =  Clazz.newIntArray (3, 0);
-JU.Logger.info ("downsample factor = " + downsampleFactor);
+J.util.Logger.info ("downsample factor = " + downsampleFactor);
 for (var i = 0; i < 3; ++i) {
 var n = this.voxelCounts[i];
 this.downsampleRemainders[i] = n % downsampleFactor;
 this.voxelCounts[i] /= downsampleFactor;
 this.volumetricVectors[i].scale (downsampleFactor);
-JU.Logger.info ("downsampling axis " + (i + 1) + " from " + n + " to " + this.voxelCounts[i]);
+J.util.Logger.info ("downsampling axis " + (i + 1) + " from " + n + " to " + this.voxelCounts[i]);
 }
 }if (!this.vertexDataOnly) for (var i = 0; i < 3; ++i) {
 if (!this.isAngstroms) this.volumetricVectors[i].scale (0.5291772);
 this.line = this.voxelCounts[i] + " " + this.volumetricVectors[i].x + " " + this.volumetricVectors[i].y + " " + this.volumetricVectors[i].z;
 this.jvxlFileHeaderBuffer.append (this.line).appendC ('\n');
-JU.Logger.info ("voxel grid count/vector:" + this.line);
+J.util.Logger.info ("voxel grid count/vector:" + this.line);
 }
 this.scaleIsosurface (this.params.scale);
 this.volumeData.setVolumetricXml ();
 return this.nSurfaces;
 } catch (e) {
 if (Clazz.exceptionOf (e, Exception)) {
-JU.Logger.error (e.toString ());
+J.util.Logger.error (e.toString ());
 return 0;
 } else {
 throw e;
 }
 }
-});
-Clazz.defineMethod (c$, "skipComments", 
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "skipComments", 
 function (allowBlankLines) {
 var sb =  new JU.SB ();
 while (this.readLine () != null && (allowBlankLines && this.line.length == 0 || this.line.indexOf ("#") == 0)) sb.append (this.line).appendC ('\n');
 
 return sb.toString ();
 }, "~B");
-Clazz.defineMethod (c$, "readVoxelVector", 
+$_M(c$, "readVoxelVector", 
 function (voxelVectorIndex) {
 this.readLine ();
 var voxelVector = this.volumetricVectors[voxelVectorIndex];
@@ -129,7 +129,7 @@ if ((this.voxelCounts[voxelVectorIndex] = this.parseIntStr (this.line)) == -2147
 voxelVector.set (this.parseFloat (), this.parseFloat (), this.parseFloat ());
 if (this.isAnisotropic) this.setVectorAnisotropy (voxelVector);
 }, "~N");
-Clazz.defineMethod (c$, "initializeSurfaceData", 
+$_M(c$, "initializeSurfaceData", 
 function () {
 this.downsampleFactor = this.params.downsampleFactor;
 this.nSkipX = 0;
@@ -148,11 +148,11 @@ this.next[0] = 0;
 this.line = "";
 this.jvxlNSurfaceInts = 0;
 });
-Clazz.overrideMethod (c$, "readSurfaceData", 
+$_V(c$, "readSurfaceData", 
 function (isMapData) {
 this.readSurfaceDataVFR (isMapData);
 }, "~B");
-Clazz.defineMethod (c$, "readSurfaceDataVFR", 
+$_M(c$, "readSurfaceDataVFR", 
 function (isMapData) {
 this.initializeSurfaceData ();
 if (this.isProgressive && !isMapData || this.isJvxl) {
@@ -191,7 +191,7 @@ if (this.nSkipZ != 0) this.skipVoxels (this.nSkipZ);
 }
 }this.volumeData.setVoxelDataAsArray (this.voxelData);
 }, "~B");
-Clazz.defineMethod (c$, "getPlane", 
+$_M(c$, "getPlane", 
 function (x) {
 if (x == 0) this.initPlanes ();
 if (this.preProcessPlanes) return this.getPlaneProcessed (x);
@@ -199,11 +199,11 @@ var plane = this.getPlane2 (x);
 if (this.qpc == null) this.getPlane (plane, true);
 return plane;
 }, "~N");
-Clazz.defineMethod (c$, "getPlaneProcessed", 
+$_M(c$, "getPlaneProcessed", 
 function (x) {
 var plane;
 if (this.iPlaneRaw == 0) {
-this.qpc = J.api.Interface.getOption ("quantum.NciCalculation");
+this.qpc = J.api.Interface.getOptionInterface ("quantum.NciCalculation");
 var atomData =  new J.atomdata.AtomData ();
 atomData.modelIndex = -1;
 atomData.bsSelected = this.params.bsSelected;
@@ -248,8 +248,8 @@ for (var i = 0; i < this.yzCount; i++) plane[i] = NaN;
 
 }return plane;
 }, "~N");
-Clazz.defineMethod (c$, "getPlane", 
- function (plane, doRecord) {
+$_M(c$, "getPlane", 
+($fz = function (plane, doRecord) {
 try {
 for (var y = 0, ptyz = 0; y < this.nPointsY; ++y) {
 for (var z = 0; z < this.nPointsZ; ++z) {
@@ -267,24 +267,24 @@ if (Clazz.exceptionOf (e, Exception)) {
 throw e;
 }
 }
-}, "~A,~B");
-Clazz.overrideMethod (c$, "getValue", 
+}, $fz.isPrivate = true, $fz), "~A,~B");
+$_V(c$, "getValue", 
 function (x, y, z, ptyz) {
 if (this.boundingBox != null) {
 this.volumeData.voxelPtToXYZ (x, y, z, this.ptTemp);
 if (this.ptTemp.x < this.boundingBox[0].x || this.ptTemp.x > this.boundingBox[1].x || this.ptTemp.y < this.boundingBox[0].y || this.ptTemp.y > this.boundingBox[1].y || this.ptTemp.z < this.boundingBox[0].z || this.ptTemp.z > this.boundingBox[1].z) return NaN;
 }return this.getValue2 (x, y, z, ptyz);
 }, "~N,~N,~N,~N");
-Clazz.defineMethod (c$, "skipVoxels", 
- function (n) {
+$_M(c$, "skipVoxels", 
+($fz = function (n) {
 for (var i = n; --i >= 0; ) this.getNextVoxelValue ();
 
-}, "~N");
-Clazz.defineMethod (c$, "getVoxelBitSet", 
+}, $fz.isPrivate = true, $fz), "~N");
+$_M(c$, "getVoxelBitSet", 
 function (nPoints) {
 return null;
 }, "~N");
-Clazz.defineMethod (c$, "getNextVoxelValue", 
+$_M(c$, "getNextVoxelValue", 
 function () {
 var voxelValue = 0;
 if (this.nSurfaces > 1 && !this.params.blockCubeData) {
@@ -297,37 +297,37 @@ for (var i = this.params.fileIndex; i < this.nSurfaces; i++) this.nextVoxel ();
 voxelValue = this.nextVoxel ();
 }return voxelValue;
 });
-Clazz.defineMethod (c$, "nextVoxel", 
+$_M(c$, "nextVoxel", 
 function () {
 var voxelValue = this.parseFloat ();
 if (Float.isNaN (voxelValue)) {
 while (this.readLine () != null && Float.isNaN (voxelValue = this.parseFloatStr (this.line))) {
 }
 if (this.line == null) {
-if (!this.endOfData) JU.Logger.warn ("end of file reading cube voxel data? nBytes=" + this.nBytes + " nDataPoints=" + this.nDataPoints + " (line):" + this.line);
+if (!this.endOfData) J.util.Logger.warn ("end of file reading cube voxel data? nBytes=" + this.nBytes + " nDataPoints=" + this.nDataPoints + " (line):" + this.line);
 this.endOfData = true;
 this.line = "0 0 0 0 0 0 0 0 0 0";
 }}return voxelValue;
 });
-Clazz.overrideMethod (c$, "gotoData", 
+$_V(c$, "gotoData", 
 function (n, nPoints) {
 if (!this.params.blockCubeData) return;
-if (n > 0) JU.Logger.info ("skipping " + n + " data sets, " + nPoints + " points each");
+if (n > 0) J.util.Logger.info ("skipping " + n + " data sets, " + nPoints + " points each");
 for (var i = 0; i < n; i++) this.skipData (nPoints);
 
 }, "~N,~N");
-Clazz.defineMethod (c$, "skipData", 
+$_M(c$, "skipData", 
 function (nPoints) {
 this.skipDataVFR (nPoints);
 }, "~N");
-Clazz.defineMethod (c$, "skipDataVFR", 
+$_M(c$, "skipDataVFR", 
 function (nPoints) {
 var iV = 0;
 while (iV < nPoints) iV += this.countData (this.readLine ());
 
 }, "~N");
-Clazz.defineMethod (c$, "countData", 
- function (str) {
+$_M(c$, "countData", 
+($fz = function (str) {
 var count = 0;
 var ich = 0;
 var ichMax = str.length;
@@ -340,55 +340,55 @@ while (ich < ichMax && ((ch = str.charAt (ich)) != ' ' && ch != '\t')) ++ich;
 
 }
 return count;
-}, "~S");
-c$.checkAtomLine = Clazz.defineMethod (c$, "checkAtomLine", 
+}, $fz.isPrivate = true, $fz), "~S");
+c$.checkAtomLine = $_M(c$, "checkAtomLine", 
 function (isXLowToHigh, isAngstroms, strAtomCount, atomLine, bs) {
 if (atomLine.indexOf ("ANGSTROMS") >= 0) isAngstroms = true;
-var ac = (strAtomCount == null ? 2147483647 : JU.PT.parseInt (strAtomCount));
-switch (ac) {
+var atomCount = (strAtomCount == null ? 2147483647 : JU.PT.parseInt (strAtomCount));
+switch (atomCount) {
 case -2147483648:
-ac = 0;
+atomCount = 0;
 atomLine = " " + atomLine.substring (atomLine.indexOf (" ") + 1);
 break;
 case 2147483647:
-ac = -2147483648;
+atomCount = -2147483648;
 break;
 default:
-var s = "" + ac;
+var s = "" + atomCount;
 atomLine = atomLine.substring (atomLine.indexOf (s) + s.length);
 }
 if (isAngstroms) {
 if (atomLine.indexOf ("ANGSTROM") < 0) atomLine += " ANGSTROMS";
 } else {
 if (atomLine.indexOf ("BOHR") < 0) atomLine += " BOHR";
-}atomLine = (ac == -2147483648 ? "" : (isXLowToHigh ? "+" : "-") + Math.abs (ac)) + atomLine + "\n";
+}atomLine = (atomCount == -2147483648 ? "" : (isXLowToHigh ? "+" : "-") + Math.abs (atomCount)) + atomLine + "\n";
 bs.append (atomLine);
 return isAngstroms;
 }, "~B,~B,~S,~S,JU.SB");
-Clazz.overrideMethod (c$, "getSurfacePointAndFraction", 
+$_V(c$, "getSurfacePointAndFraction", 
 function (cutoff, isCutoffAbsolute, valueA, valueB, pointA, edgeVector, x, y, z, vA, vB, fReturn, ptReturn) {
 return this.getSPFv (cutoff, isCutoffAbsolute, valueA, valueB, pointA, edgeVector, x, y, z, vA, vB, fReturn, ptReturn);
-}, "~N,~B,~N,~N,JU.T3,JU.V3,~N,~N,~N,~N,~N,~A,JU.T3");
-Clazz.defineMethod (c$, "getSPFv", 
+}, "~N,~B,~N,~N,JU.P3,JU.V3,~N,~N,~N,~N,~N,~A,JU.P3");
+$_M(c$, "getSPFv", 
 function (cutoff, isCutoffAbsolute, valueA, valueB, pointA, edgeVector, x, y, z, vA, vB, fReturn, ptReturn) {
 var zero = this.getSPF (cutoff, isCutoffAbsolute, valueA, valueB, pointA, edgeVector, x, y, z, vA, vB, fReturn, ptReturn);
 if (this.qpc == null || Float.isNaN (zero) || !this.hasColorData) return zero;
 vA = this.marchingCubes.getLinearOffset (x, y, z, vA);
 vB = this.marchingCubes.getLinearOffset (x, y, z, vB);
 return this.qpc.process (vA, vB, fReturn[0]);
-}, "~N,~B,~N,~N,JU.T3,JU.V3,~N,~N,~N,~N,~N,~A,JU.T3");
-Clazz.defineMethod (c$, "scaleIsosurface", 
- function (scale) {
+}, "~N,~B,~N,~N,JU.P3,JU.V3,~N,~N,~N,~N,~N,~A,JU.P3");
+$_M(c$, "scaleIsosurface", 
+($fz = function (scale) {
 if (this.isScaledAlready) return;
 this.isScaledAlready = true;
 if (this.isAnisotropic) this.setVolumetricAnisotropy ();
 if (Float.isNaN (scale)) return;
-JU.Logger.info ("applying scaling factor of " + scale);
+J.util.Logger.info ("applying scaling factor of " + scale);
 this.volumetricOrigin.scaleAdd2 ((1 - scale) / 2, this.volumetricVectors[0], this.volumetricOrigin);
 this.volumetricOrigin.scaleAdd2 ((1 - scale) / 2, this.volumetricVectors[1], this.volumetricOrigin);
 this.volumetricOrigin.scaleAdd2 ((1 - scale) / 2, this.volumetricVectors[2], this.volumetricOrigin);
 this.volumetricVectors[0].scale (scale);
 this.volumetricVectors[1].scale (scale);
 this.volumetricVectors[2].scale (scale);
-}, "~N");
+}, $fz.isPrivate = true, $fz), "~N");
 });

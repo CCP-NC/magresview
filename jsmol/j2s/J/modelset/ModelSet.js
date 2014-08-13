@@ -243,7 +243,7 @@ bs = this.viewer.getModelUndeletedAtomsBitSet (modelIndex);
 iAtom = bs.nextSetBit (0);
 }var obj = this.viewer.getShapePropertyIndex (18, "mad", iAtom);
 var haveVibration = (obj != null && (obj).intValue () != 0 || this.viewer.isVibrationOn ());
-var symmetry = J.api.Interface.getSymmetry ();
+var symmetry = J.api.Interface.getOptionInterface ("symmetry.Symmetry");
 this.pointGroup = symmetry.setPointGroup (this.pointGroup, this.atoms, bs, haveVibration, this.viewer.getFloat (570425382), this.viewer.getFloat (570425384));
 if (!doAll && !asInfo) return this.pointGroup.getPointGroupName ();
 var ret = this.pointGroup.getPointGroupInfo (modelIndex, asDraw, asInfo, type, index, scale);
@@ -252,7 +252,7 @@ return (this.modelCount > 1 ? "frame " + this.getModelNumberDotted (modelIndex) 
 }, $fz.isPrivate = true, $fz), "JU.BS,~B,~B,~B,~S,~N,~N");
 $_M(c$, "modelsOf", 
 ($fz = function (bsAtoms, bsAllAtoms) {
-var bsModels = JU.BS.newN (this.modelCount);
+var bsModels = J.util.BSUtil.newBitSet (this.modelCount);
 var isAll = (bsAtoms == null);
 var i0 = (isAll ? this.atomCount - 1 : bsAtoms.nextSetBit (0));
 for (var i = i0; i >= 0; i = (isAll ? i - 1 : bsAtoms.nextSetBit (i + 1))) {
@@ -525,7 +525,7 @@ this.matTemp.setAA (aa);
 this.ptTemp.setT (a1);
 for (var i = bs.nextSetBit (0); i >= 0; i = bs.nextSetBit (i + 1)) {
 this.atoms[i].sub (this.ptTemp);
-this.matTemp.rotate (this.atoms[i]);
+this.matTemp.transform (this.atoms[i]);
 this.atoms[i].add (this.ptTemp);
 this.taintAtom (i, 2);
 }
@@ -535,9 +535,9 @@ $_M(c$, "moveAtoms",
 function (mNew, matrixRotate, translation, bs, center, isInternal, translationOnly) {
 if (!translationOnly) {
 if (mNew == null) {
-this.matTemp.setM3 (matrixRotate);
+this.matTemp.setM (matrixRotate);
 } else {
-this.matInv.setM3 (matrixRotate);
+this.matInv.setM (matrixRotate);
 this.matInv.invert ();
 this.ptTemp.set (0, 0, 0);
 this.matTemp.mul2 (mNew, matrixRotate);
@@ -546,20 +546,20 @@ this.matTemp.mul2 (this.matInv, this.matTemp);
 this.vTemp.setT (center);
 this.mat4.setIdentity ();
 this.mat4.setTranslation (this.vTemp);
-this.mat4t.setToM3 (this.matTemp);
-this.mat4.mul (this.mat4t);
+this.mat4t.setM3 (this.matTemp);
+this.mat4.mulM4 (this.mat4t);
 this.mat4t.setIdentity ();
 this.vTemp.scale (-1);
 this.mat4t.setTranslation (this.vTemp);
-this.mat4.mul (this.mat4t);
+this.mat4.mulM4 (this.mat4t);
 } else {
-this.mat4.setToM3 (this.matTemp);
+this.mat4.setM3 (this.matTemp);
 }for (var i = bs.nextSetBit (0); i >= 0; i = bs.nextSetBit (i + 1)) {
 if (isInternal) {
-this.mat4.rotTrans (this.atoms[i]);
+this.mat4.transform (this.atoms[i]);
 } else {
 this.ptTemp.add (this.atoms[i]);
-this.mat4.rotTrans (this.atoms[i]);
+this.mat4.transform (this.atoms[i]);
 this.ptTemp.sub (this.atoms[i]);
 }this.taintAtom (i, 2);
 }
@@ -583,7 +583,6 @@ this.recalculateLeadMidpointsAndWingVectors (-1);
 var bsModels = this.getModelBitSet (bs, false);
 for (var i = bsModels.nextSetBit (0); i >= 0; i = bsModels.nextSetBit (i + 1)) this.shapeManager.refreshShapeTrajectories (i, bs, mat);
 
-this.averageAtomPoint = null;
 }, "JU.BS,JU.M4");
 $_M(c$, "getBsBranches", 
 function (dihedralList) {

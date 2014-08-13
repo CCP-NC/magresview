@@ -1,7 +1,7 @@
 Clazz.declarePackage ("J.adapter.readers.pymol");
-Clazz.load (["J.api.JmolSceneGenerator", "java.util.Hashtable", "JU.BS", "$.Lst", "$.P3"], "J.adapter.readers.pymol.PyMOLScene", ["java.lang.Boolean", "$.Character", "$.Double", "$.Float", "JU.AU", "$.CU", "$.SB", "J.adapter.readers.pymol.JmolObject", "$.PyMOL", "$.PyMOLGroup", "J.atomdata.RadiusData", "J.c.VDW", "JM.Text", "JU.BSUtil", "$.C", "$.Escape", "$.Logger", "$.Point3fi"], function () {
+Clazz.load (["J.api.JmolSceneGenerator", "java.util.Hashtable", "JU.BS", "$.List", "$.P3"], "J.adapter.readers.pymol.PyMOLScene", ["java.lang.Boolean", "$.Character", "$.Double", "$.Float", "JU.AU", "$.CU", "$.SB", "J.adapter.readers.pymol.JmolObject", "$.PyMOL", "$.PyMOLGroup", "J.api.Interface", "J.atomdata.RadiusData", "J.constant.EnumVdw", "J.modelset.Text", "J.util.BSUtil", "$.C", "$.Escape", "$.Logger", "$.Point3fi"], function () {
 c$ = Clazz.decorateAsClass (function () {
-this.vwr = null;
+this.viewer = null;
 this.pymolVersion = 0;
 this.bsHidden = null;
 this.bsNucleic = null;
@@ -96,15 +96,15 @@ this.bsHydrogen =  new JU.BS ();
 this.bsNoSurface =  new JU.BS ();
 this.htSpacefill =  new java.util.Hashtable ();
 this.ssMapAtom =  new java.util.Hashtable ();
-this.atomColorList =  new JU.Lst ();
+this.atomColorList =  new JU.List ();
 this.occludedObjects =  new java.util.Hashtable ();
 this.labels =  new java.util.Hashtable ();
 this.bsCartoon =  new JU.BS ();
 this.htCarveSets =  new java.util.Hashtable ();
 this.htDefinedAtoms =  new java.util.Hashtable ();
 this.htHiddenObjects =  new java.util.Hashtable ();
-this.moleculeNames =  new JU.Lst ();
-this.jmolObjects =  new JU.Lst ();
+this.moleculeNames =  new JU.List ();
+this.jmolObjects =  new JU.List ();
 this.htAtomMap =  new java.util.Hashtable ();
 this.htObjectAtoms =  new java.util.Hashtable ();
 this.htObjectGroups =  new java.util.Hashtable ();
@@ -116,8 +116,8 @@ this.labelPosition0 =  new JU.P3 ();
 this.bsLineBonds =  new JU.BS ();
 this.bsStickBonds =  new JU.BS ();
 });
-Clazz.defineMethod (c$, "clearReaderData", 
- function () {
+$_M(c$, "clearReaderData", 
+($fz = function () {
 this.reader = null;
 this.colixes = null;
 this.atomColorList = null;
@@ -139,8 +139,8 @@ this.htHiddenObjects = null;
 this.objectInfo = null;
 this.occludedObjects = null;
 this.bsHidden = this.bsNucleic = this.bsNonbonded = this.bsLabeled = this.bsHydrogen = this.bsNoSurface = this.bsCartoon = null;
-});
-Clazz.defineMethod (c$, "setUniqueBond", 
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "setUniqueBond", 
 function (index, uniqueID) {
 if (uniqueID < 0) return;
 if (this.uniqueList == null) {
@@ -149,14 +149,14 @@ this.bsUniqueBonds =  new JU.BS ();
 }this.uniqueList.put (Integer.$valueOf (index), Integer.$valueOf (uniqueID));
 this.bsUniqueBonds.set (index);
 }, "~N,~N");
-Clazz.defineMethod (c$, "setStateCount", 
+$_M(c$, "setStateCount", 
 function (stateCount) {
 this.stateCount = stateCount;
 }, "~N");
 Clazz.makeConstructor (c$, 
-function (reader, vwr, settings, uniqueSettings, pymolVersion, haveScenes, baseAtomIndex, baseModelIndex, doCache, filePath) {
+function (reader, viewer, settings, uniqueSettings, pymolVersion, haveScenes, baseAtomIndex, baseModelIndex, doCache, filePath) {
 this.reader = reader;
-this.vwr = vwr;
+this.viewer = viewer;
 this.settings = settings;
 this.uniqueSettings = uniqueSettings;
 this.pymolVersion = pymolVersion;
@@ -169,8 +169,8 @@ this.setVersionSettings ();
 settings.trimToSize ();
 this.bgRgb = J.adapter.readers.pymol.PyMOLScene.colorSetting (J.adapter.readers.pymol.PyMOLScene.listAt (settings, 6));
 J.adapter.readers.pymol.PyMOLScene.pointAt (J.adapter.readers.pymol.PyMOLScene.listAt (settings, 471).get (2), 0, this.labelPosition0);
-}, "J.api.PymolAtomReader,JV.Viewer,JU.Lst,java.util.Map,~N,~B,~N,~N,~B,~S");
-Clazz.defineMethod (c$, "setReaderObjectInfo", 
+}, "J.api.PymolAtomReader,J.viewer.Viewer,JU.List,java.util.Map,~N,~B,~N,~N,~B,~S");
+$_M(c$, "setReaderObjectInfo", 
 function (name, type, groupName, isHidden, listObjSettings, listStateSettings, ext) {
 this.objectName = name;
 this.objectHidden = isHidden;
@@ -190,17 +190,17 @@ this.htObjectSettings.put (this.objectName, this.objectSettings);
 J.adapter.readers.pymol.PyMOLScene.listToSettings (listStateSettings, this.stateSettings);
 this.htStateSettings.put (this.objectNameID, this.stateSettings);
 }}this.getObjectSettings ();
-}, "~S,~N,~S,~B,JU.Lst,JU.Lst,~S");
-c$.listToSettings = Clazz.defineMethod (c$, "listToSettings", 
- function (list, objectSettings) {
+}, "~S,~N,~S,~B,JU.List,JU.List,~S");
+c$.listToSettings = $_M(c$, "listToSettings", 
+($fz = function (list, objectSettings) {
 if (list != null && list.size () != 0) {
 for (var i = list.size (); --i >= 0; ) {
 var setting = list.get (i);
 objectSettings.put (setting.get (0), setting);
 }
-}}, "JU.Lst,java.util.Map");
-Clazz.defineMethod (c$, "getObjectSettings", 
- function () {
+}}, $fz.isPrivate = true, $fz), "JU.List,java.util.Map");
+$_M(c$, "getObjectSettings", 
+($fz = function () {
 this.transparency = this.floatSetting (138);
 this.dotColor = Clazz.floatToInt (this.floatSetting (210));
 this.nonbondedSize = this.floatSetting (65);
@@ -239,8 +239,8 @@ this.labelPosition.add (this.labelPosition0);
 this.labelColor = Clazz.floatToInt (this.floatSetting (66));
 this.labelSize = this.floatSetting (453);
 this.labelFontId = Clazz.floatToInt (this.floatSetting (328));
-});
-Clazz.defineMethod (c$, "setAtomInfo", 
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "setAtomInfo", 
 function (uniqueIDs, cartoonTypes, sequenceNumbers, newChain, radii) {
 this.uniqueIDs = uniqueIDs;
 this.cartoonTypes = cartoonTypes;
@@ -248,8 +248,8 @@ this.sequenceNumbers = sequenceNumbers;
 this.newChain = newChain;
 this.radii = radii;
 }, "~A,~A,~A,~A,~A");
-Clazz.defineMethod (c$, "setSceneObject", 
- function (name, istate) {
+$_M(c$, "setSceneObject", 
+($fz = function (name, istate) {
 this.objectName = name;
 this.objectType = this.getObjectType (name);
 this.objectJmolName = J.adapter.readers.pymol.PyMOLScene.getJmolName (name);
@@ -260,8 +260,8 @@ this.stateSettings = this.htStateSettings.get (name + "_" + istate);
 var groupName = this.htObjectGroups.get (name);
 this.objectHidden = (this.htHiddenObjects.containsKey (name) || groupName != null && !this.groups.get (groupName).visible);
 this.getObjectSettings ();
-}, "~S,~N");
-Clazz.defineMethod (c$, "buildScene", 
+}, $fz.isPrivate = true, $fz), "~S,~N");
+$_M(c$, "buildScene", 
 function (name, thisScene, htObjNames, htSecrets) {
 var frame = thisScene.get (2);
 var smap =  new java.util.Hashtable ();
@@ -291,10 +291,10 @@ if (c != null && c.size () > 1) colors[i++] = [Integer.$valueOf (color), c.get (
 }
 smap.put ("colors", colors);
 this.addJmolObject (1073742139, null, smap).jmolName = name;
-}, "~S,JU.Lst,java.util.Map,java.util.Map");
-Clazz.overrideMethod (c$, "generateScene", 
+}, "~S,JU.List,java.util.Map,java.util.Map");
+$_V(c$, "generateScene", 
 function (scene) {
-JU.Logger.info ("PyMOLScene - generateScene " + scene.get ("name"));
+J.util.Logger.info ("PyMOLScene - generateScene " + scene.get ("name"));
 this.jmolObjects.clear ();
 this.bsHidden.clearAll ();
 this.occludedObjects.clear ();
@@ -311,15 +311,15 @@ this.offsetObjects ();
 this.finalizeObjects ();
 } catch (e) {
 if (Clazz.exceptionOf (e, Exception)) {
-JU.Logger.info ("PyMOLScene exception " + e);
-if (!this.vwr.isJS) e.printStackTrace ();
+System.out.println ("PyMOLScene exception " + e);
+if (!this.viewer.isJS) e.printStackTrace ();
 } else {
 throw e;
 }
 }
 }, "java.util.Map");
-Clazz.defineMethod (c$, "generateColors", 
- function (colors) {
+$_M(c$, "generateColors", 
+($fz = function (colors) {
 if (colors == null) return;
 for (var i = colors.length; --i >= 0; ) {
 var item = colors[i];
@@ -329,15 +329,15 @@ var molecules = item[1];
 var bs = this.getSelectionAtoms (molecules, this.thisState,  new JU.BS ());
 this.addJmolObject (1141899265, bs, null).argb = icolor;
 }
-}, "~A");
-Clazz.defineMethod (c$, "getSelectionAtoms", 
- function (molecules, istate, bs) {
+}, $fz.isPrivate = true, $fz), "~A");
+$_M(c$, "getSelectionAtoms", 
+($fz = function (molecules, istate, bs) {
 if (molecules != null) for (var j = molecules.size (); --j >= 0; ) this.selectAllAtoms (J.adapter.readers.pymol.PyMOLScene.listAt (molecules, j), istate, bs);
 
 return bs;
-}, "JU.Lst,~N,JU.BS");
-Clazz.defineMethod (c$, "selectAllAtoms", 
- function (obj, istate, bs) {
+}, $fz.isPrivate = true, $fz), "JU.List,~N,JU.BS");
+$_M(c$, "selectAllAtoms", 
+($fz = function (obj, istate, bs) {
 var name = obj.get (0);
 this.setSceneObject (name, istate);
 var atomList = J.adapter.readers.pymol.PyMOLScene.listAt (obj, 1);
@@ -348,9 +348,9 @@ var atomMap = this.htAtomMap.get (J.adapter.readers.pymol.PyMOLScene.fixName (na
 if (atomMap == null) continue;
 this.getBsAtoms (atomList, atomMap, bs);
 }
-}, "JU.Lst,~N,JU.BS");
-Clazz.defineMethod (c$, "generateVisibilities", 
- function (vis) {
+}, $fz.isPrivate = true, $fz), "JU.List,~N,JU.BS");
+$_M(c$, "generateVisibilities", 
+($fz = function (vis) {
 if (vis == null) return;
 var bs =  new JU.BS ();
 this.addJmolObject (12294, null, null);
@@ -384,7 +384,7 @@ case 0:
 case 12:
 continue;
 case 1:
-bs = this.vwr.getDefinedAtomSet (info);
+bs = this.viewer.getDefinedAtomSet (info);
 if (bs.nextSetBit (0) < 0) continue;
 break;
 case 4:
@@ -400,9 +400,9 @@ break;
 }
 this.addJmolObject (tok, bs, info);
 }
-}, "java.util.Map");
-Clazz.defineMethod (c$, "generateShapes", 
- function (reps) {
+}, $fz.isPrivate = true, $fz), "java.util.Map");
+$_M(c$, "generateShapes", 
+($fz = function (reps) {
 if (reps == null) return;
 this.addJmolObject (12295, null, null).argb = this.thisState - 1;
 for (var m = 0; m < this.moleculeNames.size (); m++) {
@@ -418,32 +418,32 @@ if (list != null) this.selectAllAtoms (list, this.thisState, molReps[i]);
 }
 this.createShapeObjects (molReps, true, -1, -1);
 }
-}, "~A");
-Clazz.defineMethod (c$, "getBS", 
- function (list) {
+}, $fz.isPrivate = true, $fz), "~A");
+$_M(c$, "getBS", 
+($fz = function (list) {
 var bs =  new JU.BS ();
 for (var i = list.size (); --i >= 0; ) bs.set (J.adapter.readers.pymol.PyMOLScene.intAt (list, i));
 
 return bs;
-}, "JU.Lst");
-Clazz.defineMethod (c$, "getBsAtoms", 
- function (list, atomMap, bs) {
+}, $fz.isPrivate = true, $fz), "JU.List");
+$_M(c$, "getBsAtoms", 
+($fz = function (list, atomMap, bs) {
 for (var i = list.size (); --i >= 0; ) bs.set (atomMap[J.adapter.readers.pymol.PyMOLScene.intAt (list, i)]);
 
-}, "JU.Lst,~A,JU.BS");
-c$.getColorPt = Clazz.defineMethod (c$, "getColorPt", 
+}, $fz.isPrivate = true, $fz), "JU.List,~A,JU.BS");
+c$.getColorPt = $_M(c$, "getColorPt", 
 function (o) {
 return (Clazz.instanceOf (o, Integer) ? (o).intValue () : JU.CU.colorPtToFFRGB (J.adapter.readers.pymol.PyMOLScene.pointAt (o, 0, J.adapter.readers.pymol.PyMOLScene.ptTemp)));
 }, "~O");
-c$.intAt = Clazz.defineMethod (c$, "intAt", 
+c$.intAt = $_M(c$, "intAt", 
 function (list, i) {
 return (list.get (i)).intValue ();
-}, "JU.Lst,~N");
-c$.colorSetting = Clazz.defineMethod (c$, "colorSetting", 
+}, "JU.List,~N");
+c$.colorSetting = $_M(c$, "colorSetting", 
 function (c) {
 return J.adapter.readers.pymol.PyMOLScene.getColorPt (c.get (2));
-}, "JU.Lst");
-Clazz.defineMethod (c$, "setReaderObjects", 
+}, "JU.List");
+$_M(c$, "setReaderObjects", 
 function () {
 this.clearReaderData ();
 this.finalizeObjects ();
@@ -451,17 +451,17 @@ if (!this.haveScenes) {
 this.uniqueSettings = null;
 this.bsUniqueBonds = this.bsStickBonds = this.bsLineBonds = null;
 }});
-Clazz.defineMethod (c$, "finalizeObjects", 
- function () {
-this.vwr.setStringProperty ("defaults", "PyMOL");
+$_M(c$, "finalizeObjects", 
+($fz = function () {
+this.viewer.setStringProperty ("defaults", "PyMOL");
 for (var i = 0; i < this.jmolObjects.size (); i++) {
 try {
 var obj = this.jmolObjects.get (i);
-obj.finalizeObject (this, this.vwr.ms, this.mepList, this.doCache);
+obj.finalizeObject (this, this.viewer.modelSet, this.mepList, this.doCache);
 } catch (e) {
 if (Clazz.exceptionOf (e, Exception)) {
 System.out.println (e);
-if (!this.vwr.isJS) e.printStackTrace ();
+if (!this.viewer.isJS) e.printStackTrace ();
 } else {
 throw e;
 }
@@ -469,23 +469,23 @@ throw e;
 }
 this.finalizeUniqueBonds ();
 this.jmolObjects.clear ();
-});
-Clazz.defineMethod (c$, "offsetObjects", 
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "offsetObjects", 
 function () {
 for (var i = 0; i < this.jmolObjects.size (); i++) this.jmolObjects.get (i).offset (this.baseModelIndex, this.baseAtomIndex);
 
 });
-Clazz.defineMethod (c$, "getJmolObject", 
- function (id, bsAtoms, info) {
-if (this.baseAtomIndex > 0) bsAtoms = JU.BSUtil.copy (bsAtoms);
+$_M(c$, "getJmolObject", 
+($fz = function (id, bsAtoms, info) {
+if (this.baseAtomIndex > 0) bsAtoms = J.util.BSUtil.copy (bsAtoms);
 return  new J.adapter.readers.pymol.JmolObject (id, this.objectNameID, bsAtoms, info);
-}, "~N,JU.BS,~O");
-Clazz.defineMethod (c$, "addJmolObject", 
- function (id, bsAtoms, info) {
+}, $fz.isPrivate = true, $fz), "~N,JU.BS,~O");
+$_M(c$, "addJmolObject", 
+($fz = function (id, bsAtoms, info) {
 return this.addObject (this.getJmolObject (id, bsAtoms, info));
-}, "~N,JU.BS,~O");
-Clazz.defineMethod (c$, "getPymolView", 
- function (view, isViewObj) {
+}, $fz.isPrivate = true, $fz), "~N,JU.BS,~O");
+$_M(c$, "getPymolView", 
+($fz = function (view, isViewObj) {
 var pymolView =  Clazz.newFloatArray (21, 0);
 var depthCue = this.booleanSetting (84);
 var fog = this.booleanSetting (88);
@@ -510,8 +510,8 @@ pymolView[pt++] = (depthCue ? 1 : 0);
 pymolView[pt++] = (fog ? 1 : 0);
 pymolView[pt++] = fog_start;
 return pymolView;
-}, "JU.Lst,~B");
-Clazz.defineMethod (c$, "globalSetting", 
+}, $fz.isPrivate = true, $fz), "JU.List,~B");
+$_M(c$, "globalSetting", 
 function (i) {
 try {
 var setting = this.settings.get (i);
@@ -524,7 +524,7 @@ throw e;
 }
 }
 }, "~N");
-Clazz.defineMethod (c$, "addGroup", 
+$_M(c$, "addGroup", 
 function (object, parent, type) {
 if (this.groups == null) this.groups =  new java.util.Hashtable ();
 var myGroup = this.getGroup (this.objectName);
@@ -537,16 +537,16 @@ this.occludedObjects.put (this.objectNameID, Boolean.TRUE);
 this.htHiddenObjects.put (this.objectName, Boolean.TRUE);
 }if (parent != null && parent.length != 0) this.getGroup (parent).addList (myGroup);
 return myGroup;
-}, "JU.Lst,~S,~N");
-Clazz.defineMethod (c$, "getGroup", 
- function (name) {
+}, "JU.List,~S,~N");
+$_M(c$, "getGroup", 
+($fz = function (name) {
 var g = this.groups.get (name);
 if (g == null) {
 this.groups.put (name, (g =  new J.adapter.readers.pymol.PyMOLGroup (name)));
 this.defineAtoms (name, g.bsAtoms);
 }return g;
-}, "~S");
-Clazz.defineMethod (c$, "finalizeVisibility", 
+}, $fz.isPrivate = true, $fz), "~S");
+$_M(c$, "finalizeVisibility", 
 function () {
 this.setGroupVisibilities ();
 if (this.groups != null) for (var i = this.jmolObjects.size (); --i >= 0; ) {
@@ -555,14 +555,14 @@ if (obj.jmolName != null && this.occludedObjects.containsKey (obj.jmolName)) obj
 }
 if (!this.bsHidden.isEmpty ()) this.addJmolObject (3145770, this.bsHidden, null);
 });
-Clazz.defineMethod (c$, "setCarveSets", 
+$_M(c$, "setCarveSets", 
 function (htObjNames) {
 if (this.htCarveSets.isEmpty ()) return;
 for (var e, $e = this.htCarveSets.entrySet ().iterator (); $e.hasNext () && ((e = $e.next ()) || true);) this.getSelectionAtoms (J.adapter.readers.pymol.PyMOLScene.listAt (htObjNames.get (e.getKey ()), 5), 0, e.getValue ());
 
 }, "java.util.Map");
-Clazz.defineMethod (c$, "setGroupVisibilities", 
- function () {
+$_M(c$, "setGroupVisibilities", 
+($fz = function () {
 if (this.groups == null) return;
 var list = this.groups.values ();
 var bsAll =  new JU.BS ();
@@ -572,23 +572,23 @@ if (g.parent == null) this.setGroupVisible (g, true);
  else if (g.list.isEmpty ()) g.addGroupAtoms ( new JU.BS ());
 }
 this.defineAtoms ("all", bsAll);
-});
-Clazz.defineMethod (c$, "defineAtoms", 
- function (name, bs) {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "defineAtoms", 
+($fz = function (name, bs) {
 this.htDefinedAtoms.put (J.adapter.readers.pymol.PyMOLScene.getJmolName (name), bs);
-}, "~S,JU.BS");
-c$.getJmolName = Clazz.defineMethod (c$, "getJmolName", 
- function (name) {
+}, $fz.isPrivate = true, $fz), "~S,JU.BS");
+c$.getJmolName = $_M(c$, "getJmolName", 
+($fz = function (name) {
 return "__" + J.adapter.readers.pymol.PyMOLScene.fixName (name);
-}, "~S");
-Clazz.defineMethod (c$, "createShapeObjects", 
-function (reps, allowSurface, ac0, ac) {
-if (ac >= 0) {
-this.bsAtoms = JU.BSUtil.newBitSet2 (ac0, ac);
+}, $fz.isPrivate = true, $fz), "~S");
+$_M(c$, "createShapeObjects", 
+function (reps, allowSurface, atomCount0, atomCount) {
+if (atomCount >= 0) {
+this.bsAtoms = J.util.BSUtil.newBitSet2 (atomCount0, atomCount);
 var jo;
 jo = this.addJmolObject (1141899265, this.bsAtoms, null);
-this.colixes = JU.AU.ensureLengthShort (this.colixes, ac);
-for (var i = ac; --i >= ac0; ) this.colixes[i] = this.atomColorList.get (i).intValue ();
+this.colixes = JU.AU.ensureLengthShort (this.colixes, atomCount);
+for (var i = atomCount; --i >= atomCount0; ) this.colixes[i] = this.atomColorList.get (i).intValue ();
 
 jo.setColors (this.colixes, 0);
 jo.setSize (0);
@@ -624,7 +624,7 @@ continue;
 
 this.bsAtoms = null;
 }, "~A,~B,~N,~N");
-Clazz.defineMethod (c$, "addLabel", 
+$_M(c$, "addLabel", 
 function (atomIndex, uniqueID, atomColor, labelOffset, label) {
 var icolor = Clazz.floatToInt (this.getUniqueFloatDef (uniqueID, 66, this.labelColor));
 if (icolor == -7 || icolor == -6) {
@@ -640,33 +640,33 @@ J.adapter.readers.pymol.PyMOLScene.setLabelPosition (offset, labelPos);
 for (var i = 0; i < 7; i++) labelPos[i] = J.adapter.readers.pymol.PyMOLScene.floatAt (labelOffset, i);
 
 }this.labels.put (Integer.$valueOf (atomIndex), this.newTextLabel (label, labelPos, icolor, this.labelFontId, this.labelSize));
-}, "~N,~N,~N,JU.Lst,~S");
-Clazz.defineMethod (c$, "getUniqueFloatDef", 
+}, "~N,~N,~N,JU.List,~S");
+$_M(c$, "getUniqueFloatDef", 
 function (id, key, defaultValue) {
 var setting;
 if (id <= 0 || (setting = this.uniqueSettings.get (Integer.$valueOf ((id << 10) + key))) == null) return defaultValue;
 var v = (setting.get (2)).floatValue ();
-if (JU.Logger.debugging) JU.Logger.debug ("Pymol unique setting for " + id + ": [" + key + "] = " + v);
+if (J.util.Logger.debugging) J.util.Logger.debug ("Pymol unique setting for " + id + ": [" + key + "] = " + v);
 return v;
 }, "~N,~N,~N");
-Clazz.defineMethod (c$, "getUniquePoint", 
+$_M(c$, "getUniquePoint", 
 function (id, key, pt) {
 var setting;
 if (id <= 0 || (setting = this.uniqueSettings.get (Integer.$valueOf ((id << 10) + key))) == null) return pt;
 pt =  new JU.P3 ();
 J.adapter.readers.pymol.PyMOLScene.pointAt (setting.get (2), 0, pt);
-JU.Logger.info ("Pymol unique setting for " + id + ": " + key + " = " + pt);
+J.util.Logger.info ("Pymol unique setting for " + id + ": " + key + " = " + pt);
 return pt;
 }, "~N,~N,JU.P3");
-Clazz.defineMethod (c$, "getObjectSetting", 
+$_M(c$, "getObjectSetting", 
 function (i) {
 return this.objectSettings.get (Integer.$valueOf (i));
 }, "~N");
-Clazz.defineMethod (c$, "booleanSetting", 
+$_M(c$, "booleanSetting", 
 function (i) {
 return (this.floatSetting (i) != 0);
 }, "~N");
-Clazz.defineMethod (c$, "floatSetting", 
+$_M(c$, "floatSetting", 
 function (i) {
 try {
 var setting = this.getSetting (i);
@@ -679,7 +679,7 @@ throw e;
 }
 }
 }, "~N");
-Clazz.defineMethod (c$, "stringSetting", 
+$_M(c$, "stringSetting", 
 function (i) {
 try {
 var setting = this.getSetting (i);
@@ -692,37 +692,37 @@ throw e;
 }
 }
 }, "~N");
-Clazz.defineMethod (c$, "getSetting", 
- function (i) {
+$_M(c$, "getSetting", 
+($fz = function (i) {
 var setting = null;
 if (this.stateSettings != null) setting = this.stateSettings.get (Integer.$valueOf (i));
 if (setting == null && this.objectSettings != null) setting = this.objectSettings.get (Integer.$valueOf (i));
 if (setting == null) setting = this.settings.get (i);
 return setting;
-}, "~N");
-c$.pointAt = Clazz.defineMethod (c$, "pointAt", 
+}, $fz.isPrivate = true, $fz), "~N");
+c$.pointAt = $_M(c$, "pointAt", 
 function (list, i, pt) {
 pt.set (J.adapter.readers.pymol.PyMOLScene.floatAt (list, i++), J.adapter.readers.pymol.PyMOLScene.floatAt (list, i++), J.adapter.readers.pymol.PyMOLScene.floatAt (list, i));
 return pt;
-}, "JU.Lst,~N,JU.P3");
-c$.floatAt = Clazz.defineMethod (c$, "floatAt", 
+}, "JU.List,~N,JU.P3");
+c$.floatAt = $_M(c$, "floatAt", 
 function (list, i) {
 return (list == null ? 0 : (list.get (i)).floatValue ());
-}, "JU.Lst,~N");
-c$.floatsAt = Clazz.defineMethod (c$, "floatsAt", 
+}, "JU.List,~N");
+c$.floatsAt = $_M(c$, "floatsAt", 
 function (a, pt, data, len) {
 if (a == null) return null;
 for (var i = 0; i < len; i++) data[i] = J.adapter.readers.pymol.PyMOLScene.floatAt (a, pt++);
 
 return data;
-}, "JU.Lst,~N,~A,~N");
-c$.listAt = Clazz.defineMethod (c$, "listAt", 
+}, "JU.List,~N,~A,~N");
+c$.listAt = $_M(c$, "listAt", 
 function (list, i) {
 if (list == null || i >= list.size ()) return null;
 var o = list.get (i);
-return (Clazz.instanceOf (o, JU.Lst) ? o : null);
-}, "JU.Lst,~N");
-c$.setLabelPosition = Clazz.defineMethod (c$, "setLabelPosition", 
+return (Clazz.instanceOf (o, JU.List) ? o : null);
+}, "JU.List,~N");
+c$.setLabelPosition = $_M(c$, "setLabelPosition", 
 function (offset, labelPos) {
 labelPos[0] = 1;
 labelPos[1] = offset.x;
@@ -730,15 +730,15 @@ labelPos[2] = offset.y;
 labelPos[3] = offset.z;
 return labelPos;
 }, "JU.P3,~A");
-Clazz.defineMethod (c$, "addCGO", 
+$_M(c$, "addCGO", 
 function (data, color) {
 data.addLast (this.objectName);
 var jo = this.addJmolObject (23, null, data);
 jo.argb = color;
 jo.translucency = this.floatSetting (441);
 return J.adapter.readers.pymol.PyMOLScene.fixName (this.objectName);
-}, "JU.Lst,~N");
-Clazz.defineMethod (c$, "addMeasurements", 
+}, "JU.List,~N");
+$_M(c$, "addMeasurements", 
 function (mdList, nCoord, list, bsReps, color, offsets, haveLabels) {
 var isNew = (mdList == null);
 var n = (isNew ? Clazz.doubleToInt (Clazz.doubleToInt (list.size () / 3) / nCoord) : mdList.length);
@@ -750,22 +750,22 @@ if (rad == 0) rad = 0.05;
 if (!drawDashes) rad = -5.0E-4;
 if (color < 0) color = Clazz.floatToInt (this.floatSetting (574));
 var c = J.adapter.readers.pymol.PyMOL.getRGB (color);
-var colix = JU.C.getColix (c);
+var colix = J.util.C.getColix (c);
 var clabel = (this.labelColor < 0 ? color : this.labelColor);
 if (isNew) {
 mdList =  new Array (n);
 this.htMeasures.put (this.objectName, mdList);
-}var bs = JU.BSUtil.newAndSetBit (0);
+}var bs = J.util.BSUtil.newAndSetBit (0);
 for (var index = 0, p = 0; index < n; index++) {
 var md;
 var offset;
 if (isNew) {
-var points =  new JU.Lst ();
-for (var i = 0; i < nCoord; i++, p += 3) points.addLast (J.adapter.readers.pymol.PyMOLScene.pointAt (list, p,  new JU.Point3fi ()));
+var points =  new JU.List ();
+for (var i = 0; i < nCoord; i++, p += 3) points.addLast (J.adapter.readers.pymol.PyMOLScene.pointAt (list, p,  new J.util.Point3fi ()));
 
 offset = J.adapter.readers.pymol.PyMOLScene.floatsAt (J.adapter.readers.pymol.PyMOLScene.listAt (offsets, index), 0,  Clazz.newFloatArray (7, 0), 7);
 if (offset == null) offset = J.adapter.readers.pymol.PyMOLScene.setLabelPosition (this.labelPosition,  Clazz.newFloatArray (7, 0));
-md = mdList[index] = this.vwr.newMeasurementData (this.objectNameID + "_" + (index + 1), points);
+md = mdList[index] = (J.api.Interface.getOptionInterface ("modelset.MeasurementData")).init (this.objectNameID + "_" + (index + 1), this.viewer, points);
 md.note = this.objectName;
 } else {
 md = mdList[index];
@@ -777,8 +777,8 @@ md.set (1060866, null, null, strFormat, "angstroms", null, false, false, null, f
 this.addJmolObject (6, bs, md);
 }
 return true;
-}, "~A,~N,JU.Lst,JU.BS,~N,JU.Lst,~B");
-Clazz.defineMethod (c$, "getViewScript", 
+}, "~A,~N,JU.List,JU.BS,~N,JU.List,~B");
+$_M(c$, "getViewScript", 
 function (view) {
 var sb =  new JU.SB ();
 var pymolView = this.getPymolView (view, true);
@@ -792,62 +792,62 @@ sb.append (";set cartoonFancy " + (this.globalSetting (118) == 0));
 var s = "000000" + Integer.toHexString (this.bgRgb & 0xFFFFFF);
 s = "[x" + s.substring (s.length - 6) + "]";
 sb.append (";background " + s);
-sb.append (";moveto 0 PyMOL " + JU.Escape.eAF (pymolView));
+sb.append (";moveto 0 PyMOL " + J.util.Escape.eAF (pymolView));
 sb.append (";save orientation 'default';");
 return sb;
-}, "JU.Lst");
-Clazz.defineMethod (c$, "getColix", 
+}, "JU.List");
+$_M(c$, "getColix", 
 function (colorIndex, translucency) {
-var colix = (colorIndex == -7 ? (JU.C.getBgContrast (this.bgRgb) == 8 ? 4 : 8) : colorIndex == -6 ? JU.C.getBgContrast (this.bgRgb) : JU.C.getColixO (Integer.$valueOf (J.adapter.readers.pymol.PyMOL.getRGB (colorIndex))));
-return JU.C.getColixTranslucent3 (colix, translucency > 0, translucency);
+var colix = (colorIndex == -7 ? (J.util.C.getBgContrast (this.bgRgb) == 8 ? 4 : 8) : colorIndex == -6 ? J.util.C.getBgContrast (this.bgRgb) : J.util.C.getColixO (Integer.$valueOf (J.adapter.readers.pymol.PyMOL.getRGB (colorIndex))));
+return J.util.C.getColixTranslucent3 (colix, translucency > 0, translucency);
 }, "~N,~N");
-c$.colorSettingClamped = Clazz.defineMethod (c$, "colorSettingClamped", 
+c$.colorSettingClamped = $_M(c$, "colorSettingClamped", 
 function (c) {
 return (c.size () < 6 || J.adapter.readers.pymol.PyMOLScene.intAt (c, 4) == 0 ? J.adapter.readers.pymol.PyMOLScene.colorSetting (c) : J.adapter.readers.pymol.PyMOLScene.getColorPt (c.get (5)));
-}, "JU.Lst");
-Clazz.defineMethod (c$, "setAtomColor", 
+}, "JU.List");
+$_M(c$, "setAtomColor", 
 function (atomColor) {
 this.atomColorList.addLast (Integer.$valueOf (this.getColix (atomColor, 0)));
 }, "~N");
-Clazz.defineMethod (c$, "setFrameObject", 
+$_M(c$, "setFrameObject", 
 function (type, info) {
 if (info != null) {
 this.frameObj = this.getJmolObject (type, null, info);
 return;
 }if (this.frameObj == null) return;
-this.frameObj.finalizeObject (this, this.vwr.ms, null, false);
+this.frameObj.finalizeObject (this, this.viewer.getModelSet (), null, false);
 this.frameObj = null;
 }, "~N,~O");
-c$.fixName = Clazz.defineMethod (c$, "fixName", 
- function (name) {
+c$.fixName = $_M(c$, "fixName", 
+($fz = function (name) {
 var chars = name.toLowerCase ().toCharArray ();
 for (var i = chars.length; --i >= 0; ) if (!Character.isLetterOrDigit (chars[i])) chars[i] = '_';
 
 return String.valueOf (chars);
-}, "~S");
-Clazz.defineMethod (c$, "getObjectID", 
+}, $fz.isPrivate = true, $fz), "~S");
+$_M(c$, "getObjectID", 
 function (name) {
 return this.objectInfo.get (name)[0];
 }, "~S");
-Clazz.defineMethod (c$, "getObjectType", 
- function (name) {
+$_M(c$, "getObjectType", 
+($fz = function (name) {
 var o = this.objectInfo.get (name);
 return (o == null ? 0 : (o[1]).intValue ());
-}, "~S");
-Clazz.defineMethod (c$, "setAtomMap", 
-function (atomMap, ac0) {
+}, $fz.isPrivate = true, $fz), "~S");
+$_M(c$, "setAtomMap", 
+function (atomMap, atomCount0) {
 this.htAtomMap.put (this.objectNameID, atomMap);
 var bsAtoms = this.htDefinedAtoms.get (this.objectJmolName);
 if (bsAtoms == null) {
-bsAtoms = JU.BS.newN (ac0 + atomMap.length);
-JU.Logger.info ("PyMOL molecule " + this.objectName);
+bsAtoms = JU.BS.newN (atomCount0 + atomMap.length);
+J.util.Logger.info ("PyMOL molecule " + this.objectName);
 this.htDefinedAtoms.put (this.objectJmolName, bsAtoms);
 this.htObjectAtoms.put (this.objectName, bsAtoms);
 this.moleculeNames.addLast (this.objectName);
 }return bsAtoms;
 }, "~A,~N");
-Clazz.defineMethod (c$, "newTextLabel", 
- function (label, labelOffset, colorIndex, fontID, fontSize) {
+$_M(c$, "newTextLabel", 
+($fz = function (label, labelOffset, colorIndex, fontID, fontSize) {
 var face;
 var factor = 1;
 switch (fontID) {
@@ -893,12 +893,12 @@ case 18:
 style = "BoldItalic";
 break;
 }
-var font = this.vwr.getFont3D (face, style, fontSize == 0 ? 12 : fontSize * factor);
-var t = JM.Text.newLabel (this.vwr.gdata, font, label, this.getColix (colorIndex, 0), 0, 0, 0, labelOffset);
+var font = this.viewer.getFont3D (face, style, fontSize == 0 ? 12 : fontSize * factor);
+var t = J.modelset.Text.newLabel (this.viewer.getGraphicsData (), font, label, this.getColix (colorIndex, 0), 0, 0, 0, labelOffset);
 return t;
-}, "~S,~A,~N,~N,~N");
-Clazz.defineMethod (c$, "setVersionSettings", 
- function () {
+}, $fz.isPrivate = true, $fz), "~S,~A,~N,~N,~N");
+$_M(c$, "setVersionSettings", 
+($fz = function () {
 if (this.pymolVersion < 100) {
 this.addSetting (550, 2, Integer.$valueOf (0));
 this.addSetting (529, 2, Integer.$valueOf (2));
@@ -907,26 +907,26 @@ if (this.pymolVersion < 99) {
 this.addSetting (448, 2, Integer.$valueOf (0));
 this.addSetting (431, 2, Integer.$valueOf (0));
 this.addSetting (361, 2, Integer.$valueOf (1));
-}}});
-Clazz.defineMethod (c$, "addSetting", 
- function (key, type, val) {
+}}}, $fz.isPrivate = true, $fz));
+$_M(c$, "addSetting", 
+($fz = function (key, type, val) {
 var settingCount = this.settings.size ();
 if (settingCount <= key) for (var i = key + 1; --i >= settingCount; ) this.settings.addLast (null);
 
 if (type == 4) {
 var d = val;
 var list;
-val = list =  new JU.Lst ();
+val = list =  new JU.List ();
 for (var i = 0; i < 3; i++) list.addLast (Double.$valueOf (d[i]));
 
-}var setting =  new JU.Lst ();
+}var setting =  new JU.List ();
 setting.addLast (Integer.$valueOf (key));
 setting.addLast (Integer.$valueOf (type));
 setting.addLast (val);
 this.settings.set (key, setting);
-}, "~N,~N,~O");
-Clazz.defineMethod (c$, "fixReps", 
- function (reps) {
+}, $fz.isPrivate = true, $fz), "~N,~N,~O");
+$_M(c$, "fixReps", 
+($fz = function (reps) {
 this.htSpacefill.clear ();
 this.bsCartoon.clearAll ();
 for (var iAtom = this.bsAtoms.nextSetBit (0); iAtom >= 0; iAtom = this.bsAtoms.nextSetBit (iAtom + 1)) {
@@ -966,9 +966,9 @@ this.cleanSingletons (reps[6]);
 this.cleanSingletons (reps[21]);
 this.cleanSingletons (reps[22]);
 this.bsCartoon.and (reps[5]);
-}, "~A");
-Clazz.defineMethod (c$, "cleanSingletons", 
- function (bs) {
+}, $fz.isPrivate = true, $fz), "~A");
+$_M(c$, "cleanSingletons", 
+($fz = function (bs) {
 if (bs.isEmpty ()) return;
 bs.and (this.bsAtoms);
 var bsr =  new JU.BS ();
@@ -992,9 +992,9 @@ for (var i = bsr.nextSetBit (0); i >= 0; i = bsr.nextSetBit (i + 1)) if (!bsr.ge
 
 bsr.andNot (bsnot);
 }
-}, "JU.BS");
-Clazz.defineMethod (c$, "createShapeObject", 
- function (shapeID, bs) {
+}, $fz.isPrivate = true, $fz), "JU.BS");
+$_M(c$, "createShapeObject", 
+($fz = function (shapeID, bs) {
 if (bs.isEmpty ()) return;
 var jo = null;
 switch (shapeID) {
@@ -1066,11 +1066,11 @@ case 6:
 this.createRibbonObject (bs);
 break;
 default:
-JU.Logger.error ("Unprocessed representation type " + shapeID);
+J.util.Logger.error ("Unprocessed representation type " + shapeID);
 }
-}, "~N,JU.BS");
-Clazz.defineMethod (c$, "setUniqueObjects", 
- function (shape, bs, setColor, color, setTrans, trans, setSize, size, f) {
+}, $fz.isPrivate = true, $fz), "~N,JU.BS");
+$_M(c$, "setUniqueObjects", 
+($fz = function (shape, bs, setColor, color, setTrans, trans, setSize, size, f) {
 var n = bs.cardinality ();
 var colixes = (setColor == 0 ? null :  Clazz.newShortArray (n, 0));
 var atrans = (setTrans == 0 ? null :  Clazz.newFloatArray (n, 0));
@@ -1085,29 +1085,29 @@ atrans[pt] = this.getUniqueFloatDef (id, setTrans, trans);
 }sizes[pt] = this.getUniqueFloatDef (id, setSize, size) * f;
 }
 return this.addJmolObject (shape, bs, [colixes, atrans, sizes]);
-}, "~N,JU.BS,~N,~N,~N,~N,~N,~N,~N");
-Clazz.defineMethod (c$, "createSpacefillObjects", 
- function () {
+}, $fz.isPrivate = true, $fz), "~N,JU.BS,~N,~N,~N,~N,~N,~N,~N");
+$_M(c$, "createSpacefillObjects", 
+($fz = function () {
 for (var e, $e = this.htSpacefill.entrySet ().iterator (); $e.hasNext () && ((e = $e.next ()) || true);) {
 var r = e.getKey ().floatValue ();
 var bs = e.getValue ();
-this.addJmolObject (1141899265, bs, null).rd =  new J.atomdata.RadiusData (null, r, J.atomdata.RadiusData.EnumType.ABSOLUTE, J.c.VDW.AUTO);
+this.addJmolObject (1141899265, bs, null).rd =  new J.atomdata.RadiusData (null, r, J.atomdata.RadiusData.EnumType.ABSOLUTE, J.constant.EnumVdw.AUTO);
 }
 this.htSpacefill.clear ();
-});
-Clazz.defineMethod (c$, "createTraceObject", 
- function (bs) {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "createTraceObject", 
+($fz = function (bs) {
 this.checkNucleicObject (bs, true);
 if (bs.isEmpty ()) return;
 var r = this.floatSetting (103);
 var jo = this.setUniqueObjects (10, bs, 236, this.cartoonColor, 0, 0, 0, 0, 0);
 jo.setSize (r * 2);
 jo.translucency = this.cartoonTranslucency;
-}, "JU.BS");
-Clazz.defineMethod (c$, "checkNucleicObject", 
- function (bs, isTrace) {
+}, $fz.isPrivate = true, $fz), "JU.BS");
+$_M(c$, "checkNucleicObject", 
+($fz = function (bs, isTrace) {
 var jo;
-var bsNuc = JU.BSUtil.copy (this.bsNucleic);
+var bsNuc = J.util.BSUtil.copy (this.bsNucleic);
 bsNuc.and (bs);
 if (!bsNuc.isEmpty ()) {
 if (isTrace && this.cartoonLadderMode) this.haveNucleicLadder = true;
@@ -1115,14 +1115,14 @@ jo = this.addJmolObject (11, bsNuc, null);
 jo.translucency = this.cartoonTranslucency;
 jo.setSize (this.floatSetting (103) * 2);
 bs.andNot (bsNuc);
-}}, "JU.BS,~B");
-Clazz.defineMethod (c$, "createPuttyObject", 
- function (bs) {
+}}, $fz.isPrivate = true, $fz), "JU.BS,~B");
+$_M(c$, "createPuttyObject", 
+($fz = function (bs) {
 var info = [this.floatSetting (378), this.floatSetting (377), this.floatSetting (382), this.floatSetting (379), this.floatSetting (380), this.floatSetting (381), this.floatSetting (581)];
 this.addJmolObject (1113200654, bs, info).translucency = this.cartoonTranslucency;
-}, "JU.BS");
-Clazz.defineMethod (c$, "createRibbonObject", 
- function (bs) {
+}, $fz.isPrivate = true, $fz), "JU.BS");
+$_M(c$, "createRibbonObject", 
+($fz = function (bs) {
 var isTrace = (this.floatSetting (19) > 1);
 var r = this.floatSetting (20) * 2;
 var rayScale = this.floatSetting (327);
@@ -1130,10 +1130,10 @@ if (r == 0) r = this.floatSetting (106) * (isTrace ? 1 : (rayScale <= 1 ? 0.5 : 
 var jo = this.setUniqueObjects ((isTrace ? 10 : 9), bs, 235, this.ribbonColor, 0, 0, 0, 0, 0);
 jo.setSize (r);
 jo.translucency = this.ribbonTranslucency;
-}, "JU.BS");
-Clazz.defineMethod (c$, "createCartoonObject", 
- function (key, sizeID) {
-var bs = JU.BSUtil.copy (this.ssMapAtom.get (key));
+}, $fz.isPrivate = true, $fz), "JU.BS");
+$_M(c$, "createCartoonObject", 
+($fz = function (key, sizeID) {
+var bs = J.util.BSUtil.copy (this.ssMapAtom.get (key));
 if (bs == null) return;
 bs.and (this.bsCartoon);
 if (bs.isEmpty ()) return;
@@ -1143,14 +1143,14 @@ if (bs.isEmpty ()) return;
 }var jo = this.setUniqueObjects (11, bs, 236, this.cartoonColor, 0, 0, 0, 0, 0);
 jo.setSize (this.floatSetting (sizeID) * 2);
 jo.translucency = this.cartoonTranslucency;
-}, "~S,~N");
-Clazz.defineMethod (c$, "addObject", 
- function (obj) {
+}, $fz.isPrivate = true, $fz), "~S,~N");
+$_M(c$, "addObject", 
+($fz = function (obj) {
 this.jmolObjects.addLast (obj);
 return obj;
-}, "J.adapter.readers.pymol.JmolObject");
-Clazz.defineMethod (c$, "setGroupVisible", 
- function (g, parentVis) {
+}, $fz.isPrivate = true, $fz), "J.adapter.readers.pymol.JmolObject");
+$_M(c$, "setGroupVisible", 
+($fz = function (g, parentVis) {
 var vis = parentVis && g.visible;
 if (vis) return;
 g.visible = false;
@@ -1167,14 +1167,14 @@ break;
 for (var gg, $gg = g.list.values ().iterator (); $gg.hasNext () && ((gg = $gg.next ()) || true);) {
 this.setGroupVisible (gg, vis);
 }
-}, "J.adapter.readers.pymol.PyMOLGroup,~B");
-Clazz.defineMethod (c$, "getSSMapAtom", 
+}, $fz.isPrivate = true, $fz), "J.adapter.readers.pymol.PyMOLGroup,~B");
+$_M(c$, "getSSMapAtom", 
 function (ssType) {
 var bs = this.ssMapAtom.get (ssType);
 if (bs == null) this.ssMapAtom.put (ssType, bs =  new JU.BS ());
 return bs;
 }, "~S");
-c$.listToMap = Clazz.defineMethod (c$, "listToMap", 
+c$.listToMap = $_M(c$, "listToMap", 
 function (list) {
 var map =  new java.util.Hashtable ();
 for (var i = list.size (); --i >= 0; ) {
@@ -1182,8 +1182,8 @@ var item = J.adapter.readers.pymol.PyMOLScene.listAt (list, i);
 if (item != null && item.size () > 0) map.put (item.get (0), item);
 }
 return map;
-}, "JU.Lst");
-Clazz.defineMethod (c$, "setAtomDefs", 
+}, "JU.List");
+$_M(c$, "setAtomDefs", 
 function () {
 this.setGroupVisibilities ();
 var defs =  new java.util.Hashtable ();
@@ -1194,11 +1194,11 @@ if (!bs.isEmpty ()) defs.put (e.getKey (), bs);
 this.addJmolObject (1060866, null, defs);
 return defs;
 });
-Clazz.defineMethod (c$, "needSelections", 
+$_M(c$, "needSelections", 
 function () {
 return this.haveScenes || !this.htCarveSets.isEmpty ();
 });
-Clazz.defineMethod (c$, "setUniqueBonds", 
+$_M(c$, "setUniqueBonds", 
 function (bsBonds, isSticks) {
 if (isSticks) {
 this.bsStickBonds.or (bsBonds);
@@ -1207,11 +1207,9 @@ this.bsStickBonds.andNot (this.bsLineBonds);
 this.bsLineBonds.or (bsBonds);
 this.bsLineBonds.andNot (this.bsStickBonds);
 }}, "JU.BS,~B");
-Clazz.defineMethod (c$, "finalizeUniqueBonds", 
- function () {
+$_M(c$, "finalizeUniqueBonds", 
+($fz = function () {
 if (this.uniqueList == null) return;
-var bondCount = this.vwr.getBondCount ();
-var bonds = this.vwr.ms.bo;
 for (var i = this.bsUniqueBonds.nextSetBit (0); i >= 0; i = this.bsUniqueBonds.nextSetBit (i + 1)) {
 var rad = NaN;
 var id = this.uniqueList.get (Integer.$valueOf (i)).intValue ();
@@ -1223,23 +1221,10 @@ rad = this.getUniqueFloatDef (id, 21, NaN);
 if (c != 2147483647) c = J.adapter.readers.pymol.PyMOL.getRGB (c);
 var valence = this.getUniqueFloatDef (id, 64, NaN);
 var t = this.getUniqueFloatDef (id, 198, NaN);
-if (i < 0 || i >= bondCount) return;
-var b = bonds[i];
-this.setBondParameters (b, this.thisState - 1, rad, valence, c, t);
+this.viewer.setBondParameters (this.thisState - 1, i, null, rad, valence, c, t);
 }
-});
-Clazz.defineMethod (c$, "setBondParameters", 
-function (b, modelIndex, rad, pymolValence, argb, trans) {
-if (modelIndex >= 0 && b.atom1.mi != modelIndex) return;
-if (!Float.isNaN (rad)) b.mad = Clazz.floatToShort (rad * 2000);
-var colix = b.colix;
-if (argb != 2147483647) colix = JU.C.getColix (argb);
-if (!Float.isNaN (trans)) b.colix = JU.C.getColixTranslucent3 (colix, trans != 0, trans);
- else if (b.colix != colix) b.colix = JU.C.copyColixTranslucency (b.colix, colix);
-if (pymolValence == 1) b.order |= 98304;
- else if (pymolValence == 0) b.order |= 65536;
-}, "JM.Bond,~N,~N,~N,~N,~N");
-Clazz.defineMethod (c$, "addMesh", 
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "addMesh", 
 function (tok, obj, objName, isMep) {
 var jo = this.addJmolObject (tok, null, obj);
 this.setSceneObject (objName, -1);
@@ -1250,8 +1235,8 @@ jo.setSize (this.meshWidth);
 jo.argb = J.adapter.readers.pymol.PyMOL.getRGB (meshColor);
 }jo.translucency = this.transparency;
 jo.cacheID = this.surfaceInfoName;
-}, "~N,JU.Lst,~S,~B");
-Clazz.defineMethod (c$, "addIsosurface", 
+}, "~N,JU.List,~S,~B");
+$_M(c$, "addIsosurface", 
 function (objectName) {
 var jo = this.addJmolObject (135180, null, objectName);
 jo.cacheID = this.surfaceInfoName;

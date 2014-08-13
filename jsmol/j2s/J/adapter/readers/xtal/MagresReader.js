@@ -1,5 +1,5 @@
 Clazz.declarePackage ("J.adapter.readers.xtal");
-Clazz.load (["J.adapter.smarter.AtomSetCollectionReader", "java.util.Hashtable", "JU.Lst", "$.SB"], "J.adapter.readers.xtal.MagresReader", ["java.lang.Double", "JU.PT", "J.adapter.smarter.Atom", "JU.Escape", "$.Logger", "$.Tensor"], function () {
+Clazz.load (["J.adapter.smarter.AtomSetCollectionReader", "java.util.Hashtable", "JU.List", "$.SB"], "J.adapter.readers.xtal.MagresReader", ["java.lang.Double", "JU.PT", "J.adapter.smarter.Atom", "J.util.Escape", "$.Logger", "$.Tensor"], function () {
 c$ = Clazz.decorateAsClass (function () {
 this.currentBlock = -1;
 this.cellParams = null;
@@ -10,21 +10,21 @@ Clazz.instantialize (this, arguments);
 }, J.adapter.readers.xtal, "MagresReader", J.adapter.smarter.AtomSetCollectionReader);
 Clazz.prepareFields (c$, function () {
 this.magresUnits =  new java.util.Hashtable ();
-this.interactionTensors =  new JU.Lst ();
+this.interactionTensors =  new JU.List ();
 this.header =  new JU.SB ();
 });
-Clazz.overrideMethod (c$, "initializeReader", 
+$_V(c$, "initializeReader", 
 function () {
 this.setFractionalCoordinates (false);
 this.ignoreFileSpaceGroupName = true;
 });
-Clazz.overrideMethod (c$, "finalizeReader", 
+$_V(c$, "finalizeReader", 
 function () {
-this.asc.setInfo ("fileHeader", this.header.toString ());
+this.atomSetCollection.setAtomSetCollectionAuxiliaryInfo ("fileHeader", this.header.toString ());
 this.finalizeReaderASCR ();
-if (this.interactionTensors.size () > 0) this.asc.setAtomSetAuxiliaryInfo ("interactionTensors", this.interactionTensors);
+if (this.interactionTensors.size () > 0) this.atomSetCollection.setAtomSetAuxiliaryInfo ("interactionTensors", this.interactionTensors);
 });
-Clazz.overrideMethod (c$, "checkLine", 
+$_V(c$, "checkLine", 
 function () {
 if (!this.trimLine ()) return true;
 switch (this.checkBlock ()) {
@@ -44,21 +44,21 @@ return this.readTensor ();
 }
 return true;
 });
-Clazz.defineMethod (c$, "trimLine", 
- function () {
+$_M(c$, "trimLine", 
+($fz = function () {
 var pt = this.line.indexOf ("#");
 if (pt >= 0) this.line = this.line.substring (0, pt);
 this.line = this.line.trim ();
 return (this.line.length > 0);
-});
-Clazz.defineMethod (c$, "checkBlock", 
- function () {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "checkBlock", 
+($fz = function () {
 if (!(this.line.startsWith ("<") && this.line.endsWith (">")) && !(this.line.startsWith ("[") && this.line.endsWith ("]"))) return this.currentBlock;
-this.line = JU.PT.rep (this.line, "<", "[");
-this.line = JU.PT.rep (this.line, ">", "]");
+this.line = JU.PT.simpleReplace (this.line, "<", "[");
+this.line = JU.PT.simpleReplace (this.line, ">", "]");
 switch (Clazz.doubleToInt (("...............[calculation]..[/calculation].[atoms]........[/atoms].......[magres].......[/magres]......").indexOf (this.line + ".") / 15)) {
 case 0:
-JU.Logger.info ("block indicator ignored: " + this.line);
+J.util.Logger.info ("block indicator ignored: " + this.line);
 break;
 case 1:
 if (this.currentBlock == -1) this.currentBlock = 0;
@@ -69,7 +69,7 @@ break;
 case 3:
 if (this.currentBlock == -1) {
 this.currentBlock = 1;
-this.asc.newAtomSet ();
+this.atomSetCollection.newAtomSet ();
 this.magresUnits =  new java.util.Hashtable ();
 }break;
 case 4:
@@ -79,29 +79,29 @@ case 5:
 if (this.currentBlock == -1) {
 this.currentBlock = 2;
 this.magresUnits =  new java.util.Hashtable ();
-this.asc.setAtomSetAuxiliaryInfo ("magresUnits", this.magresUnits);
+this.atomSetCollection.setAtomSetAuxiliaryInfo ("magresUnits", this.magresUnits);
 }break;
 case 6:
 if (this.currentBlock == 2) this.currentBlock = -1;
 break;
 }
 return -2;
-});
-Clazz.defineMethod (c$, "setUnits", 
- function (isMagresBlock) {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "setUnits", 
+($fz = function (isMagresBlock) {
 var tokens = this.getTokens ();
 var id = tokens[1];
-if (isMagresBlock) this.appendLoadNote ("Ellipsoid set " + JU.PT.esc (id) + ": " + (id.startsWith ("ms") ? "Magnetic Shielding" : id.startsWith ("efg") ? "Electric Field Gradient" : id.startsWith ("isc") ? "J-Coupling" : "?"));
+if (isMagresBlock) this.appendLoadNote ("Ellipsoid set " + J.util.Escape.eS (id) + ": " + (id.startsWith ("ms") ? "Magnetic Shielding" : id.startsWith ("efg") ? "Electric Field Gradient" : id.startsWith ("isc") ? "J-Coupling" : "?"));
 this.magresUnits.put (id, tokens[2]);
 return true;
-}, "~B");
-Clazz.defineMethod (c$, "readSymmetry", 
- function () {
+}, $fz.isPrivate = true, $fz), "~B");
+$_M(c$, "readSymmetry", 
+($fz = function () {
 this.setSymmetryOperator (this.getTokens ()[1]);
 return true;
-});
-Clazz.defineMethod (c$, "readCellParams", 
- function () {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "readCellParams", 
+($fz = function () {
 var tokens = this.getTokens ();
 this.cellParams =  Clazz.newFloatArray (9, 0);
 for (var i = 0; i < 9; i++) this.cellParams[i] = this.parseFloatStr (tokens[i + 1]);
@@ -111,9 +111,9 @@ this.addPrimitiveLatticeVector (1, this.cellParams, 3);
 this.addPrimitiveLatticeVector (2, this.cellParams, 6);
 this.setSpaceGroupName ("P1");
 return true;
-});
-Clazz.defineMethod (c$, "readAtom", 
- function () {
+}, $fz.isPrivate = true, $fz));
+$_M(c$, "readAtom", 
+($fz = function () {
 var units = this.magresUnits.get ("atom");
 if (units == null) return true;
 var f = (units.startsWith ("A") ? 1 : 0.5291772);
@@ -122,25 +122,25 @@ var atom =  new J.adapter.smarter.Atom ();
 var pt = 1;
 atom.elementSymbol = tokens[pt++];
 atom.atomName = J.adapter.readers.xtal.MagresReader.getAtomName (tokens[pt++], tokens[pt++]);
-this.asc.addAtomWithMappedName (atom);
+this.atomSetCollection.addAtomWithMappedName (atom);
 var x = this.parseFloatStr (tokens[pt++]) * f;
 var y = this.parseFloatStr (tokens[pt++]) * f;
 var z = this.parseFloatStr (tokens[pt++]) * f;
 atom.set (x, y, z);
 this.setAtomCoord (atom);
 return true;
-});
-c$.getAtomName = Clazz.defineMethod (c$, "getAtomName", 
- function (name, index) {
+}, $fz.isPrivate = true, $fz));
+c$.getAtomName = $_M(c$, "getAtomName", 
+($fz = function (name, index) {
 return name + "_" + index;
-}, "~S,~S");
-Clazz.defineMethod (c$, "readTensor", 
- function () {
+}, $fz.isPrivate = true, $fz), "~S,~S");
+$_M(c$, "readTensor", 
+($fz = function () {
 var tokens = this.getTokens ();
 var type = tokens[0];
 var units = this.magresUnits.get (type);
 if (units == null) {
-JU.Logger.warn (type + " ignored; no units defined; line: " + this.line);
+J.util.Logger.warn (type + " ignored; no units defined; line: " + this.line);
 return true;
 }var isIsc = type.startsWith ("isc");
 if (tokens.length == 10) {
@@ -148,13 +148,13 @@ this.magresUnits.remove (type);
 var data =  Clazz.newFloatArray (9, 0);
 for (var i = 0; i < 9; ) data[i] = this.parseFloatStr (tokens[++i]);
 
-JU.Logger.info ("Magres reader creating magres_" + type + ": " + JU.Escape.eAF (data));
-this.asc.setAtomSetAuxiliaryInfo ("magres_" + type, data);
+J.util.Logger.info ("Magres reader creating magres_" + type + ": " + J.util.Escape.eAF (data));
+this.atomSetCollection.setAtomSetAuxiliaryInfo ("magres_" + type, data);
 }var atomName1 = J.adapter.readers.xtal.MagresReader.getAtomName (tokens[1], tokens[2]);
 var pt = 3;
 var atomName2 = (isIsc ? J.adapter.readers.xtal.MagresReader.getAtomName (tokens[pt++], tokens[pt++]) : null);
 if (atomName1.equals (atomName2)) {
-JU.Logger.warn (type + " ignored; atom1 == atom2 for " + atomName1 + " line: " + this.line);
+J.util.Logger.warn (type + " ignored; atom1 == atom2 for " + atomName1 + " line: " + this.line);
 return true;
 }var id = atomName1;
 if (atomName2 != null) id += "//" + atomName2;
@@ -162,19 +162,18 @@ var a =  Clazz.newDoubleArray (3, 3, 0);
 for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) a[i][j] = Double.$valueOf (tokens[pt++]).doubleValue ();
 
 
-var a1 = this.asc.getAtomFromName (atomName1);
-if (a1 == null) return true;
-var a2 = null;
-var t =  new JU.Tensor ().setFromAsymmetricTensor (a, type, id);
+var index1 = this.atomSetCollection.getAtomIndexFromName (atomName1);
+var index2;
+var t =  new J.util.Tensor ().setFromAsymmetricTensor (a, type, id);
 if (atomName2 == null) {
-a1.addTensor (t, null, false);
+index2 = -1;
+this.atomSetCollection.getAtoms ()[index1].addTensor (t, null, false);
 } else {
-a2 = this.asc.getAtomFromName (atomName2);
-if (a2 == null) return true;
+index2 = this.atomSetCollection.getAtomIndexFromName (atomName2);
 this.interactionTensors.addLast (t);
-}t.setAtomIndexes (a1.index, (a2 == null ? -1 : a2.index));
+}t.setAtomIndexes (index1, index2);
 return true;
-});
+}, $fz.isPrivate = true, $fz));
 Clazz.defineStatics (c$,
 "BLOCK_NEW", -2,
 "BLOCK_NONE", -1,

@@ -112,7 +112,6 @@ this.cartoonBaseEdges = false;
 this.cartoonRockets = false;
 this.cartoonFancy = false;
 this.cartoonLadders = false;
-this.cartoonRibose = false;
 this.chainCaseSensitive = false;
 this.hermiteLevel = 0;
 this.highResolutionFlag = false;
@@ -393,7 +392,6 @@ this.setF ("cameraDepth", this.defaultCameraDepth);
 this.setB ("cartoonBaseEdges", this.cartoonBaseEdges);
 this.setB ("cartoonFancy", this.cartoonFancy);
 this.setB ("cartoonLadders", this.cartoonLadders);
-this.setB ("cartoonLadders", this.cartoonRibose);
 this.setB ("cartoonRockets", this.cartoonRockets);
 this.setB ("chainCaseSensitive", this.chainCaseSensitive);
 this.setB ("celShading", this.celShading);
@@ -572,6 +570,10 @@ this.setB ("zoomLarge", this.zoomLarge);
 this.setI ("zShadePower", this.zShadePower);
 this.setI ("zSlab", this.zSlab);
 }, "J.viewer.GlobalSettings,~B");
+$_M(c$, "setDefaultLattice", 
+function (p) {
+if (!Float.isNaN (p.x + p.y + p.z)) this.ptDefaultLattice.setT (p);
+}, "JU.P3");
 $_M(c$, "setUnits", 
 function (units) {
 var mu = this.measureDistanceUnits;
@@ -633,7 +635,7 @@ $_M(c$, "setUserVariable",
 function (key, $var) {
 if ($var == null) return null;
 key = key.toLowerCase ();
-this.htUserVariables.put (key, $var.setName (key));
+this.htUserVariables.put (key, $var.setName (key).setGlobal ());
 return $var;
 }, "~S,J.script.SV");
 $_M(c$, "unsetUserVariable", 

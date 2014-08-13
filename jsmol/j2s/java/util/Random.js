@@ -1,42 +1,42 @@
-Clazz.load(null,"java.util.Random",["java.lang.IllegalArgumentException"],function(){
-c$=Clazz.decorateAsClass(function(){
+$_L(null,"java.util.Random",["java.lang.IllegalArgumentException"],function(){
+c$=$_C(function(){
 this.haveNextNextGaussian=false;
 this.seed=0;
 this.nextNextGaussian=0;
-Clazz.instantialize(this,arguments);
+$_Z(this,arguments);
 },java.util,"Random",null,java.io.Serializable);
-Clazz.makeConstructor(c$,
+$_K(c$,
 function(){
 this.setSeed(System.currentTimeMillis());
 });
-Clazz.makeConstructor(c$,
+$_K(c$,
 function(seed){
 this.setSeed(seed);
 },"~N");
-Clazz.defineMethod(c$,"next",
+$_M(c$,"next",
 function(bits){
 this.seed=(this.seed*25214903917+0xb)&(281474976710655);
 return(this.seed>>>(48-bits));
 },"~N");
-Clazz.defineMethod(c$,"nextBoolean",
+$_M(c$,"nextBoolean",
 function(){
 return Math.random()>0.5;
 });
-Clazz.defineMethod(c$,"nextBytes",
+$_M(c$,"nextBytes",
 function(buf){
 for(var i=0;i<bytes.length;i++){
 bytes[i]=Math.round(0x100*Math.random());
 }
 },"~A");
-Clazz.defineMethod(c$,"nextDouble",
+$_M(c$,"nextDouble",
 function(){
 return Math.random();
 });
-Clazz.defineMethod(c$,"nextFloat",
+$_M(c$,"nextFloat",
 function(){
 return Math.random();
 });
-Clazz.defineMethod(c$,"nextGaussian",
+$_M(c$,"nextGaussian",
 function(){
 if(this.haveNextNextGaussian){
 this.haveNextNextGaussian=false;
@@ -54,11 +54,11 @@ this.nextNextGaussian=v2*norm;
 this.haveNextNextGaussian=true;
 return v1*norm;
 });
-Clazz.defineMethod(c$,"nextInt",
+$_M(c$,"nextInt",
 function(){
 return Math.ceil(0xffff*Math.random())-0x8000;
 });
-Clazz.defineMethod(c$,"nextInt",
+$_M(c$,"nextInt",
 function(n){
 if(n>0){
 if((n&-n)==n){
@@ -72,15 +72,15 @@ val=bits%n;
 return val;
 }throw new IllegalArgumentException();
 },"~N");
-Clazz.defineMethod(c$,"nextLong",
+$_M(c$,"nextLong",
 function(){
 return Math.ceil(0xffffffff*Math.random())-0x80000000;
 });
-Clazz.defineMethod(c$,"setSeed",
+$_M(c$,"setSeed",
 function(seed){
 this.seed=(seed^25214903917)&(281474976710655);
 this.haveNextNextGaussian=false;
 },"~N");
-Clazz.defineStatics(c$,
+$_S(c$,
 "multiplier",0x5deece66d);
 });
