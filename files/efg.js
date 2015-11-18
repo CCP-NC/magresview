@@ -320,7 +320,7 @@ function efg_total_shifts_script(tag) {
 
         // And add it up
         if (atom_set.has_ms) {
-			efg_plot_jmol_script += "{" + lab + "_* and displayed}.property_" + tag + "_tot_shift = {" + lab + "_*}.tensor('ms', 'isotropy').add( \
+			efg_plot_jmol_script += "{" + lab + "_* and displayed}.property_" + tag + "_tot_shift = {" + lab + "_* and displayed}.tensor('ms', 'isotropy').add( \
 									 {" + lab + "_* and displayed}.delta_Q_" + tag + "_calc)";
 		}
 		else {
