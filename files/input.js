@@ -169,7 +169,11 @@ function load_file(evt)
 
 function load_string(id, file_as_string)
 {
-	var load_script = "load data \"model current_model\"" + file_as_string + "end \"model current_model\"";
+	if (!id || !id._applet || !id._applet.viewer) {
+		throw new Error("JSmol viewer is not initialized");
+	}
+	id._applet.viewer.setStringProperty("mview_model_data", file_as_string);
+	var load_script = 'set allowEmbeddedScripts OFF; load "@mview_model_data" ';
 	var load_as_mol = document.getElementById("ismol_check").checked;
 
 	if (!load_as_mol)
@@ -224,7 +228,7 @@ function load_string(id, file_as_string)
 		document.getElementById("axes_check").checked = false;
 	}
 
-	load_script += "center displayed; zoom {displayed} 0;"
+	load_script += "center displayed; zoom {displayed} 0; mview_model_data = \"\";"
 
 	Jmol.script(id, load_script);
 
@@ -335,7 +339,7 @@ function get_atom_info()
         var magres_units = Jmol.getPropertyAsArray(mainJmol, "auxiliaryInfo.models[1].magresUnits");
         for (key in magres_units)
         {
-            if (magres_units.hasOwnProperty(key))
+            if (magres_units.hasOwnProperty(key) && /^[A-Za-z0-9_]+$/.test(key))
             {
                 if (key.indexOf("ms") == 0)
                     atom_set.has_ms = true;
@@ -495,7 +499,7 @@ function get_rootname(path) {
 }
 
 function update_modelname() {
-	$('#model_name').html(atom_set.model_name);
+	$('#model_name').text(atom_set.model_name);
 }
 
 function name_nonmagres() {

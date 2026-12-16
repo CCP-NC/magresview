@@ -28,7 +28,7 @@ function larmor_table_gen() {
     for (var s = 0; s < atom_set.speciesno; ++s)
     {
         var t_row = $('<tr></tr>').addClass('larmor_table_entry');
-        t_row.append($('<td></td>').html(atom_set.atom_species_labels[s]).attr('id', 'larmor_label_' + atom_set.atom_species_labels[s]));
+        t_row.append($('<td></td>').text(atom_set.atom_species_labels[s]).attr('id', 'larmor_label_' + atom_set.atom_species_labels[s]));
         t_row.append($('<td></td>').append($('<input></input>').addClass('ref_input')
                                    .attr({'id': 'larmor_input_' + atom_set.atom_species_labels[s], 'value': def_values[s]})));
         

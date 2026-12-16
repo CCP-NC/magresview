@@ -368,7 +368,11 @@ function appready_callback()
 {
 	//This serves the purpose of turning localization OFF
 	//It's crucial because localized versions of Jmol will send different messages that won't be properly parsed by afterscript_callback
-	Jmol.script(mainJmol, 'set languageTranslation OFF');
+	Jmol.script(mainJmol, 'set languageTranslation OFF; set allowEmbeddedScripts OFF;');
+    // Defense-in-depth: disable Jmol's javascript command evaluation
+    if (mainJmol && mainJmol._applet && mainJmol._applet.viewer && mainJmol._applet.viewer.sm) {
+        mainJmol._applet.viewer.sm.jsEval = function() { return ""; };
+    }
     // This one more line instead deactivates Jmol's default drop event catching, 
     // so that MagresView's will be always working, even if one drops on the applet
     $("#" + jmolAppName + "_appletdiv").off("drop");
